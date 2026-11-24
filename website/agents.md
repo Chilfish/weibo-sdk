@@ -37,4 +37,11 @@ https://weibo-sdk.chilfish.top/guide/quick-start.md   Markdown
 
 ## 仓库里的技能
 
-仓库带一份 Agent Skill：`.agents/skills/weibo-sdk/SKILL.md`。读数据使用已安装的 `weibo-cli`。改源码或新增端点时用本地源码运行 CLI。改这个项目时读它。
+仓库带一份 Agent Skill：`.agents/skills/weibo-sdk/SKILL.md`。读数据使用已安装的 `weibo-cli`；改源码或新增端点时用技能自带的启动器跑本地源码：
+
+```bash
+node .agents/skills/weibo-sdk/scripts/weibo.ts tweet context <mblogId> --guest
+node .agents/skills/weibo-sdk/scripts/weibo.ts --doctor
+```
+
+命令树与常用 flag 在技能目录的 references/cli.md，服务方法与模型字段在 references/sdk.md，环境与故障在 references/troubleshooting.md。改这个项目时读它。

@@ -30,7 +30,9 @@
 | 文档 | 说明 | 何时阅读 |
 |---|---|---|
 | [AGENTS.md](../AGENTS.md) | 仓库级开发约束 + SDK/CLI 使用速查（安装 / 登录 / 命令 / 分页 / 错误码 / 边界） | 任何开发任务开始前 |
-| [.agents/skills/weibo-sdk/SKILL.md](../.agents/skills/weibo-sdk/SKILL.md) | Agent 技能（按 skill-creator 模板：指令 / 示例 / 故障排除 / 边界） | 用 SDK/CLI 取数、归档或新增端点 |
+| [.agents/skills/weibo-sdk/SKILL.md](../.agents/skills/weibo-sdk/SKILL.md) | Agent 技能（Agent Skills 规范：`SKILL.md` + `references/` + `scripts/`） | 用 SDK/CLI 取数、归档或新增端点 |
+| [.agents/skills/weibo-sdk/references/](../.agents/skills/weibo-sdk/references/) | 技能参考：`cli.md`（命令树与 flag）、`sdk.md`（服务 / 模型 / 归档产物）、`troubleshooting.md`（环境与故障） | 需要完整命令或字段清单时 |
+| [.agents/skills/weibo-sdk/scripts/weibo.ts](../.agents/skills/weibo-sdk/scripts/weibo.ts) | 仓库启动器（TS）：自动选择源码 / 全局 dist / 全局 bin，带 `--where`、`--doctor` | 源码模式跑 CLI、环境自检 |
 
 ## playground/ — 可运行示例
 
@@ -112,6 +114,8 @@
 | [2026-10-22.md](development-log/2026-10-22.md) | 当日记录（archive-user 模块化 → SDK `userArchive` / CLI `archive user` 迁移） |
 | [2026-10-26.md](development-log/2026-10-26.md) | 当日记录（状态巡检 / 消费端桌面应用调研与 POC 计划） |
 | [2026-11-01.md](development-log/2026-11-01.md) | 当日记录（`UserArchiveStore` 分页：续跑不再构造整表数组） |
+| [2026-11-09.md](development-log/2026-11-09.md) | 当日记录（proot 下的 bun 缓存与安装文档 / #23；Skill 默认用已安装的 `weibo-cli`） |
+| [2026-11-24.md](development-log/2026-11-24.md) | 当日记录（Agent Skill 规范重构 / TS 启动器替代 `weibo.sh`） |
 
 ## archive/ — 存档（历史记录，不主动读取）
 

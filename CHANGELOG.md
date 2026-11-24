@@ -13,6 +13,7 @@
 ### 修复
 
 - 安装文档补充 bun / `bunx` 的调用写法，以及 Termux、proot 下的 bun 缓存修复步骤。`scripts/weibo.sh` 找不到仓库时回退到全局 `weibo-cli`。
+- Agent 技能按 Agent Skills 规范重构：正文收敛为操作步骤，命令与字段清单移入 `references/`。启动器由 shell 改为 TypeScript，源码模式改跑真正的 bin 入口。
 
 ## 0.8.0 (2026-11-01)
 
