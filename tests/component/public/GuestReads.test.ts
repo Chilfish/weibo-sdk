@@ -21,11 +21,23 @@ function fixture(name: string): unknown {
 function createAxios(handler: (config: AxiosRequestConfig) => unknown): AxiosInstance {
   return {
     interceptors: {
-      request: { use() { return 0 } },
-      response: { use() { return 0 }, eject() {}, clear() {} },
+      request: {
+        use() { return 0 },
+      },
+      response: {
+        use() { return 0 },
+        eject() {},
+        clear() {},
+      },
     },
     async request(config: AxiosRequestConfig) {
-      return { data: handler(config), status: 200, statusText: 'OK', headers: {}, config }
+      return {
+        data: handler(config),
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+      }
     },
   } as unknown as AxiosInstance
 }
@@ -43,20 +55,30 @@ const guestCredential: Credential = {
 
 const guestAuth: AuthContext = {
   mode: 'guest',
-  resolver: { resolve: () => guestCredential },
+  resolver: {
+    resolve: () => guestCredential,
+  },
   getCredential: () => guestCredential,
 }
 
 const deps = {
   auth: guestAuth,
-  rateLimitService: { acquire: async () => {}, pause: () => {} } as any,
+  rateLimitService: {
+    acquire: async () => {},
+    pause: () => {},
+  } as any,
 }
 
 function serviceFor<T>(
   Service: new (config: { cookie: string }, deps: any) => T,
   handler: (config: AxiosRequestConfig) => unknown,
 ): T {
-  return new Service({ cookie: '' }, { ...deps, transport: axiosTransport({ client: createAxios(handler) }) })
+  return new Service({ cookie: '' }, {
+    ...deps,
+    transport: axiosTransport({
+      client: createAxios(handler),
+    }),
+  })
 }
 
 describe('guest first-page reads (real fixtures)', () => {
@@ -182,8 +204,13 @@ describe('guest first-page reads (real fixtures)', () => {
 
 describe('guest archive guard', () => {
   const archiveDeps = {
-    tweets: { fetchRawUserTimelinePage: vi.fn(), fetchRawReposts: vi.fn() },
-    favorites: { fetchRawFavorites: vi.fn() },
+    tweets: {
+      fetchRawUserTimelinePage: vi.fn(),
+      fetchRawReposts: vi.fn(),
+    },
+    favorites: {
+      fetchRawFavorites: vi.fn(),
+    },
     authMode: 'guest' as const,
   } satisfies ArchiveServiceDeps
 
@@ -193,7 +220,10 @@ describe('guest archive guard', () => {
     await expect(async () => {
       for await (const _ of archive.streamArchive('2365795232'))
         void _
-    }).rejects.toMatchObject({ code: 'CONFIG_INVALID', context: expect.objectContaining({ authMode: 'guest' }) })
+    }).rejects.toMatchObject({
+      code: 'CONFIG_INVALID',
+      context: expect.objectContaining({ authMode: 'guest' }),
+    })
 
     expect(archiveDeps.tweets.fetchRawUserTimelinePage).not.toHaveBeenCalled()
   })

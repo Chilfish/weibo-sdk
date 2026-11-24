@@ -47,14 +47,18 @@ function toPosix(filePath) {
 
 /** 收集一次 build 的所有输出（`write: false` 时返回 RollupOutput 或数组）。 */
 function collectOutputs(result) {
-  const outputs = Array.isArray(result) ? result : [result]
+  const outputs = Array.isArray(result)
+    ? result
+    : [result]
   return outputs.flatMap(output => output.output ?? [])
 }
 
 function writeOutputs(items) {
   mkdirSync(OUT_DIR, { recursive: true })
   for (const item of items) {
-    const content = item.type === 'chunk' ? item.code : item.source
+    const content = item.type === 'chunk'
+      ? item.code
+      : item.source
     writeFileSync(path.join(OUT_DIR, item.fileName), content)
   }
 }
@@ -94,7 +98,9 @@ async function bundle() {
   const cliModules = moduleIds.filter(id => CLI_MODULES.some(name => id.includes(name)))
   check(
     cliModules.length === 0,
-    `产物模块不含 CLI（${CLI_MODULES.join(' / ')}）${cliModules.length > 0 ? `；命中：${cliModules.join(', ')}` : ''}`,
+    `产物模块不含 CLI（${CLI_MODULES.join(' / ')}）${cliModules.length > 0
+      ? `；命中：${cliModules.join(', ')}`
+      : ''}`,
   )
   check(
     moduleIds.some(id => id.includes('src/WeiboSDK.ts')),
@@ -111,7 +117,9 @@ async function bundle() {
   })
   check(
     builtinHits.length === 0,
-    `产物无 node:fs / node:path 静态 import${builtinHits.length > 0 ? `；命中：${builtinHits.join(', ')}` : ''}`,
+    `产物无 node:fs / node:path 静态 import${builtinHits.length > 0
+      ? `；命中：${builtinHits.join(', ')}`
+      : ''}`,
   )
 }
 
@@ -153,7 +161,9 @@ import(${JSON.stringify(distUrl)}).then((mod) => {
   })
 
   await worker.terminate()
-  check(outcome.ok === true, `Worker 中 import dist/index.mjs 并构造 SDK${outcome.ok ? '' : `（${outcome.message}）`}`)
+  check(outcome.ok === true, `Worker 中 import dist/index.mjs 并构造 SDK${outcome.ok
+    ? ''
+    : `（${outcome.message}）`}`)
 }
 
 async function main() {
@@ -163,7 +173,9 @@ async function main() {
     await workerSmoke()
   }
   catch (error) {
-    check(false, `test:bundle 执行异常：${error instanceof Error ? error.message : String(error)}`)
+    check(false, `test:bundle 执行异常：${error instanceof Error
+      ? error.message
+      : String(error)}`)
   }
   finally {
     rmSync(TMP_DIR, { recursive: true, force: true })

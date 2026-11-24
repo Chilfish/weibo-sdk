@@ -41,6 +41,9 @@ describe('mediaSemaphore', () => {
     const high = new MediaSemaphore(99)
     expect(low.active).toBe(0)
     expect(high.active).toBe(0)
-    await Promise.all([low.run(async () => {}), high.run(async () => {})])
+    await Promise.all([
+      low.run(async () => {}),
+      high.run(async () => {}),
+    ])
   })
 })

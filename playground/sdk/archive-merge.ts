@@ -30,11 +30,19 @@ export const scenario: SdkScenario = {
 
     // 只给一个文件时跟自己合并，正好演示幂等。
     const inputs = second === first
-      ? [readArchive(first), readArchive(first)]
-      : [readArchive(first), readArchive(second)]
+      ? [
+          readArchive(first),
+          readArchive(first),
+        ]
+      : [
+          readArchive(first),
+          readArchive(second),
+        ]
     const outPath = resolve(paths.root, flagString(args, 'out') ?? join(paths.output, 'archive-merge', 'merged.json'))
 
-    log.kv('inputs', second === first ? `${first}（自身，演示幂等）` : [first, second])
+    log.kv('inputs', second === first
+      ? `${first}（自身，演示幂等）`
+      : [first, second])
     const { file, inputTweets, tweets, deduped } = mergeArchiveFiles(inputs)
 
     mkdirSync(dirname(outPath), { recursive: true })

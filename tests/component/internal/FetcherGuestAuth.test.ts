@@ -27,8 +27,14 @@ function createResponseAxios(handler: (config: AxiosRequestConfig) => Promise<Fa
   let lastConfig: AxiosRequestConfig | undefined
   const client = {
     interceptors: {
-      request: { use() { return 0 } },
-      response: { use() { return 0 }, eject() {}, clear() {} },
+      request: {
+        use() { return 0 },
+      },
+      response: {
+        use() { return 0 },
+        eject() {},
+        clear() {},
+      },
     },
     async request(config: AxiosRequestConfig) {
       calls += 1
@@ -85,9 +91,13 @@ function guestAuth(options: { refresh?: boolean } = {}) {
   const auth: AuthContext = {
     mode: 'guest',
     resolver: {
-      resolve: context => (context.auth === 'none' ? none : provider),
+      resolve: context => (context.auth === 'none'
+        ? none
+        : provider),
     },
-    getCredential: endpointAuth => (endpointAuth === 'none' ? none : provider),
+    getCredential: endpointAuth => (endpointAuth === 'none'
+      ? none
+      : provider),
   }
   return {
     auth,
@@ -126,7 +136,10 @@ function setup(
     {
       transport: axiosTransport({ client: axios.client }),
       auth: auth.auth,
-      rateLimitService: { acquire: async () => {}, pause: () => {} } as any,
+      rateLimitService: {
+        acquire: async () => {},
+        pause: () => {},
+      } as any,
       telemetry,
     },
   )
@@ -135,14 +148,19 @@ function setup(
 
 const USER_OK = {
   ok: 1,
-  data: { user: { id: 1, idstr: '1', screen_name: 'target' } },
+  data: {
+    user: { id: 1, idstr: '1', screen_name: 'target' },
+  },
 }
 
 describe('fetcherService guest auth', () => {
   it('injects the guest cookie for guest endpoints and omits it for none endpoints', async () => {
     const { fetcher, axios, getToken } = setup({}, (config) => {
-      if (String(config.url).includes('/feed/allGroups'))
-        return { data: { ok: 1, groups: [] } }
+      if (String(config.url).includes('/feed/allGroups')) {
+        return {
+          data: { ok: 1, groups: [] },
+        }
+      }
       return { data: USER_OK }
     })
 
@@ -181,7 +199,11 @@ describe('fetcherService guest auth', () => {
     let calls = 0
     const { fetcher, getRefreshCalls } = setup({}, () => {
       calls += 1
-      return { data: calls === 1 ? {} : USER_OK }
+      return {
+        data: calls === 1
+          ? {}
+          : USER_OK,
+      }
     }, guestAuth({ refresh: true }))
 
     await expect(fetcher.callUser('1')).resolves.toEqual(USER_OK)
@@ -193,7 +215,9 @@ describe('fetcherService guest auth', () => {
     let calls = 0
     const { fetcher, getRefreshCalls } = setup({}, () => {
       calls += 1
-      return { data: { ok: -100, message: '请先登录' } }
+      return {
+        data: { ok: -100, message: '请先登录' },
+      }
     }, guestAuth({ refresh: true }))
 
     await expect(fetcher.callUser('1')).rejects.toBeInstanceOf(WeiboSessionExpiredError)
@@ -202,7 +226,9 @@ describe('fetcherService guest auth', () => {
   })
 
   it('does not refresh on 432 and surfaces RateLimitError', async () => {
-    const { fetcher, getRefreshCalls } = setup({ retry: { retries: 0 } }, () => {
+    const { fetcher, getRefreshCalls } = setup({
+      retry: { retries: 0 },
+    }, () => {
       throw axiosError(432)
     })
 
@@ -211,7 +237,9 @@ describe('fetcherService guest auth', () => {
   })
 
   it('rejects cookie-only endpoints before sending a request', async () => {
-    const { fetcher, axios, getRefreshCalls } = setup({}, () => ({ data: { ok: 1 } }))
+    const { fetcher, axios, getRefreshCalls } = setup({}, () => ({
+      data: { ok: 1 },
+    }))
 
     await expect(fetcher.callCookieOnly('1')).rejects.toMatchObject({
       code: 'AUTH_SESSION_EXPIRED',
@@ -225,7 +253,9 @@ describe('fetcherService guest auth', () => {
   })
 
   it('emits auth_mode on request_start and request_error', async () => {
-    const { fetcher, telemetry } = setup({ retry: { retries: 0 } }, () => {
+    const { fetcher, telemetry } = setup({
+      retry: { retries: 0 },
+    }, () => {
       throw axiosError(500)
     })
 

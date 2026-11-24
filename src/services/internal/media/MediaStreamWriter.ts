@@ -43,13 +43,17 @@ function errorCode(error: unknown): string | undefined {
   if (!error || typeof error !== 'object')
     return undefined
   const code = (error as { code?: unknown }).code
-  return typeof code === 'string' ? code : undefined
+  return typeof code === 'string'
+    ? code
+    : undefined
 }
 
 function toStorageError(error: unknown, path: string, syscall: string): MediaStorageError {
   if (error instanceof MediaStorageError)
     return error
-  return new MediaStorageError(`Media storage ${syscall} failed: ${error instanceof Error ? error.message : String(error)}`, {
+  return new MediaStorageError(`Media storage ${syscall} failed: ${error instanceof Error
+    ? error.message
+    : String(error)}`, {
     path,
     syscall,
     code: errorCode(error),
@@ -181,7 +185,9 @@ export async function writeBodyToStream(
 /** 同目录临时文件路径；保证 rename 不跨卷。 */
 export function tempPathFor(finalPath: string, random: () => number = Math.random): string {
   const value = random()
-  const suffix = Math.floor((Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0.5) * 36 ** 8)
+  const suffix = Math.floor((Number.isFinite(value)
+    ? Math.min(1, Math.max(0, value))
+    : 0.5) * 36 ** 8)
     .toString(36)
     .padStart(8, '0')
   return `${finalPath}.${suffix}.tmp`

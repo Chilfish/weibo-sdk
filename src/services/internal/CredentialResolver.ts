@@ -116,7 +116,9 @@ export class SingleCredentialResolver implements CredentialResolver {
   constructor(private readonly credential: Credential) {}
 
   resolve(context: CredentialResolveContext): Credential {
-    return context.auth === 'none' ? NONE_CREDENTIAL : this.credential
+    return context.auth === 'none'
+      ? NONE_CREDENTIAL
+      : this.credential
   }
 }
 
@@ -199,8 +201,12 @@ export function authTelemetryFields(
 ): { auth_mode: EffectiveAuthMode, guest_refresh_count?: number, credential_id?: string } {
   return {
     auth_mode: mode,
-    ...(guestRefreshCount === undefined ? {} : { guest_refresh_count: guestRefreshCount }),
-    ...(credentialId === undefined ? {} : { credential_id: credentialId }),
+    ...(guestRefreshCount === undefined
+      ? {}
+      : { guest_refresh_count: guestRefreshCount }),
+    ...(credentialId === undefined
+      ? {}
+      : { credential_id: credentialId }),
   }
 }
 

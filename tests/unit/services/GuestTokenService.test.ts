@@ -44,7 +44,9 @@ function fakeResponse(init: FakeResponseInit = {}): GuestFetchResponse {
     status,
     ok: status >= 200 && status < 300,
     headers: {
-      get: (name: string) => (name.toLowerCase() === 'set-cookie' ? setCookies[0] ?? null : null),
+      get: (name: string) => (name.toLowerCase() === 'set-cookie'
+        ? setCookies[0] ?? null
+        : null),
       getSetCookie: () => setCookies,
     },
     text: async () => init.body ?? '',
@@ -78,7 +80,9 @@ function createFakeFetch(steps: FetchStep[]): {
     const step = pending.shift()
     if (!step)
       throw new Error(`Unexpected guest fetch call: ${call.method} ${url}`)
-    return typeof step === 'function' ? step(call) : step
+    return typeof step === 'function'
+      ? step(call)
+      : step
   }
   return { fetch: fetchImpl, calls }
 }
@@ -92,7 +96,9 @@ const INCARNATE_BODY = 'cross_domain_callback({"retcode":20000000,"msg":"succ"})
 function incarnationSetCookies(sub: string, subp?: string): string[] {
   return [
     `SUB=${sub}; Path=/; Domain=.weibo.cn; HttpOnly`,
-    ...(subp === undefined ? [] : [`SUBP=${subp}; Path=/; Domain=.weibo.cn`]),
+    ...(subp === undefined
+      ? []
+      : [`SUBP=${subp}; Path=/; Domain=.weibo.cn`]),
   ]
 }
 
@@ -115,7 +121,9 @@ describe('parseJsonp', () => {
   it('tolerates leading and trailing whitespace', () => {
     const body = '\n  window.gen_callback && gen_callback({"data":{"tid":"TID_X"}})  \n\t'
 
-    expect(parseJsonp(body)).toEqual({ data: { tid: 'TID_X' } })
+    expect(parseJsonp(body)).toEqual({
+      data: { tid: 'TID_X' },
+    })
   })
 
   it('returns undefined when the body contains no JSON object', () => {
@@ -168,7 +176,9 @@ describe('readSetCookie', () => {
 describe('guestTokenService mobile issuance', () => {
   it('posts genvisitor then gets incarnate and builds the cookie header', async () => {
     const { fetch, calls } = createFakeFetch([
-      fakeResponse({ body: genvisitorBody('TID_FAKE_1') }),
+      fakeResponse({
+        body: genvisitorBody('TID_FAKE_1'),
+      }),
       fakeResponse({
         body: INCARNATE_BODY,
         setCookies: incarnationSetCookies('_2A25FAKE', '0033WrFAKE'),
@@ -200,12 +210,17 @@ describe('guestTokenService mobile issuance', () => {
 
   it('falls back to JSONP data.sub / data.subp when Set-Cookie is absent', async () => {
     const { fetch, calls } = createFakeFetch([
-      fakeResponse({ body: genvisitorBody() }),
+      fakeResponse({
+        body: genvisitorBody(),
+      }),
       fakeResponse({
         body: 'cross_domain_callback({"retcode":20000000,"data":{"sub":"SUB_FROM_BODY","subp":"SUBP_FROM_BODY"}})',
       }),
     ])
-    const service = new GuestTokenService({ fetch, clock: createFakeClock() })
+    const service = new GuestTokenService({
+      fetch,
+      clock: createFakeClock(),
+    })
 
     const token = await service.getToken()
 
@@ -215,12 +230,17 @@ describe('guestTokenService mobile issuance', () => {
 
   it('omits SUBP when only data.sub is returned', async () => {
     const { fetch } = createFakeFetch([
-      fakeResponse({ body: genvisitorBody() }),
+      fakeResponse({
+        body: genvisitorBody(),
+      }),
       fakeResponse({
         body: 'cross_domain_callback({"retcode":20000000,"data":{"sub":"SUB_ONLY"}})',
       }),
     ])
-    const service = new GuestTokenService({ fetch, clock: createFakeClock() })
+    const service = new GuestTokenService({
+      fetch,
+      clock: createFakeClock(),
+    })
 
     const token = await service.getToken()
 
@@ -233,7 +253,10 @@ describe('guestTokenService failures', () => {
     const { fetch, calls } = createFakeFetch([
       fakeResponse({ body: 'window.gen_callback && gen_callback({"retcode":-1,"msg":"no tid"})' }),
     ])
-    const service = new GuestTokenService({ fetch, clock: createFakeClock() })
+    const service = new GuestTokenService({
+      fetch,
+      clock: createFakeClock(),
+    })
 
     const issuance = service.getToken()
 
@@ -244,10 +267,15 @@ describe('guestTokenService failures', () => {
 
   it('rejects with AUTH_SESSION_EXPIRED when incarnate returns no SUB', async () => {
     const { fetch, calls } = createFakeFetch([
-      fakeResponse({ body: genvisitorBody() }),
+      fakeResponse({
+        body: genvisitorBody(),
+      }),
       fakeResponse({ body: INCARNATE_BODY }),
     ])
-    const service = new GuestTokenService({ fetch, clock: createFakeClock() })
+    const service = new GuestTokenService({
+      fetch,
+      clock: createFakeClock(),
+    })
 
     const issuance = service.getToken()
 
@@ -260,7 +288,10 @@ describe('guestTokenService failures', () => {
     const { fetch, calls } = createFakeFetch([
       fakeResponse({ status: 432, body: 'rate limited' }),
     ])
-    const service = new GuestTokenService({ fetch, clock: createFakeClock() })
+    const service = new GuestTokenService({
+      fetch,
+      clock: createFakeClock(),
+    })
 
     const issuance = service.getToken()
 
@@ -273,7 +304,10 @@ describe('guestTokenService failures', () => {
     const { fetch, calls } = createFakeFetch([
       fakeResponse({ status: 500, body: 'boom' }),
     ])
-    const service = new GuestTokenService({ fetch, clock: createFakeClock() })
+    const service = new GuestTokenService({
+      fetch,
+      clock: createFakeClock(),
+    })
 
     const issuance = service.getToken()
 
@@ -286,15 +320,23 @@ describe('guestTokenService failures', () => {
 describe('guestTokenService caching and single-flight', () => {
   it('issues exactly once for two concurrent getToken() calls', async () => {
     const { fetch, calls } = createFakeFetch([
-      fakeResponse({ body: genvisitorBody() }),
+      fakeResponse({
+        body: genvisitorBody(),
+      }),
       fakeResponse({
         body: INCARNATE_BODY,
         setCookies: incarnationSetCookies('SUB_SHARED', 'SUBP_SHARED'),
       }),
     ])
-    const service = new GuestTokenService({ fetch, clock: createFakeClock() })
+    const service = new GuestTokenService({
+      fetch,
+      clock: createFakeClock(),
+    })
 
-    const [first, second] = await Promise.all([service.getToken(), service.getToken()])
+    const [first, second] = await Promise.all([
+      service.getToken(),
+      service.getToken(),
+    ])
 
     expect(first).toBe(second)
     expect(calls.filter(call => call.url === GEN_VISITOR_URL)).toHaveLength(1)
@@ -304,13 +346,18 @@ describe('guestTokenService caching and single-flight', () => {
 
   it('serves the cached token without calling fetch again', async () => {
     const { fetch, calls } = createFakeFetch([
-      fakeResponse({ body: genvisitorBody() }),
+      fakeResponse({
+        body: genvisitorBody(),
+      }),
       fakeResponse({
         body: INCARNATE_BODY,
         setCookies: incarnationSetCookies('SUB_CACHED', 'SUBP_CACHED'),
       }),
     ])
-    const service = new GuestTokenService({ fetch, clock: createFakeClock() })
+    const service = new GuestTokenService({
+      fetch,
+      clock: createFakeClock(),
+    })
 
     const first = await service.getToken()
     const second = await service.getToken()
@@ -324,12 +371,16 @@ describe('guestTokenService caching and single-flight', () => {
 describe('guestTokenService refresh', () => {
   it('replaces the cached token on success', async () => {
     const { fetch, calls } = createFakeFetch([
-      fakeResponse({ body: genvisitorBody('TID_FIRST') }),
+      fakeResponse({
+        body: genvisitorBody('TID_FIRST'),
+      }),
       fakeResponse({
         body: INCARNATE_BODY,
         setCookies: incarnationSetCookies('SUB_FIRST', 'SUBP_FIRST'),
       }),
-      fakeResponse({ body: genvisitorBody('TID_SECOND') }),
+      fakeResponse({
+        body: genvisitorBody('TID_SECOND'),
+      }),
       fakeResponse({
         body: INCARNATE_BODY,
         setCookies: incarnationSetCookies('SUB_SECOND', 'SUBP_SECOND'),
@@ -355,14 +406,19 @@ describe('guestTokenService refresh', () => {
 
   it('keeps the previous token and returns false when refresh fails', async () => {
     const { fetch, calls } = createFakeFetch([
-      fakeResponse({ body: genvisitorBody() }),
+      fakeResponse({
+        body: genvisitorBody(),
+      }),
       fakeResponse({
         body: INCARNATE_BODY,
         setCookies: incarnationSetCookies('SUB_STABLE', 'SUBP_STABLE'),
       }),
       fakeResponse({ status: 432, body: 'rate limited' }),
     ])
-    const service = new GuestTokenService({ fetch, clock: createFakeClock() })
+    const service = new GuestTokenService({
+      fetch,
+      clock: createFakeClock(),
+    })
 
     const first = await service.getToken()
     const refreshed = await service.refresh()
@@ -378,21 +434,31 @@ describe('guestTokenService refresh', () => {
 
   it('shares one in-flight refresh between concurrent calls', async () => {
     const { fetch, calls } = createFakeFetch([
-      fakeResponse({ body: genvisitorBody('TID_FIRST') }),
+      fakeResponse({
+        body: genvisitorBody('TID_FIRST'),
+      }),
       fakeResponse({
         body: INCARNATE_BODY,
         setCookies: incarnationSetCookies('SUB_FIRST'),
       }),
-      fakeResponse({ body: genvisitorBody('TID_SECOND') }),
+      fakeResponse({
+        body: genvisitorBody('TID_SECOND'),
+      }),
       fakeResponse({
         body: INCARNATE_BODY,
         setCookies: incarnationSetCookies('SUB_SECOND'),
       }),
     ])
-    const service = new GuestTokenService({ fetch, clock: createFakeClock() })
+    const service = new GuestTokenService({
+      fetch,
+      clock: createFakeClock(),
+    })
 
     await service.getToken()
-    const [a, b] = await Promise.all([service.refresh(), service.refresh()])
+    const [a, b] = await Promise.all([
+      service.refresh(),
+      service.refresh(),
+    ])
 
     expect(a).toBe(true)
     expect(b).toBe(true)

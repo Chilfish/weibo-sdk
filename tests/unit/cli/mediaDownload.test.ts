@@ -7,7 +7,9 @@ import { MediaDownloadError } from '~/models/errors/MediaError'
 import { MediaType } from '~/types/domain/ITweet'
 
 const cwd = 'C:/work'
-const absoluteOut = process.platform === 'win32' ? 'C:/tmp/media' : '/tmp/media'
+const absoluteOut = process.platform === 'win32'
+  ? 'C:/tmp/media'
+  : '/tmp/media'
 
 describe('resolveMediaCliOptions', () => {
   it('resolves defaults and relative output dirs', () => {
@@ -67,7 +69,13 @@ describe('media CLI events', () => {
   }
 
   it('emits flat item events', () => {
-    expect(toItemEvent({ ...base, status: 'downloaded', bytes: 3, contentType: 'image/jpeg', refreshed: false }, 'M1')).toEqual({
+    expect(toItemEvent({
+      ...base,
+      status: 'downloaded',
+      bytes: 3,
+      contentType: 'image/jpeg',
+      refreshed: false,
+    }, 'M1')).toEqual({
       event: 'item',
       mblogId: 'M1',
       mediaId: 'p1',
@@ -83,8 +91,19 @@ describe('media CLI events', () => {
       refreshed: false,
     })
 
-    expect(toItemEvent({ ...base, attempts: 0, status: 'skipped', reason: 'exists', bytes: 3 }, 'M1'))
-      .toMatchObject({ event: 'item', status: 'skipped', reason: 'exists', bytes: 3 })
+    expect(toItemEvent({
+      ...base,
+      attempts: 0,
+      status: 'skipped',
+      reason: 'exists',
+      bytes: 3,
+    }, 'M1'))
+      .toMatchObject({
+        event: 'item',
+        status: 'skipped',
+        reason: 'exists',
+        bytes: 3,
+      })
   })
 
   it('emits item-error and done events', () => {
@@ -112,7 +131,14 @@ describe('media CLI events', () => {
       dryRun: false,
       items: [],
       failures: [],
-      totals: { total: 1, downloaded: 1, skipped: 0, failed: 0, planned: 0, bytes: 3 },
+      totals: {
+        total: 1,
+        downloaded: 1,
+        skipped: 0,
+        failed: 0,
+        planned: 0,
+        bytes: 3,
+      },
       durationMs: 4,
     })).toEqual({
       event: 'done',

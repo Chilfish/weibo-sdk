@@ -105,7 +105,9 @@ describe('renderUserMarkdown', () => {
 
   it('escapes link text and wraps urls that contain parentheses', () => {
     const markdown = renderUserMarkdown(makeUser({}, {
-      links: [{ title: '主页[1]', url: 'https://example.com/a(b)' }],
+      links: [
+        { title: '主页[1]', url: 'https://example.com/a(b)' },
+      ],
     }))
 
     expect(markdown).toContain('- 链接：[主页\\[1\\]](<https://example.com/a(b)>)')

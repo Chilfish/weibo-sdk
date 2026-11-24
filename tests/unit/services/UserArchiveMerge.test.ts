@@ -43,7 +43,9 @@ function record(
     source: 'timeline',
     tweet,
     comments: options.comments ?? [],
-    ...(options.reposts === undefined ? {} : { reposts: options.reposts }),
+    ...(options.reposts === undefined
+      ? {}
+      : { reposts: options.reposts }),
   }
 }
 
@@ -63,7 +65,12 @@ function archive(overrides: Partial<ArchiveFile> = {}): ArchiveFile {
       commentOrder: 'time',
     },
     user: makeArchiveUser(UID),
-    stats: { tweets: tweets.length, comments: 0, replies: 0, errors: 0 },
+    stats: {
+      tweets: tweets.length,
+      comments: 0,
+      replies: 0,
+      errors: 0,
+    },
     tweets,
     errors: [],
     ...overrides,
@@ -86,13 +93,22 @@ describe('mergeArchiveFiles', () => {
     })
     const newer = archive({
       generatedAt: '2025-03-01T00:00:00.000Z',
-      tweets: [record('C', { createdAt: '2025-02-10T00:00:00.000Z' })],
+      tweets: [
+        record('C', { createdAt: '2025-02-10T00:00:00.000Z' }),
+      ],
     })
 
-    const result = mergeArchiveFiles([older, newer], { now: new Date('2025-04-01T00:00:00.000Z') })
+    const result = mergeArchiveFiles([older, newer], {
+      now: new Date('2025-04-01T00:00:00.000Z'),
+    })
 
     expect(result.file.tweets.map(tweet => tweet.mblogId)).toEqual(['C', 'B', 'A'])
-    expect(result).toMatchObject({ inputs: 2, inputTweets: 3, tweets: 3, deduped: 0 })
+    expect(result).toMatchObject({
+      inputs: 2,
+      inputTweets: 3,
+      tweets: 3,
+      deduped: 0,
+    })
     expect(result.file.generatedAt).toBe('2025-04-01T00:00:00.000Z')
     expect(result.file.schema).toBe(ARCHIVE_SCHEMA_ID)
   })
@@ -103,7 +119,9 @@ describe('mergeArchiveFiles', () => {
         record('A', {
           comments: [
             makeArchiveComment('c1', {
-              replies: [makeArchiveComment('r1')],
+              replies: [
+                makeArchiveComment('r1'),
+              ],
               totalReplies: 1,
             }),
           ],
@@ -116,7 +134,9 @@ describe('mergeArchiveFiles', () => {
         record('A', {
           comments: [
             makeArchiveComment('c1', {
-              replies: [makeArchiveComment('r2')],
+              replies: [
+                makeArchiveComment('r2'),
+              ],
               totalReplies: 2,
             }),
             makeArchiveComment('c2'),
@@ -132,17 +152,26 @@ describe('mergeArchiveFiles', () => {
     expect(comments.map(comment => comment.id)).toEqual(['c1', 'c2'])
     expect(comments[0].replies?.map(reply => reply.id)).toEqual(['r2', 'r1'])
     expect(comments[0].totalReplies).toBe(2)
-    expect(file.stats).toEqual({ tweets: 1, comments: 2, replies: 2, errors: 0 })
+    expect(file.stats).toEqual({
+      tweets: 1,
+      comments: 2,
+      replies: 2,
+      errors: 0,
+    })
     expect(counts.deduped).toBe(1)
   })
 
   it('prefersRicherTweetBody', () => {
     const stub = archive({
-      tweets: [record('A', { mediaCount: 1, text: 'short' })],
+      tweets: [
+        record('A', { mediaCount: 1, text: 'short' }),
+      ],
     })
     const detail = archive({
       generatedAt: '2025-03-01T00:00:00.000Z',
-      tweets: [record('A', { mediaCount: 3, text: 'a much longer body' })],
+      tweets: [
+        record('A', { mediaCount: 3, text: 'a much longer body' }),
+      ],
     })
 
     const { file } = mergeArchiveFiles([stub, detail])
@@ -153,7 +182,14 @@ describe('mergeArchiveFiles', () => {
 
   it('unionsRepostsByMblogId', () => {
     const older = archive({
-      tweets: [record('A', { reposts: [makeArchiveTweet('r1'), makeArchiveTweet('r2')] })],
+      tweets: [
+        record('A', {
+          reposts: [
+            makeArchiveTweet('r1'),
+            makeArchiveTweet('r2'),
+          ],
+        }),
+      ],
     })
     const newer = archive({
       generatedAt: '2025-03-01T00:00:00.000Z',
@@ -165,7 +201,14 @@ describe('mergeArchiveFiles', () => {
         includeReposts: true,
         commentOrder: 'time',
       },
-      tweets: [record('A', { reposts: [makeArchiveTweet('r2'), makeArchiveTweet('r3')] })],
+      tweets: [
+        record('A', {
+          reposts: [
+            makeArchiveTweet('r2'),
+            makeArchiveTweet('r3'),
+          ],
+        }),
+      ],
     })
 
     const { file } = mergeArchiveFiles([older, newer])
@@ -176,13 +219,24 @@ describe('mergeArchiveFiles', () => {
 
   it('dropsIssuesResolvedByAnotherArchive', () => {
     const resolved = archive({
-      tweets: [record('A')],
+      tweets: [
+        record('A'),
+      ],
     })
     const failed = archive({
       generatedAt: '2025-03-01T00:00:00.000Z',
       complete: false,
-      tweets: [record('A')],
-      errors: [{ stage: 'detail', mblogId: 'A', code: 'API_NOT_OK', message: 'boom' }],
+      tweets: [
+        record('A'),
+      ],
+      errors: [
+        {
+          stage: 'detail',
+          mblogId: 'A',
+          code: 'API_NOT_OK',
+          message: 'boom',
+        },
+      ],
     })
 
     const { file } = mergeArchiveFiles([resolved, failed])
@@ -192,12 +246,25 @@ describe('mergeArchiveFiles', () => {
   })
 
   it('keepsIssuesThatNoArchiveCovered', () => {
-    const older = archive({ tweets: [record('A')] })
+    const older = archive({
+      tweets: [
+        record('A'),
+      ],
+    })
     const newer = archive({
       generatedAt: '2025-03-01T00:00:00.000Z',
       complete: false,
-      tweets: [record('A')],
-      errors: [{ stage: 'timeline', mblogId: 'Z', code: 'API_NOT_OK', message: 'gone' }],
+      tweets: [
+        record('A'),
+      ],
+      errors: [
+        {
+          stage: 'timeline',
+          mblogId: 'Z',
+          code: 'API_NOT_OK',
+          message: 'gone',
+        },
+      ],
     })
 
     const { file } = mergeArchiveFiles([older, newer])
@@ -248,20 +315,37 @@ describe('mergeArchiveFiles', () => {
   it('isIdempotentAndOrderIndependent', () => {
     const a = archive({
       tweets: [
-        record('A', { comments: [makeArchiveComment('c1')], mediaCount: 1 }),
+        record('A', {
+          comments: [
+            makeArchiveComment('c1'),
+          ],
+          mediaCount: 1,
+        }),
         record('B', { createdAt: '2025-01-02T00:00:00.000Z' }),
       ],
     })
     const b = archive({
       generatedAt: '2025-03-01T00:00:00.000Z',
       tweets: [
-        record('A', { comments: [makeArchiveComment('c1'), makeArchiveComment('c2')], mediaCount: 2 }),
+        record('A', {
+          comments: [
+            makeArchiveComment('c1'),
+            makeArchiveComment('c2'),
+          ],
+          mediaCount: 2,
+        }),
       ],
     })
 
-    const first = mergeArchiveFiles([a, b], { now: new Date('2025-04-01T00:00:00.000Z') }).file
-    const again = mergeArchiveFiles([first, b], { now: new Date('2025-05-01T00:00:00.000Z') }).file
-    const reversed = mergeArchiveFiles([b, a], { now: new Date('2025-04-01T00:00:00.000Z') }).file
+    const first = mergeArchiveFiles([a, b], {
+      now: new Date('2025-04-01T00:00:00.000Z'),
+    }).file
+    const again = mergeArchiveFiles([first, b], {
+      now: new Date('2025-05-01T00:00:00.000Z'),
+    }).file
+    const reversed = mergeArchiveFiles([b, a], {
+      now: new Date('2025-04-01T00:00:00.000Z'),
+    }).file
 
     expect(withoutGeneratedAt(again)).toEqual(withoutGeneratedAt(first))
     expect(withoutGeneratedAt(reversed)).toEqual(withoutGeneratedAt(first))
@@ -280,7 +364,10 @@ describe('mergeArchiveFiles', () => {
       user: makeArchiveUser('999'),
     })
 
-    expect(() => mergeArchiveFiles([archive(), other])).toThrowError(/different accounts/)
+    expect(() => mergeArchiveFiles([
+      archive(),
+      other,
+    ])).toThrowError(/different accounts/)
   })
 
   it('rejectsNonArchiveInput', () => {
@@ -294,16 +381,18 @@ describe('mergeArchiveFiles', () => {
     const legacy = archive({
       $schema: 'https://weibo-sdk.chilfish.top/schemas/weibo-user-archive/v2.json',
       schema: 'weibo-user-archive/v2',
-      tweets: [{
-        ...record('A'),
-        tweet: {
-          ...makeArchiveTweet('A'),
-          readCount: 12,
-          playCount: 34,
-          isTop: true,
-          isOriginal: true,
-        } as unknown as ITweet,
-      }],
+      tweets: [
+        {
+          ...record('A'),
+          tweet: {
+            ...makeArchiveTweet('A'),
+            readCount: 12,
+            playCount: 34,
+            isTop: true,
+            isOriginal: true,
+          } as unknown as ITweet,
+        },
+      ],
     })
 
     const { file } = mergeArchiveFiles([legacy])

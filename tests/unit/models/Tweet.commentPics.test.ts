@@ -52,41 +52,76 @@ describe('normalizeComment image comments', () => {
   it('prefers the largest available size and keeps numeric dimensions', () => {
     const comment = normalizeComment({
       idstr: '1',
-      url_struct: [{
-        pic_ids: ['pic-a'],
-        pic_infos: {
-          'pic-a': {
-            thumbnail: { url: 'https://wx/thumbnail.jpg', width: 100, height: 120 },
-            large: { url: 'https://wx/large.jpg', width: '1147', height: '1371' },
-            woriginal: { url: 'https://wx/woriginal.jpg', width: '2048', height: '2730' },
+      url_struct: [
+        {
+          pic_ids: ['pic-a'],
+          pic_infos: {
+            'pic-a': {
+              thumbnail: { url: 'https://wx/thumbnail.jpg', width: 100, height: 120 },
+              large: { url: 'https://wx/large.jpg', width: '1147', height: '1371' },
+              woriginal: { url: 'https://wx/woriginal.jpg', width: '2048', height: '2730' },
+            },
           },
         },
-      }],
+      ],
     })
 
     expect(comment.pics).toEqual([
-      { id: 'pic-a', imageUrl: 'https://wx/woriginal.jpg', width: 2048, height: 2730 },
+      {
+        id: 'pic-a',
+        imageUrl: 'https://wx/woriginal.jpg',
+        width: 2048,
+        height: 2730,
+      },
     ])
   })
 
   it('normalizes pics on replies and reply_comment', () => {
     const comment = normalizeComment({
       idstr: '1',
-      comments: [{
-        idstr: '2',
-        url_struct: [{ pic_infos: { 'pic-b': { large: { url: 'https://wx/b.jpg', width: 10, height: 20 } } } }],
-      }],
+      comments: [
+        {
+          idstr: '2',
+          url_struct: [
+            {
+              pic_infos: {
+                'pic-b': {
+                  large: { url: 'https://wx/b.jpg', width: 10, height: 20 },
+                },
+              },
+            },
+          ],
+        },
+      ],
       reply_comment: {
         idstr: '3',
-        url_struct: [{ pic_infos: { 'pic-c': { bmiddle: { url: 'https://wx/c.jpg', width: 3, height: 4 } } } }],
+        url_struct: [
+          {
+            pic_infos: {
+              'pic-c': {
+                bmiddle: { url: 'https://wx/c.jpg', width: 3, height: 4 },
+              },
+            },
+          },
+        ],
       },
     })
 
     expect(comment.replies![0].pics).toEqual([
-      { id: 'pic-b', imageUrl: 'https://wx/b.jpg', width: 10, height: 20 },
+      {
+        id: 'pic-b',
+        imageUrl: 'https://wx/b.jpg',
+        width: 10,
+        height: 20,
+      },
     ])
     expect(comment.replyTo!.pics).toEqual([
-      { id: 'pic-c', imageUrl: 'https://wx/c.jpg', width: 3, height: 4 },
+      {
+        id: 'pic-c',
+        imageUrl: 'https://wx/c.jpg',
+        width: 3,
+        height: 4,
+      },
     ])
   })
 })

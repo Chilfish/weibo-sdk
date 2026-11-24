@@ -81,7 +81,9 @@ function normalizePage(page?: number): number | undefined {
   if (page === undefined || !Number.isFinite(page))
     return undefined
   const normalized = Math.floor(page)
-  return normalized >= 1 ? normalized : undefined
+  return normalized >= 1
+    ? normalized
+    : undefined
 }
 
 /** `total_number` 实测可能缺失或为异常值；只接受有限的非负数。 */
@@ -91,7 +93,9 @@ function parseTotal(value: unknown): number | undefined {
     : typeof value === 'string' && value.trim() !== ''
       ? Number(value)
       : undefined
-  return parsed !== undefined && Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined
+  return parsed !== undefined && Number.isFinite(parsed) && parsed >= 0
+    ? parsed
+    : undefined
 }
 
 /** 单页内按 `mblogid` 去重（保持上游顺序）。 */

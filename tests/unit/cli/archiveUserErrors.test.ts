@@ -121,7 +121,9 @@ describe('archive user 误用路径的结构化错误', () => {
     const dir = tempDir()
     const paths = createUserArchivePaths(join(dir, 'archive.json'))
 
-    const error = await capture(() => prepareRawPath(rawOptions(dir, { rawOut: join('archive.json.slices', 'x.ndjson') })))
+    const error = await capture(() => prepareRawPath(rawOptions(dir, {
+      rawOut: join('archive.json.slices', 'x.ndjson'),
+    })))
 
     const envelope = expectConfigInvalid(error, 'raw')
     expect(envelope.context).toMatchObject({ parts: paths.partsDir })

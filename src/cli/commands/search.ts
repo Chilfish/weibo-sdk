@@ -11,7 +11,9 @@ export const searchUsers = defineCommand({
   async run({ args }) {
     const raw = await createSDK(args).search.searchUsers(
       args.query,
-      args.page ? Number(args.page) : undefined,
+      args.page
+        ? Number(args.page)
+        : undefined,
     )
     console.log(JSON.stringify(raw, null, 2))
   },
@@ -27,7 +29,9 @@ export const searchTweets = defineCommand({
   async run({ args }) {
     const raw = await createSDK(args).search.searchTweets(
       args.query,
-      args.page ? Number(args.page) : undefined,
+      args.page
+        ? Number(args.page)
+        : undefined,
     )
     console.log(JSON.stringify(raw, null, 2))
   },

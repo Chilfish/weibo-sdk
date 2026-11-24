@@ -44,14 +44,18 @@ describe('createStreamRange', () => {
   })
 
   it('stops at the since boundary (older items are not taken)', () => {
-    const range = createStreamRange<Item>({ since: seconds('2026-10-02T00:00:00Z') }, item => item.createdAt)
+    const range = createStreamRange<Item>({
+      since: seconds('2026-10-02T00:00:00Z'),
+    }, item => item.createdAt)
     expect(take(range, [oct3, oct2, oct1]).map(item => item.id)).toEqual(['oct3', 'oct2'])
     expect(range.stopped).toBe(true)
     expect(range.full).toBe(false)
   })
 
   it('skips items newer than until and keeps the rest', () => {
-    const range = createStreamRange<Item>({ until: seconds('2026-10-02T00:00:00Z') }, item => item.createdAt)
+    const range = createStreamRange<Item>({
+      until: seconds('2026-10-02T00:00:00Z'),
+    }, item => item.createdAt)
     expect(take(range, [oct3, oct2, oct1]).map(item => item.id)).toEqual(['oct2', 'oct1'])
     expect(range.count).toBe(2)
     expect(range.stopped).toBe(false)
@@ -78,8 +82,14 @@ describe('createStreamRange', () => {
     const local = (day: number, hour = 12) => new Date(2026, 9, day, hour).toISOString()
     const range = createStreamRange<Item>({ until: '2026-10-02' }, item => item.createdAt)
     const items: Item[] = [
-      { id: 'oct3', createdAt: local(3) },
-      { id: 'oct2', createdAt: local(2) },
+      {
+        id: 'oct3',
+        createdAt: local(3),
+      },
+      {
+        id: 'oct2',
+        createdAt: local(2),
+      },
     ]
     expect(take(range, items).map(item => item.id)).toEqual(['oct2'])
   })

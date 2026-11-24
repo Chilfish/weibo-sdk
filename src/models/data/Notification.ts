@@ -9,7 +9,9 @@ function isRecord(value: unknown): value is UnknownRecord {
 }
 
 function text(value: unknown): string {
-  return typeof value === 'string' ? value : ''
+  return typeof value === 'string'
+    ? value
+    : ''
 }
 
 /**
@@ -19,7 +21,9 @@ function text(value: unknown): string {
  * 由服务层跳过该条（schema 正常响应里 `status` 必存在）。
  */
 export function normalizeCommentNotification(raw: unknown): CommentNotification | undefined {
-  const record = isRecord(raw) ? raw : {}
+  const record = isRecord(raw)
+    ? raw
+    : {}
   const status = record.status
   if (!isRecord(status) || typeof status.mblogid !== 'string')
     return undefined
@@ -36,7 +40,9 @@ export function normalizeCommentNotification(raw: unknown): CommentNotification 
  * 纯函数；`status` 缺失时返回 `undefined`。
  */
 export function normalizeLikeNotification(raw: unknown): LikeNotification | undefined {
-  const record = isRecord(raw) ? raw : {}
+  const record = isRecord(raw)
+    ? raw
+    : {}
   const status = record.status
   if (!isRecord(status) || typeof status.mblogid !== 'string')
     return undefined

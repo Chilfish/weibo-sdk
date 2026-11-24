@@ -38,7 +38,9 @@ export async function enrichTweet(
   // 长文与详情互不依赖，同时发出；两者都只依赖归一化后的 id。
   const [raw, longTextResponse] = await Promise.all([
     source.fetchRawStatus(id, options.isGetLongText ?? true),
-    options.includeLongText ? source.longText(id) : undefined,
+    options.includeLongText
+      ? source.longText(id)
+      : undefined,
   ])
   const startAt = Date.now()
   const tweet = new Tweet(raw)
@@ -52,7 +54,9 @@ export function loadSearchByDatePage(
   raw: SearchProfileResponse,
   options?: TweetSearchByDateOptions,
 ): TweetSearchByDatePageResult {
-  const page = options?.page !== undefined && Number.isFinite(options.page) ? Math.max(1, Math.floor(options.page)) : 1
+  const page = options?.page !== undefined && Number.isFinite(options.page)
+    ? Math.max(1, Math.floor(options.page))
+    : 1
   const tweets = raw.data.list.map(item => new Tweet(item))
   const total = parseSearchTotal(raw.data.total)
   const result: TweetSearchByDatePageResult = {

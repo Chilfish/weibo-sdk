@@ -69,7 +69,10 @@ export interface MobileCard {
 
 const MobileCardSchema: z.ZodType<MobileCard> = z.lazy(() => z.object({
   card_type: z.number().optional(),
-  itemid: z.union([z.string(), z.number()]).optional(),
+  itemid: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
   title: z.string().optional(),
   desc: z.string().optional(),
   mblog: z.record(z.string(), z.unknown()).optional(),
@@ -80,11 +83,21 @@ const MobileCardSchema: z.ZodType<MobileCard> = z.lazy(() => z.object({
 
 export const MobileCardListInfoSchema = z.object({
   total: z.number().optional(),
-  page: z.union([z.number(), z.string(), z.null()]).optional(),
-  since_id: z.union([z.string(), z.number()]).optional(),
+  page: z.union([
+    z.number(),
+    z.string(),
+    z.null(),
+  ]).optional(),
+  since_id: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
   containerid: z.string().optional(),
   // 真实样本：timeline 的 v_p 为 number(42)，search / videos 为 string("42")
-  v_p: z.union([z.string(), z.number()]).optional(),
+  v_p: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
 }).loose()
 
 const MobileContainerResponseSchema = z.object({
@@ -138,7 +151,9 @@ export const mobileContainerSpec: EndpointSpec<'MOBILE_CONTAINER', typeof Mobile
   argsSchema: MobileContainerArgsSchema,
   buildResource: ({ containerid, page }) => ({
     method: 'GET',
-    url: `https://m.weibo.cn/api/container/getIndex?containerid=${encodeURIComponent(containerid)}${page === undefined ? '' : `&page=${page}`}`,
+    url: `https://m.weibo.cn/api/container/getIndex?containerid=${encodeURIComponent(containerid)}${page === undefined
+      ? ''
+      : `&page=${page}`}`,
     headers: {
       'referer': 'https://m.weibo.cn/',
       'user-agent': MOBILE_USER_AGENT,
@@ -171,7 +186,9 @@ function flattenCards(cards: readonly MobileCard[]): MobileCard[] {
 function readId(value: unknown): string | undefined {
   if (typeof value === 'string') {
     const trimmed = value.trim()
-    return trimmed === '' ? undefined : trimmed
+    return trimmed === ''
+      ? undefined
+      : trimmed
   }
   if (typeof value === 'number' && Number.isFinite(value))
     return String(value)
@@ -200,7 +217,9 @@ export function extractMobileMblogs(raw: MobileContainerResponse): Record<string
     if (mblogid === '')
       continue
 
-    mblogs.push(existing === undefined ? { ...mblog, mblogid } : mblog)
+    mblogs.push(existing === undefined
+      ? { ...mblog, mblogid }
+      : mblog)
   }
   return mblogs
 }

@@ -37,8 +37,13 @@ describe('parseOutputFormat', () => {
   })
 })
 
-const value = { name: '甲', stats: { followers: 1 } }
-const renderers = { markdown: (user: typeof value) => `# ${user.name}` }
+const value = {
+  name: '甲',
+  stats: { followers: 1 },
+}
+const renderers = {
+  markdown: (user: typeof value) => `# ${user.name}`,
+}
 
 describe('renderOutput', () => {
   it('pretty prints JSON with two-space indentation', () => {

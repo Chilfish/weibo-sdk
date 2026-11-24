@@ -28,7 +28,10 @@ function createService(handler: (config: AxiosRequestConfig) => Promise<unknown>
   const { transport, getLastConfig } = createFakeAxios(handler)
   const service = new TweetService(
     { cookie: 'SUB=abc' },
-    { transport, rateLimitService: new NoopRateLimitService() as any },
+    {
+      transport,
+      rateLimitService: new NoopRateLimitService() as any,
+    },
   )
   return { service, getLastConfig }
 }
@@ -49,8 +52,14 @@ describe('tweet id input normalization', () => {
     const calls: Array<{ url?: string, params?: unknown }> = []
     const { service } = createService(async (config) => {
       calls.push({ url: config.url, params: config.params })
-      if (config.url?.endsWith('/buildComments'))
-        return { ok: 1, data: [], max_id: 0, total_number: 0 }
+      if (config.url?.endsWith('/buildComments')) {
+        return {
+          ok: 1,
+          data: [],
+          max_id: 0,
+          total_number: 0,
+        }
+      }
       return showPayload()
     })
 
@@ -77,8 +86,12 @@ describe('tweet id input normalization', () => {
     const calls: Array<{ url?: string, params?: unknown }> = []
     const { service } = createService(async (config) => {
       calls.push({ url: config.url, params: config.params })
-      if (config.url?.endsWith('/attitudes/show'))
-        return { ok: 1, data: { max: 1, total_number: 0, data: [] } }
+      if (config.url?.endsWith('/attitudes/show')) {
+        return {
+          ok: 1,
+          data: { max: 1, total_number: 0, data: [] },
+        }
+      }
       return showPayload()
     })
 
@@ -96,13 +109,19 @@ describe('tweet id input normalization', () => {
     const { transport, getLastConfig } = createFakeAxios(async () => showPayload())
     const service = new MediaService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
       { fileStore: null },
     )
 
     await expect(service.downloadByMblogId(`https://m.weibo.cn/status/${MID}`, { dir: 'out' }))
       .rejects
-      .toMatchObject({ code: 'CONFIG_INVALID', context: { field: 'runtime' } })
+      .toMatchObject({
+        code: 'CONFIG_INVALID',
+        context: { field: 'runtime' },
+      })
 
     expect(getLastConfig()?.url).toBe(SHOW_URL)
     expect(getLastConfig()?.params).toEqual({ id: MID, isGetLongText: false })

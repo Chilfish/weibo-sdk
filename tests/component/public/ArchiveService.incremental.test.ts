@@ -17,7 +17,10 @@ function mkRaw(mblogid: string, createdAt = '2026-10-19T00:00:00+08:00', extra: 
 }
 
 function mkPage(items: MyMBlogItem[]) {
-  return { ok: 1, data: { since_id: '', list: items, total: items.length } }
+  return {
+    ok: 1,
+    data: { since_id: '', list: items, total: items.length },
+  }
 }
 
 function createDeps(items: MyMBlogItem[]): { deps: ArchiveServiceDeps, myMblog: ReturnType<typeof vi.fn> } {
@@ -31,7 +34,10 @@ function createDeps(items: MyMBlogItem[]): { deps: ArchiveServiceDeps, myMblog: 
       fetchRawSearchByDate: vi.fn(),
     },
     favorites: {
-      fetchRawFavorites: vi.fn().mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } }),
+      fetchRawFavorites: vi.fn().mockResolvedValue({
+        ok: 1,
+        data: { status: [], total_number: 0 },
+      }),
     },
   }
   return { deps, myMblog }
@@ -109,7 +115,9 @@ describe('archiveService incremental', () => {
   it('originalOnly skips retweets and disables inline reposts', async () => {
     const { deps } = createDeps([
       mkRaw('A', '2026-10-18T00:00:00+08:00'),
-      mkRaw('R', '2026-10-17T00:00:00+08:00', { retweeted_status: mkRaw('ORIG', '2026-10-01T00:00:00+08:00') }),
+      mkRaw('R', '2026-10-17T00:00:00+08:00', {
+        retweeted_status: mkRaw('ORIG', '2026-10-01T00:00:00+08:00'),
+      }),
     ])
 
     const service = new ArchiveService(deps)
@@ -125,14 +133,19 @@ describe('archiveService incremental', () => {
 
 describe('archiveService multi-account', () => {
   it('streams users sequentially and tags each item with uid', async () => {
-    const myMblog = vi.fn(async (uid: string) => mkPage([mkRaw(`T${uid}`)]))
+    const myMblog = vi.fn(async (uid: string) => mkPage([
+      mkRaw(`T${uid}`),
+    ]))
     const deps: ArchiveServiceDeps = {
       tweets: {
         fetchRawUserTimelinePage: myMblog,
         fetchRawReposts: vi.fn().mockResolvedValue({ ok: 1, data: [], total_number: 0 }),
       },
       favorites: {
-        fetchRawFavorites: vi.fn().mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } }),
+        fetchRawFavorites: vi.fn().mockResolvedValue({
+          ok: 1,
+          data: { status: [], total_number: 0 },
+        }),
       },
     }
     const done: Array<[string, number]> = []
@@ -152,14 +165,19 @@ describe('archiveService multi-account', () => {
       { uid: '1', id: 'T1' },
       { uid: '2', id: 'T2' },
     ])
-    expect(done).toEqual([['1', 1], ['2', 1]])
+    expect(done).toEqual([
+      ['1', 1],
+      ['2', 1],
+    ])
   })
 
   it('skips a failed user when onUserError returns skip', async () => {
     const myMblog = vi.fn(async (uid: string) => {
       if (uid === 'bad')
         throw new Error('boom')
-      return mkPage([mkRaw(`T${uid}`)])
+      return mkPage([
+        mkRaw(`T${uid}`),
+      ])
     })
     const deps: ArchiveServiceDeps = {
       tweets: {
@@ -167,7 +185,10 @@ describe('archiveService multi-account', () => {
         fetchRawReposts: vi.fn().mockResolvedValue({ ok: 1, data: [], total_number: 0 }),
       },
       favorites: {
-        fetchRawFavorites: vi.fn().mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } }),
+        fetchRawFavorites: vi.fn().mockResolvedValue({
+          ok: 1,
+          data: { status: [], total_number: 0 },
+        }),
       },
     }
 

@@ -112,7 +112,10 @@ const whoami = defineCommand({
     description:
       '查看当前登录用户信息（无 Cookie 时自动走访客身份，输出访客 token 状态；--guest 强制访客）',
   },
-  args: { ...outputFormatArg, ...cookieArg },
+  args: {
+    ...outputFormatArg,
+    ...cookieArg,
+  },
   async run({ args }) {
     const print = createPrinter(args)
     const sdk = createSDK(args)
@@ -129,7 +132,9 @@ const whoami = defineCommand({
           tokenIssuedAt: session.guestTokenIssuedAt ?? null,
           token,
         },
-        { markdown: () => renderGuestSessionMarkdown(token) },
+        {
+          markdown: () => renderGuestSessionMarkdown(token),
+        },
       )
       return
     }
@@ -199,7 +204,9 @@ const schemaDiff = defineCommand({
         JSON.stringify({
           event: 'error',
           code: 'SCHEMA_DIFF_INPUT',
-          message: `无法读取 JSON：${before === undefined ? beforePath : afterPath}`,
+          message: `无法读取 JSON：${before === undefined
+            ? beforePath
+            : afterPath}`,
         }),
       )
       process.exit(1)
@@ -371,7 +378,9 @@ const archive = defineCommand({
   },
   async run({ args, rawArgs }) {
     // `archive user` 走范围归档；旧的 `archive <uid>` / `--uid-file` 保持原行为。
-    const positionals = Array.isArray(args._) ? args._ : []
+    const positionals = Array.isArray(args._)
+      ? args._
+      : []
     if (positionals[0] === 'user') {
       const target = positionals[1]
       if (!target) {
@@ -394,9 +403,13 @@ const archive = defineCommand({
       return
     }
 
-    const uid = typeof args.uid === 'string' ? args.uid : undefined
+    const uid = typeof args.uid === 'string'
+      ? args.uid
+      : undefined
     const uidFile
-      = typeof args['uid-file'] === 'string' ? args['uid-file'] : undefined
+      = typeof args['uid-file'] === 'string'
+        ? args['uid-file']
+        : undefined
     if (!uid && !uidFile) {
       throw new InvalidConfigError('archive needs a user UID or --uid-file <path>', {
         field: 'uid',
@@ -404,7 +417,9 @@ const archive = defineCommand({
       })
     }
 
-    const uids = uidFile ? readUidFile(join(process.cwd(), uidFile)) : [uid!]
+    const uids = uidFile
+      ? readUidFile(join(process.cwd(), uidFile))
+      : [uid!]
     if (uids.length === 0) {
       throw new InvalidConfigError(`No usable UID in ${uidFile}`, {
         field: 'uid-file',
@@ -414,18 +429,24 @@ const archive = defineCommand({
     }
     const single = uids.length === 1
     const explicitCheckpoint
-      = typeof args.checkpoint === 'string' ? args.checkpoint : undefined
+      = typeof args.checkpoint === 'string'
+        ? args.checkpoint
+        : undefined
     const checkpointPath = (targetUid: string): string =>
       explicitCheckpoint && single
         ? explicitCheckpoint
         : join(process.cwd(), `.weibo-sdk-archive-${targetUid}.json`)
 
-    const statePath = args.state ? join(process.cwd(), args.state) : undefined
+    const statePath = args.state
+      ? join(process.cwd(), args.state)
+      : undefined
     let state = statePath
       ? parseArchiveState(readJsonFile(statePath))
       : undefined
 
-    const source = args.source === 'search' ? 'search' : 'mymblog'
+    const source = args.source === 'search'
+      ? 'search'
+      : 'mymblog'
     const errorAction = (
       value: unknown,
     ): 'abort' | 'skip' | 'retry' | undefined =>
@@ -438,8 +459,12 @@ const archive = defineCommand({
       ...(args['incremental-since']
         ? { since: args['incremental-since'] as string }
         : {}),
-      ...(args['stop-at'] ? { stopAtMblogId: args['stop-at'] as string } : {}),
-      ...(args['skip-pinned'] ? { skipPinned: true } : {}),
+      ...(args['stop-at']
+        ? { stopAtMblogId: args['stop-at'] as string }
+        : {}),
+      ...(args['skip-pinned']
+        ? { skipPinned: true }
+        : {}),
     }
     const getIncremental = (
       targetUid: string,
@@ -447,8 +472,13 @@ const archive = defineCommand({
       const fromState = state
         ? incrementalOptionsFromState(state, targetUid)
         : undefined
-      const merged = { ...(fromState ?? {}), ...incrementalOverride }
-      return Object.keys(merged).length > 0 ? merged : undefined
+      const merged = {
+        ...(fromState ?? {}),
+        ...incrementalOverride,
+      }
+      return Object.keys(merged).length > 0
+        ? merged
+        : undefined
     }
 
     let latestProgress: ArchiveProgress | undefined
@@ -460,13 +490,19 @@ const archive = defineCommand({
       includeVideos: !!args.videos,
       originalOnly: !!args['original-only'],
       timelineSource: source,
-      since: args.since ? Number(args.since) : undefined,
+      since: args.since
+        ? Number(args.since)
+        : undefined,
       includeComments: !!args.comments,
       maxCommentPagesPerTweet: args['comment-pages']
         ? Number(args['comment-pages'])
         : undefined,
-      concurrency: args.concurrency ? Number(args.concurrency) : undefined,
-      maxRetries: args['max-retries'] ? Number(args['max-retries']) : undefined,
+      concurrency: args.concurrency
+        ? Number(args.concurrency)
+        : undefined,
+      maxRetries: args['max-retries']
+        ? Number(args['max-retries'])
+        : undefined,
       repostErrorPolicy: errorAction(args['repost-policy']),
       commentsErrorPolicy: errorAction(args['comments-policy']),
       maxPagesPerPhase: args['max-pages']
@@ -501,7 +537,9 @@ const archive = defineCommand({
             mblogId: context.mblogId,
             parentMblogId: context.parentMblogId,
             page: context.page,
-            message: error instanceof Error ? error.message : String(error),
+            message: error instanceof Error
+              ? error.message
+              : String(error),
           }),
         )
         return undefined
@@ -516,7 +554,9 @@ const archive = defineCommand({
           JSON.stringify({
             event: 'user-error',
             uid: targetUid,
-            message: error instanceof Error ? error.message : String(error),
+            message: error instanceof Error
+              ? error.message
+              : String(error),
           }),
         )
         return single ? 'abort' : 'skip'
@@ -541,7 +581,9 @@ const archive = defineCommand({
         console.log(
           JSON.stringify({
             event: 'item',
-            ...(single ? {} : { uid: currentUid }),
+            ...(single
+              ? {}
+              : { uid: currentUid }),
             schemaVersion: item.schemaVersion,
             source: item.source,
             mblogId: item.mblogId,
@@ -557,7 +599,9 @@ const archive = defineCommand({
       console.log(
         JSON.stringify({
           event: 'done',
-          ...(single ? { uid: uids[0] } : { uids }),
+          ...(single
+            ? { uid: uids[0] }
+            : { uids }),
           count,
           total: latestProgress?.total,
           remaining: latestProgress?.remaining,
@@ -594,8 +638,12 @@ const capabilities = defineCommand({
   },
   async run({ args }) {
     const filter = {
-      ...(args.service ? { service: args.service } : {}),
-      ...(args.status ? { status: args.status as any } : {}),
+      ...(args.service
+        ? { service: args.service }
+        : {}),
+      ...(args.status
+        ? { status: args.status as any }
+        : {}),
     }
     console.log(JSON.stringify(listCapabilities(filter), null, 2))
   },

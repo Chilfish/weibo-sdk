@@ -42,7 +42,10 @@ describe('completeUserArchiveTweet', () => {
     await new Promise(resolve => setTimeout(resolve, 0))
     expect(started.sort()).toEqual(['comments', 'detail', 'reposts'])
 
-    resolveEnrich({ tweet: makeArchiveTweet('A') as never, raw: {} as never })
+    resolveEnrich({
+      tweet: makeArchiveTweet('A') as never,
+      raw: {} as never,
+    })
     await task
   })
 
@@ -54,7 +57,10 @@ describe('completeUserArchiveTweet', () => {
     })
 
     const deps: UserArchiveCompletionDeps = {
-      enrich: async () => ({ tweet: makeArchiveTweet('A') as never, raw: {} as never }),
+      enrich: async () => ({
+        tweet: makeArchiveTweet('A') as never,
+        raw: {} as never,
+      }),
       async* streamComments() {
         yield makeArchiveComment('c1', { totalReplies: 1 })
         yield makeArchiveComment('c2', { totalReplies: 1 })
@@ -83,7 +89,10 @@ describe('completeUserArchiveTweet', () => {
   it('skipsCommentRequestWhenStatsAreZero', async () => {
     const calls: string[] = []
     const deps: UserArchiveCompletionDeps = {
-      enrich: async () => ({ tweet: makeArchiveTweet('A') as never, raw: {} as never }),
+      enrich: async () => ({
+        tweet: makeArchiveTweet('A') as never,
+        raw: {} as never,
+      }),
       async* streamComments() {
         calls.push('comments')
         yield* []

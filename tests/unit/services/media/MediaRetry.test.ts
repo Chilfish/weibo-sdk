@@ -44,8 +44,23 @@ describe('mediaRetry', () => {
 
   it('computes deterministic exponential backoff with injected random', () => {
     const policy = buildMediaRetryPolicy(2)
-    expect(computeMediaBackoff({ attempt: 1, policy, error: new Error('x'), random: () => 0 })).toBe(250)
-    expect(computeMediaBackoff({ attempt: 2, policy, error: new Error('x'), random: () => 0 })).toBe(500)
-    expect(computeMediaBackoff({ attempt: 3, policy, error: new Error('x'), random: () => 1 })).toBe(2000)
+    expect(computeMediaBackoff({
+      attempt: 1,
+      policy,
+      error: new Error('x'),
+      random: () => 0,
+    })).toBe(250)
+    expect(computeMediaBackoff({
+      attempt: 2,
+      policy,
+      error: new Error('x'),
+      random: () => 0,
+    })).toBe(500)
+    expect(computeMediaBackoff({
+      attempt: 3,
+      policy,
+      error: new Error('x'),
+      random: () => 1,
+    })).toBe(2000)
   })
 })

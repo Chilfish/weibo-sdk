@@ -48,7 +48,10 @@ describe('fetcherService', () => {
     const { transport, getLastConfig } = createFakeAxios(async () => ({ ok: 1 }))
     const fetcher = new TestFetcherService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     // weibo.com 端点 → Host: weibo.com
@@ -68,7 +71,10 @@ describe('fetcherService', () => {
     const preflightError = new Error('preflight failed')
 
     const fetcher = new TestFetcherService(
-      { cookie: 'SUB=abc', hooks: { onError } },
+      {
+        cookie: 'SUB=abc',
+        hooks: { onError },
+      },
       {
         transport,
         rateLimitService: rateLimit as any,
@@ -104,8 +110,14 @@ describe('fetcherService', () => {
 
     const fetcher = new TestFetcherService(
       // 关闭重试：断言首次失败的错误映射（重试行为见 FetcherRetry.test.ts）
-      { cookie: 'SUB=abc', retry: { retries: 0 } },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        cookie: 'SUB=abc',
+        retry: { retries: 0 },
+      },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     await expect(fetcher.get({ method: 'GET', url: 'https://weibo.com/ajax/test' }))
@@ -118,13 +130,22 @@ describe('fetcherService', () => {
       const err = new Error('bad response') as any
       err.isAxiosError = true
       err.code = 'ERR_BAD_RESPONSE'
-      err.response = { status: 500, data: { ok: 0 } }
+      err.response = {
+        status: 500,
+        data: { ok: 0 },
+      }
       throw err
     })
 
     const fetcher = new TestFetcherService(
-      { cookie: 'SUB=abc', retry: { retries: 0 } },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        cookie: 'SUB=abc',
+        retry: { retries: 0 },
+      },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     await expect(fetcher.get({ method: 'GET', url: 'https://weibo.com/ajax/test' }))
@@ -137,13 +158,23 @@ describe('fetcherService', () => {
       const { transport } = createFakeAxios(async () => {
         const err = new Error('rate limited') as any
         err.isAxiosError = true
-        err.response = { status, data: { ok: 0, message: 'frequent request' }, headers: {} }
+        err.response = {
+          status,
+          data: { ok: 0, message: 'frequent request' },
+          headers: {},
+        }
         throw err
       })
 
       const fetcher = new TestFetcherService(
-        { cookie: 'SUB=abc', retry: { retries: 0 } },
-        { transport, rateLimitService: new NoopRateLimitService() as any },
+        {
+          cookie: 'SUB=abc',
+          retry: { retries: 0 },
+        },
+        {
+          transport,
+          rateLimitService: new NoopRateLimitService() as any,
+        },
       )
 
       const error = await fetcher.get({ method: 'GET', url: 'https://weibo.com/ajax/test' })

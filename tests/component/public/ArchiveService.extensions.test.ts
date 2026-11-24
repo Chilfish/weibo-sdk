@@ -16,11 +16,17 @@ function mkRaw(mblogid: string, createdAt = 'now') {
 }
 
 function mkPage(items: unknown[]) {
-  return { ok: 1, data: { since_id: '', list: items, total: items.length } }
+  return {
+    ok: 1,
+    data: { since_id: '', list: items, total: items.length },
+  }
 }
 
 function mkLikePage(items: unknown[]) {
-  return { ok: 1, data: { list: items } }
+  return {
+    ok: 1,
+    data: { list: items },
+  }
 }
 
 function mkComment(id: string, parentMblogId: string) {
@@ -32,7 +38,13 @@ function mkComment(id: string, parentMblogId: string) {
     text_raw: id,
     source: '来自 北京',
     like_counts: 1,
-    user: { id: 9, idstr: '9', screen_name: 'commenter', verified: false, verified_type: 0 },
+    user: {
+      id: 9,
+      idstr: '9',
+      screen_name: 'commenter',
+      verified: false,
+      verified_type: 0,
+    },
     status: mkRaw(parentMblogId),
   }
 }
@@ -53,8 +65,18 @@ function createDeps(overrides?: Partial<ArchiveServiceDeps>): {
   commentFetch: ReturnType<typeof vi.fn>
 } {
   const myMblog = vi.fn().mockResolvedValue(mkPage([]))
-  const fetchRawReposts = vi.fn().mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-  const fetchRawFavorites = vi.fn().mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+  const fetchRawReposts = vi.fn().mockResolvedValue({
+    ok: 1,
+    data: [],
+    total_number: 0,
+    max_page: 0,
+    next_cursor: 0,
+    empty_tip: '',
+  })
+  const fetchRawFavorites = vi.fn().mockResolvedValue({
+    ok: 1,
+    data: { status: [], total_number: 0 },
+  })
   const likesFetch = vi.fn()
   const commentFetch = vi.fn()
   const deps: ArchiveServiceDeps = {
@@ -64,7 +86,14 @@ function createDeps(overrides?: Partial<ArchiveServiceDeps>): {
     commentHistory: { fetchRawPage: commentFetch },
     ...overrides,
   }
-  return { deps, myMblog, fetchRawReposts, fetchRawFavorites, likesFetch, commentFetch }
+  return {
+    deps,
+    myMblog,
+    fetchRawReposts,
+    fetchRawFavorites,
+    likesFetch,
+    commentFetch,
+  }
 }
 
 async function collect(stream: AsyncIterableIterator<any>) {
@@ -78,7 +107,12 @@ describe('archiveService D1/D2 sources', () => {
   it('archives liked tweets after timeline with source=like and raw digest', async () => {
     const { deps, likesFetch } = createDeps()
     likesFetch.mockImplementation((_uid: string, page: number) =>
-      Promise.resolve(page === 1 ? mkLikePage([mkRaw('L1'), mkRaw('L2')]) : mkLikePage([])),
+      Promise.resolve(page === 1
+        ? mkLikePage([
+            mkRaw('L1'),
+            mkRaw('L2'),
+          ])
+        : mkLikePage([])),
     )
     const onRaw = vi.fn()
 
@@ -107,10 +141,17 @@ describe('archiveService D1/D2 sources', () => {
   it('archives comment history with the comment attached to the parent tweet', async () => {
     const { deps, commentFetch } = createDeps()
     commentFetch.mockImplementation((options: { maxId?: number }) => {
-      if (options.maxId === undefined)
-        return Promise.resolve(mkCommentsPage([mkComment('C1', 'P1'), mkComment('C2', 'P2')], 9999))
-      if (options.maxId === 9999)
-        return Promise.resolve(mkCommentsPage([mkComment('C3', 'P3')], 0))
+      if (options.maxId === undefined) {
+        return Promise.resolve(mkCommentsPage([
+          mkComment('C1', 'P1'),
+          mkComment('C2', 'P2'),
+        ], 9999))
+      }
+      if (options.maxId === 9999) {
+        return Promise.resolve(mkCommentsPage([
+          mkComment('C3', 'P3'),
+        ], 0))
+      }
       return Promise.resolve(mkCommentsPage([], 0))
     })
 
@@ -136,13 +177,31 @@ describe('archiveService D1/D2 sources', () => {
   it('runs timeline → likes → comments → favorites in order', async () => {
     const { deps, myMblog, likesFetch, commentFetch, fetchRawFavorites } = createDeps()
     myMblog.mockImplementation((_uid: string, page?: number) =>
-      Promise.resolve(page === 1 || page === undefined ? mkPage([mkRaw('T1')]) : mkPage([])),
+      Promise.resolve(page === 1 || page === undefined
+        ? mkPage([
+            mkRaw('T1'),
+          ])
+        : mkPage([])),
     )
     likesFetch.mockImplementation((_uid: string, page: number) =>
-      Promise.resolve(page === 1 ? mkLikePage([mkRaw('L1')]) : mkLikePage([])),
+      Promise.resolve(page === 1
+        ? mkLikePage([
+            mkRaw('L1'),
+          ])
+        : mkLikePage([])),
     )
-    commentFetch.mockResolvedValue(mkCommentsPage([mkComment('C1', 'P1')], 0))
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [mkRaw('F1')], total_number: 1 } })
+    commentFetch.mockResolvedValue(mkCommentsPage([
+      mkComment('C1', 'P1'),
+    ], 0))
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: {
+        status: [
+          mkRaw('F1'),
+        ],
+        total_number: 1,
+      },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111', {
@@ -152,7 +211,12 @@ describe('archiveService D1/D2 sources', () => {
       includeFavorites: true,
     }))
 
-    expect(items.map(i => i.source)).toEqual(['timeline', 'like', 'comment', 'favorite'])
+    expect(items.map(i => i.source)).toEqual([
+      'timeline',
+      'like',
+      'comment',
+      'favorite',
+    ])
     expect(items.map(i => i.mblogId)).toEqual(['T1', 'L1', 'P1', 'F1'])
   })
 
@@ -177,7 +241,11 @@ describe('archiveService D1/D2 sources', () => {
   it('resumes from a likes checkpoint without replaying timeline', async () => {
     const { deps, myMblog, likesFetch } = createDeps()
     likesFetch.mockImplementation((_uid: string, page: number) =>
-      Promise.resolve(page === 2 ? mkLikePage([mkRaw('L2')]) : mkLikePage([])),
+      Promise.resolve(page === 2
+        ? mkLikePage([
+            mkRaw('L2'),
+          ])
+        : mkLikePage([])),
     )
     const checkpoint: ArchiveCheckpoint = { uid: '111', phase: 'likes', likesPage: 2 }
 
@@ -197,7 +265,9 @@ describe('archiveService D1/D2 sources', () => {
 
   it('resumes from a comments checkpoint using the stored cursor', async () => {
     const { deps, myMblog, commentFetch } = createDeps()
-    commentFetch.mockResolvedValue(mkCommentsPage([mkComment('C3', 'P3')], 0))
+    commentFetch.mockResolvedValue(mkCommentsPage([
+      mkComment('C3', 'P3'),
+    ], 0))
     const checkpoint: ArchiveCheckpoint = { uid: '111', phase: 'comments', commentHistoryCursor: 9999 }
 
     const service = new ArchiveService(deps)
@@ -235,12 +305,22 @@ describe('archiveService D1/D2 sources', () => {
   it('keeps checkpoints constant-size and phase-specific', async () => {
     const { deps, myMblog, likesFetch, commentFetch } = createDeps()
     myMblog.mockImplementation((_uid: string, page?: number) =>
-      Promise.resolve(page === 1 || page === undefined ? mkPage([mkRaw('T1')]) : mkPage([])),
+      Promise.resolve(page === 1 || page === undefined
+        ? mkPage([
+            mkRaw('T1'),
+          ])
+        : mkPage([])),
     )
     likesFetch.mockImplementation((_uid: string, page: number) =>
-      Promise.resolve(page === 1 ? mkLikePage([mkRaw('L1')]) : mkLikePage([])),
+      Promise.resolve(page === 1
+        ? mkLikePage([
+            mkRaw('L1'),
+          ])
+        : mkLikePage([])),
     )
-    commentFetch.mockResolvedValue(mkCommentsPage([mkComment('C1', 'P1')], 0))
+    commentFetch.mockResolvedValue(mkCommentsPage([
+      mkComment('C1', 'P1'),
+    ], 0))
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111', {

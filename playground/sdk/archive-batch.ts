@@ -21,11 +21,13 @@ function readCheckpoint(path: string): ArchiveCheckpoint | undefined {
 
 function readUidFile(path: string): string[] {
   const lines = readFileSync(path, 'utf8').split(/\r?\n/)
-  return [...new Set(
-    lines
-      .map(line => line.trim())
-      .filter(line => line !== '' && !line.startsWith('#')),
-  )]
+  return [
+    ...new Set(
+      lines
+        .map(line => line.trim())
+        .filter(line => line !== '' && !line.startsWith('#')),
+    ),
+  ]
 }
 
 /** 多账号批量归档：每 uid 独立 checkpoint，单账号失败默认跳过。 */
@@ -55,7 +57,9 @@ export const scenario: SdkScenario = {
       includeReposts: true,
       includeFavorites: false,
       maxPagesPerPhase: maxPages,
-      getCheckpoint: uid => (resume ? readCheckpoint(join(dirFor(uid), 'checkpoint.json')) : undefined),
+      getCheckpoint: uid => (resume
+        ? readCheckpoint(join(dirFor(uid), 'checkpoint.json'))
+        : undefined),
       onUserStart: (uid) => {
         mkdirSync(dirFor(uid), { recursive: true })
         log.heading(`归档 ${uid}`)

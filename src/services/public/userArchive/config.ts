@@ -29,10 +29,14 @@ function positiveInt(value: unknown, field: string): number | undefined {
     return undefined
   if (typeof value === 'string' && value.trim() === '')
     return undefined
-  const parsed = typeof value === 'number' ? value : Number(value)
+  const parsed = typeof value === 'number'
+    ? value
+    : Number(value)
   if (!Number.isInteger(parsed) || parsed < 0)
     throw configError(field, value, 'Expected a non-negative integer.')
-  return parsed === 0 ? undefined : parsed
+  return parsed === 0
+    ? undefined
+    : parsed
 }
 
 /** 页数上限：缺省用默认值，`0` 表示不限。 */
@@ -41,10 +45,14 @@ function pageLimit(value: unknown, fallback: number, field: string): number | un
     return fallback
   if (typeof value === 'string' && value.trim() === '')
     return fallback
-  const parsed = typeof value === 'number' ? value : Number(value)
+  const parsed = typeof value === 'number'
+    ? value
+    : Number(value)
   if (!Number.isInteger(parsed) || parsed < 0)
     throw configError(field, value, 'Expected a non-negative integer (0 = all pages).')
-  return parsed === 0 ? undefined : parsed
+  return parsed === 0
+    ? undefined
+    : parsed
 }
 
 export function resolveUserArchiveConcurrency(value: number | undefined): number {
@@ -81,7 +89,9 @@ function parseCommentOrder(value: unknown): 'time' | 'hot' {
 
 /** 把 SDK 选项解析成可持久化、可比较的运行配置。 */
 export function buildUserArchiveConfig(uid: string, options: UserArchiveOptions): UserArchiveRunConfig {
-  const sinceInput = options.since === undefined ? WEIBO_EPOCH : String(options.since)
+  const sinceInput = options.since === undefined
+    ? WEIBO_EPOCH
+    : String(options.since)
   const untilInput = options.until === undefined
     ? String(Math.floor(Date.now() / 1000))
     : String(options.until)
@@ -131,8 +141,12 @@ export function applyUserArchiveResumeDefaults(
   const inheritRange = resume === 'strict'
   return {
     ...options,
-    ...(inheritRange ? { since: options.since ?? existing.range.since.input } : {}),
-    ...(inheritRange ? { until: options.until ?? existing.range.until.input } : {}),
+    ...(inheritRange
+      ? { since: options.since ?? existing.range.since.input }
+      : {}),
+    ...(inheritRange
+      ? { until: options.until ?? existing.range.until.input }
+      : {}),
     sliceDays: options.sliceDays ?? existing.sliceDays,
     includeComments: options.includeComments ?? existing.options.includeComments,
     includeReplies: options.includeReplies ?? existing.options.includeReplies,
@@ -149,7 +163,12 @@ export function applyUserArchiveResumeDefaults(
 }
 
 function resumeError(mismatch: string, message: string, actual: unknown, expected: unknown): ResumeMismatchError {
-  return new ResumeMismatchError(message, { field: 'resume', mismatch, actual, expected })
+  return new ResumeMismatchError(message, {
+    field: 'resume',
+    mismatch,
+    actual,
+    expected,
+  })
 }
 
 function assertSame(field: string, actual: unknown, expected: unknown): void {
@@ -223,6 +242,8 @@ export function mergeUserArchiveMeta(meta: UserArchiveMeta, config: UserArchiveR
     config,
     slices,
     user: meta.user,
-    ...(Object.keys(totals).length === 0 ? {} : { totals }),
+    ...(Object.keys(totals).length === 0
+      ? {}
+      : { totals }),
   }
 }

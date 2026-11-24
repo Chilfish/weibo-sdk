@@ -262,24 +262,49 @@ describe('variant 1: video via mix_media_info', () => {
   it('walks the videoUrl chain mp4_hd → mp4_sd → stream_url_hd → stream_url, dropping unplayable videos', () => {
     const cases: Array<{ mediaInfo: Record<string, unknown>, expected: string | undefined }> = [
       {
-        mediaInfo: { mp4_hd_url: 'hd', mp4_sd_url: 'sd', stream_url_hd: 'sh', stream_url: 's' },
+        mediaInfo: {
+          mp4_hd_url: 'hd',
+          mp4_sd_url: 'sd',
+          stream_url_hd: 'sh',
+          stream_url: 's',
+        },
         expected: 'hd',
       },
       {
-        mediaInfo: { mp4_hd_url: '', mp4_sd_url: 'sd', stream_url_hd: 'sh', stream_url: 's' },
+        mediaInfo: {
+          mp4_hd_url: '',
+          mp4_sd_url: 'sd',
+          stream_url_hd: 'sh',
+          stream_url: 's',
+        },
         expected: 'sd',
       },
       {
-        mediaInfo: { mp4_hd_url: '', mp4_sd_url: '', stream_url_hd: 'sh', stream_url: 's' },
+        mediaInfo: {
+          mp4_hd_url: '',
+          mp4_sd_url: '',
+          stream_url_hd: 'sh',
+          stream_url: 's',
+        },
         expected: 'sh',
       },
       {
-        mediaInfo: { mp4_hd_url: '', mp4_sd_url: '', stream_url_hd: '', stream_url: 's' },
+        mediaInfo: {
+          mp4_hd_url: '',
+          mp4_sd_url: '',
+          stream_url_hd: '',
+          stream_url: 's',
+        },
         expected: 's',
       },
       // 全链路为空：视频不可播放，normalize 直接丢弃该 media（不产出空 videoUrl 的条目）
       {
-        mediaInfo: { mp4_hd_url: '', mp4_sd_url: '', stream_url_hd: '', stream_url: '' },
+        mediaInfo: {
+          mp4_hd_url: '',
+          mp4_sd_url: '',
+          stream_url_hd: '',
+          stream_url: '',
+        },
         expected: undefined,
       },
     ]
@@ -325,8 +350,14 @@ describe('variant 2: geo (coordinates + place name)', () => {
 
   it('accepts [lon, lat] order unchanged and prefers tag_struct place over geo.detail.title (inline fixture)', () => {
     const tweet = normalizeTweet(makeGeoRaw(
-      { type: 'Point', coordinates: [113.915406, 22.470616], detail: { title: '深圳湾公园' } },
-      [{ otype: 'place', tag_name: '深圳市南山区' }],
+      {
+        type: 'Point',
+        coordinates: [113.915406, 22.470616],
+        detail: { title: '深圳湾公园' },
+      },
+      [
+        { otype: 'place', tag_name: '深圳市南山区' },
+      ],
     ))
 
     expect(tweet.geo).toEqual({
@@ -338,8 +369,14 @@ describe('variant 2: geo (coordinates + place name)', () => {
 
   it('falls back to geo.detail.title when tag_struct has no place tag (inline fixture)', () => {
     const tweet = normalizeTweet(makeGeoRaw(
-      { type: 'Point', coordinates: [113.915406, 22.470616], detail: { title: '深圳湾公园' } },
-      [{ otype: 'location', tag_name: '不是 place 标签' }],
+      {
+        type: 'Point',
+        coordinates: [113.915406, 22.470616],
+        detail: { title: '深圳湾公园' },
+      },
+      [
+        { otype: 'location', tag_name: '不是 place 标签' },
+      ],
     ))
 
     expect(tweet.geo).toEqual({ latitude: 22.470616, longitude: 113.915406, address: '深圳湾公园' })
@@ -349,10 +386,16 @@ describe('variant 2: geo (coordinates + place name)', () => {
     // geo 为字符串（schema 允许）→ 不是 record，视为无定位
     expect(normalizeTweet(makeGeoRaw('深圳市南山区')).geo).toBeUndefined()
     // 无 detail / 无 place tag → address 为空串（契约仍是必填 string）
-    expect(normalizeTweet(makeGeoRaw({ type: 'Point', coordinates: [113.91, 22.47] })).geo)
+    expect(normalizeTweet(makeGeoRaw({
+      type: 'Point',
+      coordinates: [113.91, 22.47],
+    })).geo)
       .toEqual({ latitude: 22.47, longitude: 113.91, address: '' })
     // 坐标不足两项 → 无定位
-    expect(normalizeTweet(makeGeoRaw({ type: 'Point', coordinates: [22.47] })).geo).toBeUndefined()
+    expect(normalizeTweet(makeGeoRaw({
+      type: 'Point',
+      coordinates: [22.47],
+    })).geo).toBeUndefined()
   })
 })
 
@@ -452,7 +495,10 @@ describe('variant 4: ad tweets (isAd)', () => {
     const { transport } = createFakeAxios(async () => response)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const page = await service.listByUserId('1740358225')
@@ -534,11 +580,13 @@ describe('enriched fields', () => {
     const raw = await loadRawJson('at_status.json')
     const tweet = normalizeTweet(raw)
 
-    expect(tweet.atUsers).toEqual([{
-      name: 'Touko_Fujimiya',
-      username: 'Touko_Fujimiya',
-      url: 'https://weibo.com/n/Touko_Fujimiya',
-    }])
+    expect(tweet.atUsers).toEqual([
+      {
+        name: 'Touko_Fujimiya',
+        username: 'Touko_Fujimiya',
+        url: 'https://weibo.com/n/Touko_Fujimiya',
+      },
+    ])
   })
 
   it('extracts podcast audio from page_info (real fixture)', async () => {
@@ -600,7 +648,11 @@ describe('repost chain (reppic images in url_struct)', () => {
       url_type: 39,
       short_url: shortUrl,
       pic_ids: [picId],
-      pic_infos: { [picId]: { large: { url: imageUrl, width: 100, height: 80 } } },
+      pic_infos: {
+        [picId]: {
+          large: { url: imageUrl, width: 100, height: 80 },
+        },
+      },
     }
   }
 
@@ -621,7 +673,9 @@ describe('repost chain (reppic images in url_struct)', () => {
     const media = tweet.repostChain?.flatMap(entry => entry.media) ?? []
     expect(media).toHaveLength(5)
     expect(new Set(media.map(item => item.id)).size).toBe(5)
-    expect(media.map(item => item.id).sort()).toEqual([...new Set(rawPicIds)].sort())
+    expect(media.map(item => item.id).sort()).toEqual([
+      ...new Set(rawPicIds),
+    ].sort())
   })
 
   it('maps each repost image back to the //@ level containing its short link', () => {
@@ -640,13 +694,38 @@ describe('repost chain (reppic images in url_struct)', () => {
     })
 
     const chain = normalizeTweet(raw).repostChain
-    expect(chain?.map(entry => [entry.index, entry.authorName, entry.text, entry.media.map(item => item.id)]))
+    expect(chain?.map(entry => [
+      entry.index,
+      entry.authorName,
+      entry.text,
+      entry.media.map(item => item.id),
+    ]))
       .toEqual([
-        [0, '测试用户', '有点太简单了喵', ['p1']],
-        [1, 'A', '数值检测判定为不通过', ['p2']],
+        [
+          0,
+          '测试用户',
+          '有点太简单了喵',
+          ['p1'],
+        ],
+        [
+          1,
+          'A',
+          '数值检测判定为不通过',
+          ['p2'],
+        ],
         [2, 'B', '真不会算数值', []],
-        [3, 'C', '不会的就是不会', ['p3']],
-        [4, undefined, '', ['p9']],
+        [
+          3,
+          'C',
+          '不会的就是不会',
+          ['p3'],
+        ],
+        [
+          4,
+          undefined,
+          '',
+          ['p9'],
+        ],
       ])
     // url_struct 的 reppic 直链是 http；归一化统一升级为 https
     expect(chain?.[0].media[0]).toMatchObject({
@@ -663,12 +742,22 @@ describe('repost chain (reppic images in url_struct)', () => {
       text_raw: undefined,
       text: '龙焰算 http://t.cn/A1 //<a href=/n/A usercard="name=@A">@A</a>:龙吼算不算',
       retweeted_status: { mblogid: 'RT' },
-      url_struct: [picEntry('http://t.cn/A1', 'p1', 'http://wx1.sinaimg.cn/large/p1.jpg')],
+      url_struct: [
+        picEntry('http://t.cn/A1', 'p1', 'http://wx1.sinaimg.cn/large/p1.jpg'),
+      ],
     })
 
-    expect(normalizeTweet(raw).repostChain?.map(entry => [entry.authorName, entry.text, entry.media.map(item => item.id)]))
+    expect(normalizeTweet(raw).repostChain?.map(entry => [
+      entry.authorName,
+      entry.text,
+      entry.media.map(item => item.id),
+    ]))
       .toEqual([
-        ['测试用户', '龙焰算', ['p1']],
+        [
+          '测试用户',
+          '龙焰算',
+          ['p1'],
+        ],
         ['A', '龙吼算不算', []],
       ])
   })
@@ -736,37 +825,52 @@ describe('page and link card metadata', () => {
 
   it('keeps the url fallback order h5_target_url → long_url → ori_url', () => {
     const withH5 = normalizeTweet(makeRawTweet({
-      url_struct: [{ url_title: '卡片', h5_target_url: 'https://h5', long_url: 'https://long', ori_url: 'https://ori' }],
+      url_struct: [
+        {
+          url_title: '卡片',
+          h5_target_url: 'https://h5',
+          long_url: 'https://long',
+          ori_url: 'https://ori',
+        },
+      ],
     }))
     expect(withH5.linkCards?.[0].url).toBe('https://h5')
 
     const withLong = normalizeTweet(makeRawTweet({
-      url_struct: [{ url_title: '卡片', long_url: 'https://long', ori_url: 'https://ori' }],
+      url_struct: [
+        { url_title: '卡片', long_url: 'https://long', ori_url: 'https://ori' },
+      ],
     }))
     expect(withLong.linkCards?.[0].url).toBe('https://long')
 
     const withOri = normalizeTweet(makeRawTweet({
-      url_struct: [{ url_title: '卡片', ori_url: 'https://ori' }],
+      url_struct: [
+        { url_title: '卡片', ori_url: 'https://ori' },
+      ],
     }))
     expect(withOri.linkCards?.[0].url).toBe('https://ori')
   })
 
   it('omits absent link card metadata and keeps urlType 0', () => {
     const minimal = normalizeTweet(makeRawTweet({
-      url_struct: [{ url_title: '卡片', h5_target_url: 'https://h5' }],
+      url_struct: [
+        { url_title: '卡片', h5_target_url: 'https://h5' },
+      ],
     }))
     expect(minimal.linkCards?.[0]).not.toHaveProperty('longUrl')
     expect(minimal.linkCards?.[0]).not.toHaveProperty('oriUrl')
     expect(minimal.linkCards?.[0]).not.toHaveProperty('urlType')
 
     const zero = normalizeTweet(makeRawTweet({
-      url_struct: [{
-        url_title: '卡片',
-        h5_target_url: 'https://h5',
-        long_url: 'https://long',
-        ori_url: 'sinaweibo://browser?url=...',
-        url_type: 0,
-      }],
+      url_struct: [
+        {
+          url_title: '卡片',
+          h5_target_url: 'https://h5',
+          long_url: 'https://long',
+          ori_url: 'sinaweibo://browser?url=...',
+          url_type: 0,
+        },
+      ],
     }))
     expect(zero.linkCards?.[0]).toMatchObject({
       url: 'https://h5',

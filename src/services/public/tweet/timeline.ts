@@ -38,7 +38,12 @@ export async function loadUserTimeline(
     if (page !== undefined && page > 1) {
       throw new InvalidConfigError(
         'Guest mode can only read the first page of a user timeline; anonymous page 2 is login-gated.',
-        { field: 'page', page, uid, guestPagination: 'first_page' },
+        {
+          field: 'page',
+          page,
+          uid,
+          guestPagination: 'first_page',
+        },
       )
     }
     const startedAt = Date.now()
@@ -49,7 +54,9 @@ export async function loadUserTimeline(
     const total = mobile.data.cardlistInfo?.total
     return {
       hasMore: false,
-      ...(total === undefined ? {} : { total }),
+      ...(total === undefined
+        ? {}
+        : { total }),
       partial: true,
       tweets,
     }
@@ -78,7 +85,9 @@ export async function* streamUserTimelineFrom(
 ): AsyncIterableIterator<ITweet> {
   const maxPages = normalizeMaxPages(options.maxPages)
   const range = createStreamRange<ITweet>(options, tweet => tweet.createdAt)
-  let page = options.page !== undefined ? Math.max(1, Math.floor(options.page)) : 1
+  let page = options.page !== undefined
+    ? Math.max(1, Math.floor(options.page))
+    : 1
   let pages = 0
   let filteredPages = 0
 
@@ -189,7 +198,9 @@ export async function* streamFriendTimelineFrom(
       listId: options.listId,
       fid: options.fid,
       count: options.count,
-      refresh: page === 1 ? options.refresh : undefined,
+      refresh: page === 1
+        ? options.refresh
+        : undefined,
     })
     return {
       items: result.tweets,
@@ -198,19 +209,23 @@ export async function* streamFriendTimelineFrom(
       total: result.total,
     }
   }, {
-    initialCursor: options.maxId === undefined ? undefined : String(options.maxId),
+    initialCursor: options.maxId === undefined
+      ? undefined
+      : String(options.maxId),
     maxPages: options.maxPages,
     maxItems: options.maxItems,
     since: options.since,
     until: options.until,
     getTime: tweet => tweet.createdAt,
     getKey: tweet => tweet.mblogId,
-    onProgress: options.onProgress === undefined ? undefined : progress => options.onProgress!({
-      page: progress.page,
-      cursor: progress.cursor,
-      processed: progress.processed,
-      pageSize: progress.pageSize,
-      total: progress.total,
-    }),
+    onProgress: options.onProgress === undefined
+      ? undefined
+      : progress => options.onProgress!({
+        page: progress.page,
+        cursor: progress.cursor,
+        processed: progress.processed,
+        pageSize: progress.pageSize,
+        total: progress.total,
+      }),
   })
 }

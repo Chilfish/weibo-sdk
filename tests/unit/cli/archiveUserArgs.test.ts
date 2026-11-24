@@ -22,7 +22,12 @@ describe('resolveCliTuning', () => {
   })
 
   it('explicitValuesOverrideFastPreset', () => {
-    expect(resolveCliTuning({ fast: true, concurrency: '8', delay: '500', burst: '4' })).toEqual({
+    expect(resolveCliTuning({
+      fast: true,
+      concurrency: '8',
+      delay: '500',
+      burst: '4',
+    })).toEqual({
       fast: true,
       concurrency: 8,
       delayMs: 500,
@@ -106,7 +111,13 @@ describe('userArchiveOptionsFromArgs', () => {
 
   it('omitsImplicitDefaultsWhenRawArgsArePresent', () => {
     const options = userArchiveOptionsFromArgs({
-      '__rawArgs': ['archive', 'user', '123', '--until', '2025-01-31'],
+      '__rawArgs': [
+        'archive',
+        'user',
+        '123',
+        '--until',
+        '2025-01-31',
+      ],
       'comments': true,
       'replies': true,
       'reposts': true,
@@ -121,7 +132,15 @@ describe('userArchiveOptionsFromArgs', () => {
 
   it('keepsExplicitFlagsWhenRawArgsArePresent', () => {
     const options = userArchiveOptionsFromArgs({
-      '__rawArgs': ['archive', 'user', '123', '--no-comments', '--reposts', '--comment-order', 'hot'],
+      '__rawArgs': [
+        'archive',
+        'user',
+        '123',
+        '--no-comments',
+        '--reposts',
+        '--comment-order',
+        'hot',
+      ],
       'comment-order': 'hot',
     })
 

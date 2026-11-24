@@ -33,8 +33,13 @@ function sanitizeValue(v) {
 
   if (t === 'boolean')
     return v
-  if (t === 'number')
-    return v > 1e15 ? -1 : (Number.isFinite(v) ? v : null)
+  if (t === 'number') {
+    return v > 1e15
+      ? -1
+      : (Number.isFinite(v)
+          ? v
+          : null)
+  }
 
   if (Array.isArray(v)) {
     if (v.length === 0)
@@ -80,11 +85,15 @@ function deriveFilename(data, src) {
     return 'feed_home'
   if (s.includes('mymblog') || s.includes('timeline')) {
     const uid = data.data?.list?.[0]?.user?.idstr || data.data?.list?.[0]?.user?.id
-    return uid ? `timeline_u${uid}` : 'timeline'
+    return uid
+      ? `timeline_u${uid}`
+      : 'timeline'
   }
   if (s.includes('profile_info') || (s.includes('info') && !s.includes('check') && !s.includes('sidedetail'))) {
     const u = data.data?.user || data.user
-    return u ? `profile_info_u${u.idstr || u.id || 'x'}` : 'profile_info'
+    return u
+      ? `profile_info_u${u.idstr || u.id || 'x'}`
+      : 'profile_info'
   }
   if (s.includes('profile_detail') || (s.includes('detail') && !s.includes('side')))
     return 'profile_detail'
@@ -128,8 +137,12 @@ async function main() {
   for (const dir of [RAW_DIR, CAPTURE_DIR]) {
     try {
       for (const f of await readdir(dir, { withFileTypes: true })) {
-        if (f.isFile() && f.name.endsWith('.json'))
-          pending.push({ fp: join(dir, f.name), source: f.name })
+        if (f.isFile() && f.name.endsWith('.json')) {
+          pending.push({
+            fp: join(dir, f.name),
+            source: f.name,
+          })
+        }
       }
     }
     catch {}
@@ -158,7 +171,13 @@ async function main() {
     await writeFile(join(RAW_DIR, `${name}.json`), newJson)
     const pct = ((1 - newJson.length / raw.length) * 100).toFixed(0)
     console.log(`  ${name}.json  ${(raw.length / 1024).toFixed(0)}K → ${(newJson.length / 1024).toFixed(0)}K (${pct}%)  ← ${source}`)
-    results.push({ name, source, origSize: raw.length, newSize: newJson.length, data: sanitized })
+    results.push({
+      name,
+      source,
+      origSize: raw.length,
+      newSize: newJson.length,
+      data: sanitized,
+    })
     await unlink(fp)
   }
 

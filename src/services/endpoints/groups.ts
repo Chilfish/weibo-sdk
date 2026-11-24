@@ -2,7 +2,10 @@ import type { EndpointSpec } from '../internal/EndpointSpec'
 import { z } from 'zod'
 import { defineEndpoint } from '../internal/EndpointSpec'
 
-const IdSchema = z.union([z.string(), z.number()])
+const IdSchema = z.union([
+  z.string(),
+  z.number(),
+])
 
 const FeedGroupItemSchema = z.object({
   gid: IdSchema.optional(),
@@ -32,8 +35,14 @@ const FeedGroupsResponseSchema = z.object({
     group: z.array(FeedGroupItemSchema),
   }).loose()),
   total_number: z.number().optional(),
-  fetch_hot: z.union([z.string(), z.number()]).optional(),
-  is_new_segment: z.union([z.string(), z.number()]).optional(),
+  fetch_hot: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
+  is_new_segment: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
   feed_default: z.number().optional(),
   trans_param: z.string().optional(),
 }).loose()

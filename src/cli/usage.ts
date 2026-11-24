@@ -24,7 +24,9 @@ const noColor = (() => {
 })()
 
 function paint(open: number, close: number, text: string): string {
-  return noColor ? text : `\u001B[${open}m${text}\u001B[${close}m`
+  return noColor
+    ? text
+    : `\u001B[${open}m${text}\u001B[${close}m`
 }
 
 /** 零宽字符（组合符号 / 变体选择符）：不占终端列。 */
@@ -66,14 +68,18 @@ export function displayWidth(text: string): number {
     const code = char.codePointAt(0) ?? 0
     if (isZeroWidth(code))
       continue
-    width += isWide(code) ? 2 : 1
+    width += isWide(code)
+      ? 2
+      : 1
   }
   return width
 }
 
 function padTo(text: string, width: number): string {
   const missing = width - displayWidth(text)
-  return missing > 0 ? `${text}${' '.repeat(missing)}` : text
+  return missing > 0
+    ? `${text}${' '.repeat(missing)}`
+    : text
 }
 
 /** 两列表格：第一列按宽度右对齐补齐，第二列左对齐，续行缩进到第二列起点。 */
@@ -94,7 +100,9 @@ function renderTable(rows: Array<[string, string]>, prefix = '  '): string {
 function toArray<T>(value: T | T[] | undefined): T[] {
   if (value === undefined)
     return []
-  return Array.isArray(value) ? value : [value]
+  return Array.isArray(value)
+    ? value
+    : [value]
 }
 
 async function resolveValue<T>(value: Resolvable<T> | undefined): Promise<T | undefined> {
@@ -112,7 +120,9 @@ function resolveArgs(args: ArgsDef | undefined): Arg[] {
 }
 
 function valueHint(arg: Arg): string {
-  const explicit = arg.valueHint ? `=<${arg.valueHint}>` : ''
+  const explicit = arg.valueHint
+    ? `=<${arg.valueHint}>`
+    : ''
   if (!arg.type || arg.type === 'positional' || arg.type === 'boolean')
     return explicit
   const options = (arg as { options?: string[] }).options
@@ -124,8 +134,12 @@ function valueHint(arg: Arg): string {
 function describe(arg: Arg, required: boolean): string {
   return [
     arg.description,
-    required ? ANSI.gray('(Required)') : '',
-    arg.default === undefined ? '' : ANSI.gray(`(Default: ${arg.default})`),
+    required
+      ? ANSI.gray('(Required)')
+      : '',
+    arg.default === undefined
+      ? ''
+      : ANSI.gray(`(Default: ${arg.default})`),
   ].filter(Boolean).join(' ')
 }
 
@@ -137,7 +151,9 @@ function isNegativeName(name: string): boolean {
 export async function renderCliUsage<T extends ArgsDef = ArgsDef>(command: CommandDef<T>, parent?: CommandDef<T>): Promise<string> {
   const meta = (await resolveValue(command.meta)) ?? {}
   const parentMeta = (await resolveValue(parent?.meta)) ?? {}
-  const commandName = `${parentMeta.name ? `${parentMeta.name} ` : ''}${meta.name ?? process.argv[1] ?? ''}`
+  const commandName = `${parentMeta.name
+    ? `${parentMeta.name} `
+    : ''}${meta.name ?? process.argv[1] ?? ''}`
   const args = resolveArgs(await resolveValue(command.args))
 
   const argRows: Array<[string, string]> = []
@@ -149,18 +165,35 @@ export async function renderCliUsage<T extends ArgsDef = ArgsDef>(command: Comma
     if (arg.type === 'positional') {
       const name = arg.name.toUpperCase()
       const required = arg.required !== false && arg.default === undefined
-      positionalRows.push([ANSI.cyan(name + valueHint(arg)), describe(arg, required)])
-      usageParts.push(required ? `<${name}>` : `[${name}]`)
+      positionalRows.push([
+        ANSI.cyan(name + valueHint(arg)),
+        describe(arg, required),
+      ])
+      usageParts.push(required
+        ? `<${name}>`
+        : `[${name}]`)
       continue
     }
 
     const required = arg.required === true && arg.default === undefined
-    const label = [...arg.alias.map(alias => `-${alias}`), `--${arg.name}`].join(', ') + valueHint(arg)
-    argRows.push([ANSI.cyan(label), describe(arg, required)])
+    const label = [
+      ...arg.alias.map(alias => `-${alias}`),
+      `--${arg.name}`,
+    ].join(', ') + valueHint(arg)
+    argRows.push([
+      ANSI.cyan(label),
+      describe(arg, required),
+    ])
     const negativeDescription = (arg as { negativeDescription?: string }).negativeDescription
     if (arg.type === 'boolean' && (arg.default === true || negativeDescription !== undefined) && !isNegativeName(arg.name)) {
-      const negative = [...arg.alias.map(alias => `--no-${alias}`), `--no-${arg.name}`].join(', ')
-      argRows.push([ANSI.cyan(negative), negativeDescription ?? ''])
+      const negative = [
+        ...arg.alias.map(alias => `--no-${alias}`),
+        `--no-${arg.name}`,
+      ].join(', ')
+      argRows.push([
+        ANSI.cyan(negative),
+        negativeDescription ?? '',
+      ])
     }
     if (required)
       usageParts.push(`--${arg.name}${valueHint(arg)}`)
@@ -174,16 +207,23 @@ export async function renderCliUsage<T extends ArgsDef = ArgsDef>(command: Comma
       if (subMeta?.hidden)
         continue
       const aliases = toArray(subMeta?.alias)
-      commandRows.push([ANSI.cyan([name, ...aliases].join(', ')), subMeta?.description ?? ''])
+      commandRows.push([
+        ANSI.cyan([name, ...aliases].join(', ')),
+        subMeta?.description ?? '',
+      ])
       names.push(name, ...aliases)
     }
     usageParts.push(names.join('|'))
   }
 
   const version = meta.version ?? parentMeta.version
-  const optionSummary = argRows.length > 0 || positionalRows.length > 0 ? ' [OPTIONS]' : ''
+  const optionSummary = argRows.length > 0 || positionalRows.length > 0
+    ? ' [OPTIONS]'
+    : ''
   const lines: string[] = [
-    ANSI.gray(`${meta.description ?? ''} (${commandName}${version ? ` v${version}` : ''})`),
+    ANSI.gray(`${meta.description ?? ''} (${commandName}${version
+      ? ` v${version}`
+      : ''})`),
     '',
     `${ANSI.underline(ANSI.bold('USAGE'))} ${ANSI.cyan(`${commandName}${optionSummary} ${usageParts.join(' ')}`)}`,
     '',

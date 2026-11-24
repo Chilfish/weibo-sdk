@@ -21,23 +21,33 @@ export function formatCliError(error: unknown): Record<string, unknown> {
       level: error.level,
       retryable: error.retryable,
       message: error.message,
-      ...(typeof context.endpoint === 'string' ? { endpoint: context.endpoint } : {}),
-      ...(typeof context.hint === 'string' ? { hint: context.hint } : {}),
-      ...(typeof context.next === 'string' ? { next: context.next } : {}),
+      ...(typeof context.endpoint === 'string'
+        ? { endpoint: context.endpoint }
+        : {}),
+      ...(typeof context.hint === 'string'
+        ? { hint: context.hint }
+        : {}),
+      ...(typeof context.next === 'string'
+        ? { next: context.next }
+        : {}),
       context,
     }
   }
   return {
     event: 'error',
     code: 'UNKNOWN',
-    message: error instanceof Error ? error.message : String(error),
+    message: error instanceof Error
+      ? error.message
+      : String(error),
   }
 }
 
 /** `--env-file` 指定路径（相对路径按 pwd 解析），默认 `<pwd>/.env` */
 export function getEnvFilePath(args: Record<string, unknown>): string {
   const file = args['env-file'] as string | undefined
-  return file ? resolve(process.cwd(), file) : join(process.cwd(), '.env')
+  return file
+    ? resolve(process.cwd(), file)
+    : join(process.cwd(), '.env')
 }
 
 /**
@@ -148,7 +158,11 @@ export function streamRangeFromArgs(args: Record<string, unknown>): {
 } {
   return {
     maxItems: parsePositiveInt(args['max-items']),
-    since: typeof args.since === 'string' && args.since.trim() !== '' ? args.since : undefined,
-    until: typeof args.until === 'string' && args.until.trim() !== '' ? args.until : undefined,
+    since: typeof args.since === 'string' && args.since.trim() !== ''
+      ? args.since
+      : undefined,
+    until: typeof args.until === 'string' && args.until.trim() !== ''
+      ? args.until
+      : undefined,
   }
 }

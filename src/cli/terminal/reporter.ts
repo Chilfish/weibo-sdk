@@ -63,12 +63,16 @@ const ANSI = {
 } as const
 
 function paint(enabled: boolean, code: string, text: string): string {
-  return enabled ? `${code}${text}${ANSI.reset}` : text
+  return enabled
+    ? `${code}${text}${ANSI.reset}`
+    : text
 }
 
 function truncate(text: string, max = 120): string {
   const singleLine = text.replace(/\s+/g, ' ').trim()
-  return singleLine.length <= max ? singleLine : `${singleLine.slice(0, max - 1)}…`
+  return singleLine.length <= max
+    ? singleLine
+    : `${singleLine.slice(0, max - 1)}…`
 }
 
 function formatDuration(ms: number): string {
@@ -86,7 +90,9 @@ function formatDuration(ms: number): string {
 }
 
 function bar(completed: number, total: number, width = 10): string {
-  const ratio = total <= 0 ? 0 : Math.min(1, Math.max(0, completed / total))
+  const ratio = total <= 0
+    ? 0
+    : Math.min(1, Math.max(0, completed / total))
   const filled = Math.round(ratio * width)
   return `${'█'.repeat(filled)}${'░'.repeat(width - filled)}`
 }
@@ -95,8 +101,12 @@ function headerLines(info: ArchiveReporterStart, color: boolean): string[] {
   return [
     paint(color, ANSI.bold, `weibo-cli archive user ${info.uid}`),
     `  out      ${info.outPath}`,
-    ...(info.range === undefined ? [] : [`  range    ${info.range}`]),
-    ...(info.resumed === true ? [`  resume   ${info.loadedRecords ?? 0} records loaded`] : []),
+    ...(info.range === undefined
+      ? []
+      : [`  range    ${info.range}`]),
+    ...(info.resumed === true
+      ? [`  resume   ${info.loadedRecords ?? 0} records loaded`]
+      : []),
   ]
 }
 
@@ -106,7 +116,9 @@ function summaryLines(info: ArchiveReporterFinish, color: boolean): string[] {
     : paint(color, ANSI.yellow, '⚠')
   const expected = info.summary.estimatedTotal === undefined
     ? []
-    : [`  expected ${info.summary.estimatedTotal}${info.summary.coverage === undefined ? '' : ` (coverage ${(info.summary.coverage * 100).toFixed(1)}%)`}`]
+    : [`  expected ${info.summary.estimatedTotal}${info.summary.coverage === undefined
+        ? ''
+        : ` (coverage ${(info.summary.coverage * 100).toFixed(1)}%)`}`]
   const missing = info.summary.estimatedTotal === undefined || info.summary.tweets >= info.summary.estimatedTotal
     ? []
     : [
@@ -202,15 +214,25 @@ class LineReporter implements ArchiveReporter {
   protected ensureSlice(slice: string): SliceStats {
     let stats = this.sliceStats.get(slice)
     if (!stats) {
-      stats = { tweets: 0, comments: 0, replies: 0, errors: 0, startedAt: Date.now() }
+      stats = {
+        tweets: 0,
+        comments: 0,
+        replies: 0,
+        errors: 0,
+        startedAt: Date.now(),
+      }
       this.sliceStats.set(slice, stats)
     }
     return stats
   }
 
   protected sliceLabel(progress: UserArchiveProgress): string {
-    const base = progress.slice.startsWith('s') ? progress.slice.split('-')[0] : progress.slice
-    return progress.sliceTotal === undefined ? base : `${base}/${progress.sliceTotal}`
+    const base = progress.slice.startsWith('s')
+      ? progress.slice.split('-')[0]
+      : progress.slice
+    return progress.sliceTotal === undefined
+      ? base
+      : `${base}/${progress.sliceTotal}`
   }
 
   protected sliceDoneLine(progress: UserArchiveProgress): string {
@@ -273,7 +295,9 @@ class LineReporter implements ArchiveReporter {
   }
 
   rawSummary(info: ArchiveRawSummary): void {
-    const suffix = info.error === undefined ? '' : ` (${truncate(info.error)})`
+    const suffix = info.error === undefined
+      ? ''
+      : ` (${truncate(info.error)})`
     this.write(`  raw      ${info.path} lines=${info.lines}${suffix}`)
   }
 
@@ -288,7 +312,9 @@ class LineReporter implements ArchiveReporter {
 
 function truncateLine(text: string, max: number): string {
   const oneLine = text.replace(/[\r\n]+/g, ' ')
-  return oneLine.length <= max ? oneLine : `${oneLine.slice(0, max - 1)}…`
+  return oneLine.length <= max
+    ? oneLine
+    : `${oneLine.slice(0, max - 1)}…`
 }
 
 class InteractiveReporter extends LineReporter {
@@ -362,10 +388,16 @@ class InteractiveReporter extends LineReporter {
   }
 
   private statusText(): string {
-    const base = this.slice.startsWith('s') ? this.slice.split('-')[0] : this.slice
-    const slice = this.sliceTotal === undefined ? base : `${base}/${this.sliceTotal}`
+    const base = this.slice.startsWith('s')
+      ? this.slice.split('-')[0]
+      : this.slice
+    const slice = this.sliceTotal === undefined
+      ? base
+      : `${base}/${this.sliceTotal}`
     const phase = this.phase === 'enumerate'
-      ? (this.source === undefined ? 'enumerate' : `enumerate/${this.source}`)
+      ? (this.source === undefined
+          ? 'enumerate'
+          : `enumerate/${this.source}`)
       : this.phase
     const parts = [slice, phase]
 
@@ -377,7 +409,9 @@ class InteractiveReporter extends LineReporter {
     const percent = this.overallTotal !== undefined && this.overallTotal > 0
       ? ` (${((this.processed / this.overallTotal) * 100).toFixed(1)}%)`
       : ''
-    parts.push(`tweets ${this.processed}${this.overallTotal === undefined ? '' : `/${this.overallTotal}${percent}`}`)
+    parts.push(`tweets ${this.processed}${this.overallTotal === undefined
+      ? ''
+      : `/${this.overallTotal}${percent}`}`)
 
     if (this.overallTotal !== undefined && this.runStartProcessed !== undefined) {
       const completedThisRun = this.processed - this.runStartProcessed
@@ -478,7 +512,9 @@ class InteractiveReporter extends LineReporter {
   }
 
   override rawSummary(info: ArchiveRawSummary): void {
-    const suffix = info.error === undefined ? '' : ` (${truncate(info.error)})`
+    const suffix = info.error === undefined
+      ? ''
+      : ` (${truncate(info.error)})`
     this.append(`  raw      ${info.path} lines=${info.lines}${suffix}`)
   }
 

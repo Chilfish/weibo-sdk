@@ -100,14 +100,20 @@ describe('trend renderer', () => {
     expect(items[0]).toMatchObject({ realpos: 1, rank: 0 })
     expect(items[2]).toMatchObject({ realpos: 3, rank: 2 })
 
-    const pinned = [{ word: '置顶词条', realpos: 1 }, { word: '真正的第一名', realpos: 2 }]
+    const pinned = [
+      { word: '置顶词条', realpos: 1 },
+      { word: '真正的第一名', realpos: 2 },
+    ]
     const markdown = renderTrendListMarkdown(pinned)
     expect(markdown).toContain('1. 置顶词条')
     expect(markdown).toContain('2. 真正的第一名')
   })
 
   it('falls back to the array index when realpos is missing', () => {
-    const markdown = renderTrendListMarkdown([{ word: '没有位次' }, { word: '第二条' }])
+    const markdown = renderTrendListMarkdown([
+      { word: '没有位次' },
+      { word: '第二条' },
+    ])
     expect(markdown).toContain('1. 没有位次')
     expect(markdown).toContain('2. 第二条')
   })

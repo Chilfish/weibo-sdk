@@ -14,7 +14,10 @@ const describeE2E = isE2E ? describe : describe.skip
 const LONG_TEXT_MBLOG_ID = 'RcbHecsos'
 
 function createSdk(): WeiboSDK {
-  return new WeiboSDK({ cookie: cookie!, selfCheck: { mode: 'lazy' } })
+  return new WeiboSDK({
+    cookie: cookie!,
+    selfCheck: { mode: 'lazy' },
+  })
 }
 
 /**
@@ -82,7 +85,10 @@ describeE2E('snapshot: /ajax/profile/followContent', () => {
     expect(raw.data.follows.users.length).toBeGreaterThan(0)
     expect(stripVolatileKeys({
       ...raw,
-      data: { ...raw.data, follows: { ...raw.data.follows, users: [] } },
+      data: {
+        ...raw.data,
+        follows: { ...raw.data.follows, users: [] },
+      },
     })).toMatchSnapshot()
   })
 })
@@ -94,7 +100,10 @@ describeE2E('snapshot: /ajax/statuses/searchProfile', () => {
     expect(raw.ok).toBe(1)
     expect(Array.isArray(raw.data.list)).toBe(true)
     expect(raw.data.list.length).toBeGreaterThan(0)
-    expect(stripVolatileKeys({ ...raw, data: { ...raw.data, list: [] } })).toMatchSnapshot()
+    expect(stripVolatileKeys({
+      ...raw,
+      data: { ...raw.data, list: [] },
+    })).toMatchSnapshot()
   })
 })
 
@@ -105,7 +114,10 @@ describeE2E('snapshot: /ajax/favorites/all_fav', () => {
     expect(raw.ok).toBe(1)
     expect(Array.isArray(raw.data.status)).toBe(true)
     expect(raw.data.status.length).toBeGreaterThan(0)
-    expect(stripVolatileKeys({ ...raw, data: { ...raw.data, status: [] } })).toMatchSnapshot()
+    expect(stripVolatileKeys({
+      ...raw,
+      data: { ...raw.data, status: [] },
+    })).toMatchSnapshot()
   })
 })
 

@@ -7,32 +7,34 @@ describe('favorites/all_fav', () => {
   const fixture = {
     ok: 1,
     data: {
-      status: [{
-        id: 1,
-        idstr: '1',
-        mblogid: 'F001',
-        mid: 'm1',
-        created_at: '2024-01-01',
-        text: 'fav',
-        text_raw: 'fav',
-        source: 'Android',
-        visible: { type: 0, list_id: 0 },
-        user: {
-          id: 100,
-          idstr: '100',
-          screen_name: 'author',
-          avatar_hd: '',
-          avatar_large: '',
-          profile_image_url: '',
-          verified: true,
-          verified_type: 0,
+      status: [
+        {
+          id: 1,
+          idstr: '1',
+          mblogid: 'F001',
+          mid: 'm1',
+          created_at: '2024-01-01',
+          text: 'fav',
+          text_raw: 'fav',
+          source: 'Android',
+          visible: { type: 0, list_id: 0 },
+          user: {
+            id: 100,
+            idstr: '100',
+            screen_name: 'author',
+            avatar_hd: '',
+            avatar_large: '',
+            profile_image_url: '',
+            verified: true,
+            verified_type: 0,
+          },
+          attitudes_count: 20,
+          comments_count: 10,
+          reposts_count: 5,
+          pic_ids: [],
+          pic_infos: {},
         },
-        attitudes_count: 20,
-        comments_count: 10,
-        reposts_count: 5,
-        pic_ids: [],
-        pic_infos: {},
-      }],
+      ],
     },
   }
 
@@ -40,7 +42,10 @@ describe('favorites/all_fav', () => {
     const { transport, getLastConfig } = createFakeAxios(handler)
     const service = new FavoriteService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
     return { service, getLastConfig }
   }
@@ -91,29 +96,31 @@ describe('favorites/all_fav', () => {
     const fixtureRT = {
       ok: 1,
       data: {
-        status: [{
-          ...fixture.data.status[0],
-          retweeted_status: {
-            id: 2,
-            idstr: '2',
-            mblogid: 'RT001',
-            mid: 'm2',
-            created_at: '2024-01-02',
-            text: 'rt',
-            source: '',
-            visible: { type: 0, list_id: 0 },
-            user: {
-              id: 200,
-              idstr: '200',
-              screen_name: 'rta',
-              avatar_hd: '',
-              avatar_large: '',
-              profile_image_url: '',
-              verified: false,
-              verified_type: -1,
+        status: [
+          {
+            ...fixture.data.status[0],
+            retweeted_status: {
+              id: 2,
+              idstr: '2',
+              mblogid: 'RT001',
+              mid: 'm2',
+              created_at: '2024-01-02',
+              text: 'rt',
+              source: '',
+              visible: { type: 0, list_id: 0 },
+              user: {
+                id: 200,
+                idstr: '200',
+                screen_name: 'rta',
+                avatar_hd: '',
+                avatar_large: '',
+                profile_image_url: '',
+                verified: false,
+                verified_type: -1,
+              },
             },
           },
-        }],
+        ],
       },
     }
     const { service } = createService(async () => fixtureRT)

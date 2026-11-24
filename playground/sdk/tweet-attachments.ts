@@ -19,7 +19,11 @@ export const scenario: SdkScenario = {
   usage: 'pnpm play tweet-attachments [mblogId]',
   async run({ sdk, args, env, log }) {
     const explicit = argument(args, 0, 'PLAYGROUND_MBLOG_ID', env.values, '')
-    const targets = explicit ? [{ id: explicit, label: '自定义' }] : SAMPLES
+    const targets = explicit
+      ? [
+          { id: explicit, label: '自定义' },
+        ]
+      : SAMPLES
 
     for (const [index, target] of targets.entries()) {
       if (index > 0)

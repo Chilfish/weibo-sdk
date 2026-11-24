@@ -48,7 +48,12 @@ function createStore() {
   const outPath = tempOutPath()
   const store = new FileUserArchiveStore(outPath)
   const config = buildUserArchiveConfig('1234567890', { since: '2025-01-01', until: '2025-01-31', sliceDays: 0 })
-  const slice = { index: 0, key: 's000-1-2', since: 1, until: 2 }
+  const slice = {
+    index: 0,
+    key: 's000-1-2',
+    since: 1,
+    until: 2,
+  }
   const meta = {
     type: 'meta' as const,
     schema: 'weibo-user-archive-journal/v2' as const,
@@ -57,7 +62,12 @@ function createStore() {
     slices: [slice],
     user: makeArchiveUser('1234567890'),
   }
-  return { store, meta, slice, paths: createUserArchivePaths(outPath) }
+  return {
+    store,
+    meta,
+    slice,
+    paths: createUserArchivePaths(outPath),
+  }
 }
 
 describe('fileUserArchiveStore', () => {
@@ -74,9 +84,15 @@ describe('fileUserArchiveStore', () => {
     await store.appendRecord(makeRecord('A'))
     await store.markSliceDone(slice)
 
-    expect(await store.loadRecords()).toEqual([makeRecord('A')])
+    expect(await store.loadRecords()).toEqual([
+      makeRecord('A'),
+    ])
     expect(await store.loadSlices()).toEqual([
-      { slice, done: true, checkpoint: makeArchiveCheckpoint('1234567890', { sliceEnd: 2 }) },
+      {
+        slice,
+        done: true,
+        checkpoint: makeArchiveCheckpoint('1234567890', { sliceEnd: 2 }),
+      },
     ])
   })
 
@@ -94,7 +110,9 @@ describe('fileUserArchiveStore', () => {
     await store.appendRecord(makeRecord('A'))
     appendFileSync(paths.slicePath('s000-1-2'), '{"type":"tweet","slice":', 'utf8')
 
-    expect(await store.loadRecords()).toEqual([makeRecord('A')])
+    expect(await store.loadRecords()).toEqual([
+      makeRecord('A'),
+    ])
     const content = readFileSync(paths.slicePath('s000-1-2'), 'utf8')
     expect(content.endsWith('\n')).toBe(true)
     expect(() => content.trim().split('\n').forEach(line => JSON.parse(line))).not.toThrow()
@@ -120,7 +138,9 @@ describe('fileUserArchiveStore', () => {
     const { store, meta } = createStore()
     await store.saveMeta(meta)
     await store.appendRecord(makeRecord('A'))
-    expect(await store.loadRecords('s000-1-2')).toEqual([makeRecord('A')])
+    expect(await store.loadRecords('s000-1-2')).toEqual([
+      makeRecord('A'),
+    ])
     expect(await store.loadRecords('missing')).toEqual([])
   })
 
@@ -132,9 +152,21 @@ describe('fileUserArchiveStore', () => {
     await store.appendIssue(issue, slice)
 
     // 模拟 resume: 'merge' 重写 meta：旧 key 已不在切片计划里。
-    await store.saveMeta({ ...meta, slices: [{ index: 0, key: 's000-9-10', since: 9, until: 10 }] })
+    await store.saveMeta({
+      ...meta,
+      slices: [
+        {
+          index: 0,
+          key: 's000-9-10',
+          since: 9,
+          until: 10,
+        },
+      ],
+    })
 
-    expect(await store.loadRecords()).toEqual([makeRecord('A')])
+    expect(await store.loadRecords()).toEqual([
+      makeRecord('A'),
+    ])
     expect(await store.loadIssues()).toEqual([issue])
   })
 })

@@ -104,7 +104,9 @@ export function createRawRecorder(path: string | undefined): RawRecorder {
         catch (error) {
           if (recorder.error !== undefined)
             return
-          recorder.error = error instanceof Error ? error.message : String(error)
+          recorder.error = error instanceof Error
+            ? error.message
+            : String(error)
           process.stderr.write(`${JSON.stringify({ event: 'raw-error', message: recorder.error })}\n`)
         }
       },

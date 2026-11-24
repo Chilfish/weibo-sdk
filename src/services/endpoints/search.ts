@@ -31,7 +31,10 @@ const SearchUserCardSchema = z.object({
   avatar_large: z.string().optional(),
   verified: z.boolean().optional(),
   verified_type: z.number().optional(),
-  followers_count: z.union([z.number(), z.string()]).optional(),
+  followers_count: z.union([
+    z.number(),
+    z.string(),
+  ]).optional(),
   description: z.string().optional(),
   gender: z.string().optional(),
 }).loose()
@@ -78,7 +81,9 @@ export const searchUsersSpec: EndpointSpec<'SEARCH_USERS', typeof SearchArgsSche
   argsSchema: SearchArgsSchema,
   buildResource: ({ q, page }) => ({
     method: 'GET',
-    url: `https://m.weibo.cn/api/container/getIndex?containerid=${encodeURIComponent(buildContainerId(3, q))}&page_type=searchall${page ? `&page=${page}` : ''}`,
+    url: `https://m.weibo.cn/api/container/getIndex?containerid=${encodeURIComponent(buildContainerId(3, q))}&page_type=searchall${page
+      ? `&page=${page}`
+      : ''}`,
     headers: {
       referer: `https://m.weibo.cn/search?containerid=${encodeURIComponent(buildContainerId(1, q))}`,
     },
@@ -93,7 +98,9 @@ export const searchTweetsSpec: EndpointSpec<'SEARCH_TWEETS', typeof SearchArgsSc
   argsSchema: SearchArgsSchema,
   buildResource: ({ q, page }) => ({
     method: 'GET',
-    url: `https://m.weibo.cn/api/container/getIndex?containerid=${encodeURIComponent(buildContainerId(1, q))}&page_type=searchall${page ? `&page=${page}` : ''}`,
+    url: `https://m.weibo.cn/api/container/getIndex?containerid=${encodeURIComponent(buildContainerId(1, q))}&page_type=searchall${page
+      ? `&page=${page}`
+      : ''}`,
     headers: {
       referer: `https://m.weibo.cn/search?containerid=${encodeURIComponent(buildContainerId(1, q))}`,
     },

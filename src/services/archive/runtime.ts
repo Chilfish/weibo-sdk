@@ -342,7 +342,9 @@ export class ArchiveRuntime {
 
       collected += list.length
       total = response.total_number ?? total
-      const next = typeof response.max_id === 'number' ? response.max_id : undefined
+      const next = typeof response.max_id === 'number'
+        ? response.max_id
+        : undefined
       if (!next || next === maxId)
         break
       if (total !== undefined && collected >= total)
@@ -391,7 +393,12 @@ export class ArchiveRuntime {
   fetchRepostPage(parentMblogId: string, repostPage: number): Promise<RepostTimelineResponse | undefined> {
     return this.runWithPolicy(
       () => this.deps.tweets.fetchRawReposts(parentMblogId, { page: repostPage }),
-      { stage: 'reposts', source: 'repost', parentMblogId, page: repostPage },
+      {
+        stage: 'reposts',
+        source: 'repost',
+        parentMblogId,
+        page: repostPage,
+      },
       this.repostErrorPolicy,
     )
   }
@@ -404,7 +411,9 @@ export class ArchiveRuntime {
    */
   startTimelineItem(item: TimelineRawItem, itemPage: number): PreparedTimelineItem {
     const comments = this.fetchItemComments(item, 'timeline', itemPage)
-    const firstRepostPage = this.includeReposts ? this.fetchRepostPage(item.mblogid, 1) : undefined
+    const firstRepostPage = this.includeReposts
+      ? this.fetchRepostPage(item.mblogid, 1)
+      : undefined
     void comments.catch(() => {})
     void firstRepostPage?.catch(() => {})
     return { comments, firstRepostPage }
@@ -467,7 +476,9 @@ export class ArchiveRuntime {
     return {
       schemaVersion: TWEET_CONTRACT_VERSION,
       source,
-      ...(mblogId === undefined ? {} : { mblogId }),
+      ...(mblogId === undefined
+        ? {}
+        : { mblogId }),
       asset,
       schemaDigest: stripVolatileKeys(raw),
       checkpoint: { ...cp },

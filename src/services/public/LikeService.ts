@@ -67,7 +67,9 @@ function normalizePage(page?: number): number {
   if (page === undefined || !Number.isFinite(page))
     return 1
   const normalized = Math.floor(page)
-  return normalized >= 1 ? normalized : 1
+  return normalized >= 1
+    ? normalized
+    : 1
 }
 
 /** 翻页上限归一化：缺省 / 非有限数 = 不限；其余取非负整数。 */
@@ -133,7 +135,12 @@ export class LikeService extends FetcherService {
       if (page > 1) {
         throw new InvalidConfigError(
           'Guest mode can only read the first page of likes; anonymous page 2 is login-gated.',
-          { field: 'page', page, uid, guestPagination: 'first_page' },
+          {
+            field: 'page',
+            page,
+            uid,
+            guestPagination: 'first_page',
+          },
         )
       }
       const startedAt = Date.now()
@@ -220,7 +227,12 @@ export class LikeService extends FetcherService {
         yield tweet
       }
       try {
-        await options.onProgress?.({ uid, page: 1, processed, pageSize: first.tweets.length })
+        await options.onProgress?.({
+          uid,
+          page: 1,
+          processed,
+          pageSize: first.tweets.length,
+        })
       }
       catch {
         // 进度回调异常不影响流
@@ -261,7 +273,12 @@ export class LikeService extends FetcherService {
       })
 
       try {
-        await options.onProgress?.({ uid, page, processed, pageSize: items.length })
+        await options.onProgress?.({
+          uid,
+          page,
+          processed,
+          pageSize: items.length,
+        })
       }
       catch {
         // 进度回调异常不影响流
@@ -280,7 +297,10 @@ export class LikeService extends FetcherService {
    * @internal
    */
   public async fetchRawPage(uid: string, page = 1): Promise<LikeListResponse> {
-    return this.request(likeListSpec, { uid, page: normalizePage(page) })
+    return this.request(likeListSpec, {
+      uid,
+      page: normalizePage(page),
+    })
   }
 
   /**

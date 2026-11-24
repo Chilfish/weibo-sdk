@@ -29,7 +29,9 @@ function jsonResponse(status: number, body: unknown): FetchResponseLike {
     status,
     ok: status >= 200 && status < 300,
     headers: {
-      get: (name: string) => (name.toLowerCase() === 'content-type' ? 'application/json' : null),
+      get: (name: string) => (name.toLowerCase() === 'content-type'
+        ? 'application/json'
+        : null),
       getSetCookie: () => [],
     },
     text: async () => JSON.stringify(body),
@@ -139,7 +141,9 @@ export const scenario: SdkScenario = {
     log.heading('插件观测结果')
     log.kv('fetchCalls', scripted.calls.length)
     log.kv('cacheHits', cacheHits)
-    log.kv('observedEvents', [...new Set(observed)])
+    log.kv('observedEvents', [
+      ...new Set(observed),
+    ])
     log.kv('retryDecisions', retries)
     log.kv('afterResponse', responses)
     log.kv('pluginHeaderSeen', headersSeen[0]?.['x-playground-plugin'])
@@ -172,7 +176,9 @@ export const scenario: SdkScenario = {
       log.warn('预期失败，但请求成功了；请检查上游行为。')
     }
     catch (error) {
-      log.kv('replacedError', error instanceof Error ? error.message : String(error))
+      log.kv('replacedError', error instanceof Error
+        ? error.message
+        : String(error))
     }
 
     log.heading('下一步')

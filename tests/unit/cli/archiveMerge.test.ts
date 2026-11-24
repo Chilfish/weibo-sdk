@@ -28,7 +28,12 @@ function archive(mblogIds: string[], generatedAt = '2025-02-01T00:00:00.000Z'): 
       commentOrder: 'time',
     },
     user: makeArchiveUser(UID),
-    stats: { tweets: mblogIds.length, comments: 0, replies: 0, errors: 0 },
+    stats: {
+      tweets: mblogIds.length,
+      comments: 0,
+      replies: 0,
+      errors: 0,
+    },
     tweets: mblogIds.map(mblogId => ({
       mblogId,
       source: 'timeline',
@@ -64,7 +69,12 @@ describe('runArchiveMerge', () => {
 
     const result = await runArchiveMerge(['a.json', 'b.json'], { out: 'merged.json', quiet: true }, dir)
 
-    expect(result).toMatchObject({ inputs: 2, tweets: 3, deduped: 1, complete: true })
+    expect(result).toMatchObject({
+      inputs: 2,
+      tweets: 3,
+      deduped: 1,
+      complete: true,
+    })
     const written = JSON.parse(readFileSync(join(dir, 'merged.json'), 'utf8')) as ArchiveFile
     expect(written.tweets.map(tweet => tweet.mblogId).sort()).toEqual(['A', 'B', 'C'])
     expect(written.schema).toBe(ARCHIVE_SCHEMA_ID)

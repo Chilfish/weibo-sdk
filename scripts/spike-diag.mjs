@@ -37,9 +37,14 @@ const band = 'https://weibo.com/ajax/side/bandUnified?type=hot'
 const show = 'https://weibo.com/ajax/statuses/show?id=RcD47f9xS'
 
 async function req(label, url, cookie, headers) {
-  const merged = cookie ? { ...headers, Cookie: cookie } : headers
+  const merged = cookie
+    ? { ...headers, Cookie: cookie }
+    : headers
   try {
-    const r = await fetch(url, { headers: merged, signal: AbortSignal.timeout(15_000) })
+    const r = await fetch(url, {
+      headers: merged,
+      signal: AbortSignal.timeout(15_000),
+    })
     const text = await r.text()
     let j = null
     try {
@@ -47,7 +52,9 @@ async function req(label, url, cookie, headers) {
     }
     catch { /* html */ }
     const tag = j
-      ? `ok:${j.ok} msg:${j.msg} ${j.data?.band_list ? `band:${j.data.band_list.length}` : ''}`
+      ? `ok:${j.ok} msg:${j.msg} ${j.data?.band_list
+        ? `band:${j.data.band_list.length}`
+        : ''}`
       : `HTML[${text.slice(0, 36).replace(/\s+/g, ' ')}]`
     console.log(`[${label}] HTTP ${r.status} => ${tag}`)
   }
@@ -56,8 +63,12 @@ async function req(label, url, cookie, headers) {
   }
 }
 
-console.log(`BROWSER_COOKIE 提供: ${browserCookie ? `是(${browserCookie.length}字符)` : '否'}`)
-console.log(`env SUB 一致: ${browserCookie && envCookie ? envCookie.match(/SUB=([^;]+)/)?.[1] === browserCookie.match(/SUB=([^;]+)/)?.[1] : 'n/a'}\n`)
+console.log(`BROWSER_COOKIE 提供: ${browserCookie
+  ? `是(${browserCookie.length}字符)`
+  : '否'}`)
+console.log(`env SUB 一致: ${browserCookie && envCookie
+  ? envCookie.match(/SUB=([^;]+)/)?.[1] === browserCookie.match(/SUB=([^;]+)/)?.[1]
+  : 'n/a'}\n`)
 
 await req('1 band  浏览器cookie+浏览器头 ', band, browserCookie, browserHeaders)
 await req('2 band  env cookie+浏览器头    ', band, envCookie, browserHeaders)

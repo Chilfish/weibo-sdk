@@ -60,9 +60,15 @@ const UserDetailsResponseSchema = z.object({
     gender: z.string().optional(),
     birthday: z.string().optional(),
     description: z.string().optional(),
-    education: z.object({ school: z.string().optional() }).loose().optional(),
-    sunshine_credit: z.object({ level: z.string().optional() }).loose().optional(),
-    followers: z.object({ total_number: z.number().optional() }).loose().optional(),
+    education: z.object({
+      school: z.string().optional(),
+    }).loose().optional(),
+    sunshine_credit: z.object({
+      level: z.string().optional(),
+    }).loose().optional(),
+    followers: z.object({
+      total_number: z.number().optional(),
+    }).loose().optional(),
     label_desc: z.array(LabelDescSchema).optional(),
     verified_url: z.string().optional(),
     friend_info: z.string().optional(),
@@ -75,7 +81,9 @@ const UserDetailsResponseSchema = z.object({
       career: z.string().optional(),
     }).loose().optional(),
     company: z.string().optional(),
-    career: z.object({ company: z.string().optional() }).loose().optional(),
+    career: z.object({
+      company: z.string().optional(),
+    }).loose().optional(),
     hometown: z.string().optional(),
   }).loose(),
 }).loose()

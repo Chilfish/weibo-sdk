@@ -76,7 +76,9 @@ export class RateLimitService {
   /** 距离暂停结束的毫秒数（未暂停返回 0）。 */
   getPausedRemainingMs(): number {
     const remaining = this.pausedUntil - this.clock.now()
-    return remaining > 0 ? remaining : 0
+    return remaining > 0
+      ? remaining
+      : 0
   }
 
   /** 当前是否处于全局暂停中。 */

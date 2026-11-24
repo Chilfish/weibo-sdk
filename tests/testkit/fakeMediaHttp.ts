@@ -43,7 +43,9 @@ export function createFakeMediaHttpClient(
           throw response.failWith
 
         let disposed = false
-        const chunks = response.chunks ?? [new Uint8Array([1, 2, 3])]
+        const chunks = response.chunks ?? [
+          new Uint8Array([1, 2, 3]),
+        ]
         return {
           status: response.status ?? 200,
           finalUrl: request.url,

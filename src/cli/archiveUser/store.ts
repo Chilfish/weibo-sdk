@@ -90,8 +90,14 @@ interface LoadedJournal {
 
 /** 读取单个切片 journal；最后一行可能被截断，解析失败的行会被丢弃并原子写回。 */
 function readJournal(path: string): LoadedJournal {
-  if (!existsSync(path))
-    return { records: [], issues: [], done: false, repaired: false }
+  if (!existsSync(path)) {
+    return {
+      records: [],
+      issues: [],
+      done: false,
+      repaired: false,
+    }
+  }
 
   const entries: SliceJournalEntry[] = []
   let repaired = false
@@ -126,7 +132,10 @@ function readJournal(path: string): LoadedJournal {
         continue
       }
       const entry = parsed as unknown as Extract<SliceJournalEntry, { type: 'tweet' }>
-      entries.push({ ...entry, record: stripUserArchiveRaw(entry.record) })
+      entries.push({
+        ...entry,
+        record: stripUserArchiveRaw(entry.record),
+      })
       continue
     }
     if (parsed.type === 'checkpoint') {
@@ -172,7 +181,9 @@ function readJournal(path: string): LoadedJournal {
         mblogId: entry.mblogId,
         record: entry.record,
         issues: entry.issues,
-        ...(entry.checkpoint === undefined ? {} : { checkpoint: entry.checkpoint }),
+        ...(entry.checkpoint === undefined
+          ? {}
+          : { checkpoint: entry.checkpoint }),
       })
       if (entry.checkpoint)
         checkpoint = entry.checkpoint
@@ -188,7 +199,13 @@ function readJournal(path: string): LoadedJournal {
     }
   }
 
-  return { records, issues, done, checkpoint, repaired }
+  return {
+    records,
+    issues,
+    done,
+    checkpoint,
+    repaired,
+  }
 }
 
 /** 读取并校验 `<out>.slices/meta.json`；缺失表示全新运行。 */
@@ -264,7 +281,9 @@ export class FileUserArchiveStore implements UserArchiveStore {
       states.push({
         slice,
         done: journal.done,
-        ...(journal.checkpoint === undefined ? {} : { checkpoint: journal.checkpoint }),
+        ...(journal.checkpoint === undefined
+          ? {}
+          : { checkpoint: journal.checkpoint }),
       })
     }
     return states

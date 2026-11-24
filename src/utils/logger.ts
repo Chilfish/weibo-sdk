@@ -193,7 +193,9 @@ function normalizeRecord(
     if (output[key] === undefined)
       delete output[key]
   }
-  return options.redact ? redactLogRecord(output) : output
+  return options.redact
+    ? redactLogRecord(output)
+    : output
 }
 
 function serializeLogRecord(record: WeiboLogRecord, maxValueLength?: number): string {
@@ -213,7 +215,9 @@ function formatPrettyLog(record: WeiboLogRecord): string {
   const fields = Object.entries(record)
     .filter(([key]) => key !== 'level' && key !== 'timestamp' && key !== 'event_name')
     .map(([key, value]) => `${key}=${formatValue(value)}`)
-  return fields.length === 0 ? head : `${head} ${fields.join(' ')}`
+  return fields.length === 0
+    ? head
+    : `${head} ${fields.join(' ')}`
 }
 
 function resolveProcessStream(name: 'stdout' | 'stderr'): LogWriteStream {

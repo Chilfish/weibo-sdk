@@ -23,7 +23,9 @@ export function readArchiveFile(path: string): ArchiveFile {
     throw new InvalidConfigError(`Archive is not valid JSON: ${path}`, {
       field: 'archive',
       value: path,
-      reason: error instanceof Error ? error.message : String(error),
+      reason: error instanceof Error
+        ? error.message
+        : String(error),
     })
   }
 }
@@ -57,7 +59,9 @@ function unmergeableReason(file: ArchiveFile): string | undefined {
     return undefined
   }
   catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
+    const message = error instanceof Error
+      ? error.message
+      : String(error)
     return message.replace(/^Input #\d+\s+/, '').replace(/^is\s+/, '')
   }
 }
@@ -110,7 +114,12 @@ function expandInputs(inputs: string[], cwd: string, outPath: string): ExpandedI
         file = readArchiveFile(entryPath)
       }
       catch (error) {
-        skipped.push({ path: entryPath, reason: error instanceof Error ? error.message : String(error) })
+        skipped.push({
+          path: entryPath,
+          reason: error instanceof Error
+            ? error.message
+            : String(error),
+        })
         continue
       }
 
@@ -135,7 +144,9 @@ export async function runArchiveMerge(
 ): Promise<RunArchiveMergeResult> {
   const outPath = resolve(
     cwd,
-    typeof args.out === 'string' && args.out.trim() !== '' ? args.out : 'weibo-archive-merged.json',
+    typeof args.out === 'string' && args.out.trim() !== ''
+      ? args.out
+      : 'weibo-archive-merged.json',
   )
   if (existsSync(outPath) && args.force !== true) {
     throw new InvalidConfigError(`Output already exists: ${outPath}. Use --force to overwrite.`, {

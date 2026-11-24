@@ -74,7 +74,9 @@ export function flagNumber(args: ParsedArgs, key: string, fallback: number): num
   if (raw === undefined)
     return fallback
   const parsed = Number(raw)
-  return Number.isFinite(parsed) ? parsed : fallback
+  return Number.isFinite(parsed)
+    ? parsed
+    : fallback
 }
 
 /** 支持 `--write` / `--no-write` / `--write=false` 三种写法。 */

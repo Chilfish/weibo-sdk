@@ -15,7 +15,9 @@ export function filterRawTweets(rawList: unknown[]): RawTweet[] {
 /** 评论 raw 页 → 归一化分页。 */
 export function commentsPageFromRaw(raw: BuildCommentsResponse): TweetCommentsPageResult {
   const comments = (raw.data ?? []).map(item => normalizeComment(item))
-  const cursor = typeof raw.max_id === 'number' ? raw.max_id : 0
+  const cursor = typeof raw.max_id === 'number'
+    ? raw.max_id
+    : 0
   const notice = raw.trendsText ?? raw.tip_msg
   const page: TweetCommentsPageResult = {
     comments,
@@ -55,7 +57,9 @@ export function parseSearchTotal(value: unknown): number | undefined {
     : typeof value === 'string' && value.trim() !== ''
       ? Number(value)
       : Number.NaN
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined
+  return Number.isFinite(parsed) && parsed >= 0
+    ? parsed
+    : undefined
 }
 
 /** 首页 Feed 游标归一化：正数 / 非空非 0 字符串；其余（0 / -1 / 空串）视为没有下一页。 */
@@ -72,7 +76,9 @@ export function normalizeLikerPage(page?: number): number {
   if (page === undefined || !Number.isFinite(page))
     return 1
   const normalized = Math.floor(page)
-  return normalized >= 1 ? normalized : 1
+  return normalized >= 1
+    ? normalized
+    : 1
 }
 
 /** 翻页上限归一化：缺省 / 非有限数 = 不限；其余取非负整数。 */

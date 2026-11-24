@@ -42,12 +42,17 @@ function parseInclude(value: unknown): MediaType[] | undefined {
 
 /** `--retries` 允许 0；其余数字参数用 `parsePositiveInt`。 */
 function parseNonNegativeInt(value: unknown): number | undefined {
-  if (typeof value === 'number')
-    return Number.isFinite(value) && value >= 0 ? Math.floor(value) : undefined
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value >= 0
+      ? Math.floor(value)
+      : undefined
+  }
   if (typeof value !== 'string' || value.trim() === '')
     return undefined
   const parsed = Number.parseInt(value, 10)
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined
+  return Number.isFinite(parsed) && parsed >= 0
+    ? parsed
+    : undefined
 }
 
 /**
@@ -59,30 +64,48 @@ export function resolveMediaCliOptions(
   args: Record<string, unknown>,
   cwd: string,
 ): { mblogId: string, options: MediaDownloadOptions } {
-  const mblogId = typeof args.id === 'string' ? args.id.trim() : ''
+  const mblogId = typeof args.id === 'string'
+    ? args.id.trim()
+    : ''
   if (!mblogId) {
     throw new InvalidConfigError('media download requires a mblogId positional argument.', {
       field: 'mblogId',
     })
   }
 
-  const out = typeof args.out === 'string' && args.out.trim() !== '' ? args.out.trim() : 'weibo-media'
-  const dir = isAbsolute(out) ? out : join(cwd, out)
+  const out = typeof args.out === 'string' && args.out.trim() !== ''
+    ? args.out.trim()
+    : 'weibo-media'
+  const dir = isAbsolute(out)
+    ? out
+    : join(cwd, out)
   const include = parseInclude(args.include)
 
   const options: MediaDownloadOptions = {
     dir,
     include,
-    concurrency: parsePositiveInt(typeof args.concurrency === 'string' ? args.concurrency : undefined),
+    concurrency: parsePositiveInt(typeof args.concurrency === 'string'
+      ? args.concurrency
+      : undefined),
     retries: parseNonNegativeInt(args.retries),
-    timeoutMs: parsePositiveInt(typeof args.timeout === 'string' ? args.timeout : undefined),
-    idleTimeoutMs: parsePositiveInt(typeof args['idle-timeout'] === 'string' ? args['idle-timeout'] : undefined),
-    maxBytes: parsePositiveInt(typeof args['max-bytes'] === 'string' ? args['max-bytes'] : undefined),
+    timeoutMs: parsePositiveInt(typeof args.timeout === 'string'
+      ? args.timeout
+      : undefined),
+    idleTimeoutMs: parsePositiveInt(typeof args['idle-timeout'] === 'string'
+      ? args['idle-timeout']
+      : undefined),
+    maxBytes: parsePositiveInt(typeof args['max-bytes'] === 'string'
+      ? args['max-bytes']
+      : undefined),
     overwrite: Boolean(args.overwrite),
     failFast: Boolean(args['fail-fast']),
     dryRun: Boolean(args['dry-run']),
-    referer: typeof args.referer === 'string' ? args.referer : undefined,
-    refreshExpired: typeof args.refresh === 'boolean' ? args.refresh : true,
+    referer: typeof args.referer === 'string'
+      ? args.referer
+      : undefined,
+    refreshExpired: typeof args.refresh === 'boolean'
+      ? args.refresh
+      : true,
   }
 
   return { mblogId, options }
@@ -105,9 +128,19 @@ export function toItemEvent(item: MediaDownloadItem, mblogId: string): Record<st
 
   switch (item.status) {
     case 'downloaded':
-      return { ...base, bytes: item.bytes, contentType: item.contentType, refreshed: item.refreshed }
+      return {
+        ...base,
+        bytes: item.bytes,
+        contentType: item.contentType,
+        refreshed: item.refreshed,
+      }
     case 'skipped':
-      return { ...base, reason: item.reason, duplicateOf: item.duplicateOf, bytes: item.bytes }
+      return {
+        ...base,
+        reason: item.reason,
+        duplicateOf: item.duplicateOf,
+        bytes: item.bytes,
+      }
     case 'planned':
       return base
     case 'failed':
@@ -123,7 +156,9 @@ export function toItemEvent(item: MediaDownloadItem, mblogId: string): Record<st
 
 /** 单项失败事件（stderr）。 */
 export function toItemErrorEvent(context: MediaItemErrorContext, error: unknown): Record<string, unknown> {
-  const weiboError = error instanceof WeiboSDKError ? error : undefined
+  const weiboError = error instanceof WeiboSDKError
+    ? error
+    : undefined
   return {
     event: 'item-error',
     mblogId: context.mblogId,
@@ -136,7 +171,9 @@ export function toItemErrorEvent(context: MediaItemErrorContext, error: unknown)
     fatal: context.fatal,
     httpStatus: context.httpStatus,
     code: weiboError?.code,
-    message: error instanceof Error ? error.message : String(error),
+    message: error instanceof Error
+      ? error.message
+      : String(error),
   }
 }
 
@@ -220,7 +257,9 @@ export const mediaAlbums = defineCommand({
   async run({ args }) {
     const print = createPrinter(args)
     const result = await createSDK(args).media.listAlbums(args.uid)
-    print(result, { markdown: value => renderAlbumListMarkdown(value.albums) })
+    print(result, {
+      markdown: value => renderAlbumListMarkdown(value.albums),
+    })
   },
 })
 
@@ -276,8 +315,12 @@ export const mediaDownload = defineCommand({
     catch (error) {
       console.error(JSON.stringify({
         event: 'error',
-        code: error instanceof WeiboSDKError ? error.code : 'CONFIG_INVALID',
-        message: error instanceof Error ? error.message : String(error),
+        code: error instanceof WeiboSDKError
+          ? error.code
+          : 'CONFIG_INVALID',
+        message: error instanceof Error
+          ? error.message
+          : String(error),
       }))
       process.exit(1)
     }
@@ -322,8 +365,12 @@ export const mediaDownload = defineCommand({
         console.error(JSON.stringify({
           event: 'error',
           mblogId: resolved.mblogId,
-          code: error instanceof WeiboSDKError ? error.code : 'MEDIA_DOWNLOAD_FAILED',
-          message: error instanceof Error ? error.message : String(error),
+          code: error instanceof WeiboSDKError
+            ? error.code
+            : 'MEDIA_DOWNLOAD_FAILED',
+          message: error instanceof Error
+            ? error.message
+            : String(error),
         }))
         process.exitCode = 1
       }

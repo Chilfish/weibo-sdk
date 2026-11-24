@@ -55,10 +55,22 @@ pnpm add @chilfish/weibo-sdk
     },
   },
   head: [
-    ['meta', { name: 'theme-color', content: '#e6162d' }],
-    ['link', { rel: 'icon', type: 'image/png', href: '/favicon.png' }],
-    ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:site_name', content: 'Weibo SDK' }],
+    [
+      'meta',
+      { name: 'theme-color', content: '#e6162d' },
+    ],
+    [
+      'link',
+      { rel: 'icon', type: 'image/png', href: '/favicon.png' },
+    ],
+    [
+      'meta',
+      { property: 'og:type', content: 'website' },
+    ],
+    [
+      'meta',
+      { property: 'og:site_name', content: 'Weibo SDK' },
+    ],
   ],
   themeConfig: {
     logo: '/logo.png',
@@ -197,7 +209,10 @@ pnpm add @chilfish/weibo-sdk
         },
       },
     },
-    outline: { level: [2, 3], label: '本页目录' },
+    outline: {
+      level: [2, 3],
+      label: '本页目录',
+    },
     docFooter: { prev: '上一页', next: '下一页' },
     editLink: {
       pattern: 'https://github.com/Chilfish/weibo-sdk/edit/main/website/:path',

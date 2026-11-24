@@ -19,7 +19,9 @@ function renderContext(context: ITweetContext): string {
     lines.push(`提及：${context.post.mentions.map(name => `@${name}`).join(' ')}`)
   if (context.media.length > 0) {
     const media = context.media
-      .map(item => `${item.type}${item.owner.relation === 'quoted' ? '(原微博)' : ''}`)
+      .map(item => `${item.type}${item.owner.relation === 'quoted'
+        ? '(原微博)'
+        : ''}`)
       .join(', ')
     lines.push(`媒体：${media}`)
   }
@@ -60,13 +62,17 @@ export const scenario: SdkScenario = {
       : await sdk.tweets.listFriendTimeline()
 
     const tweets: ITweet[] = page.tweets.slice(0, limit)
-    log.kv('source', uid ? `user timeline ${uid}` : 'friend timeline')
+    log.kv('source', uid
+      ? `user timeline ${uid}`
+      : 'friend timeline')
     log.kv('tweets', tweets.length)
 
     const sections: string[] = [
       `# 微博摘要 ${new Date().toISOString().slice(0, 10)}`,
       '',
-      `来源：${uid ? `用户 ${uid}` : '关注时间线'} · 共 ${tweets.length} 条`,
+      `来源：${uid
+        ? `用户 ${uid}`
+        : '关注时间线'} · 共 ${tweets.length} 条`,
     ]
 
     for (const tweet of tweets) {

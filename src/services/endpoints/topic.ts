@@ -68,7 +68,10 @@ const STopicListResponseSchema = z.object({
   ok: z.number(),
   code: z.number().optional(),
   count: z.number().optional(),
-  since_id: z.union([z.string(), z.number()]).optional(),
+  since_id: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
   data: z.array(STopicItemSchema),
 }).loose()
 

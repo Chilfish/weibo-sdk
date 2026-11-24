@@ -6,7 +6,11 @@ import { config } from 'dotenv'
 import { WeiboSDK } from '../dist/index.mjs'
 
 const rootPath = path.dirname(fileURLToPath(import.meta.url))
-config({ path: path.join(rootPath, '..', '.env'), override: true, quiet: true })
+config({
+  path: path.join(rootPath, '..', '.env'),
+  override: true,
+  quiet: true,
+})
 const cookie = process.env.WEIBO_COOKIE || ''
 const sdk = new WeiboSDK({ cookie })
 
@@ -32,7 +36,10 @@ const H = {
 
 async function show(label, url, headers = H) {
   try {
-    const r = await fetch(url, { headers, signal: AbortSignal.timeout(15_000) })
+    const r = await fetch(url, {
+      headers,
+      signal: AbortSignal.timeout(15_000),
+    })
     const text = await r.text()
     let j = null
     try {
@@ -40,7 +47,9 @@ async function show(label, url, headers = H) {
     }
     catch { /* */ }
     const head = j
-      ? `ok:${j.ok} | data 类型:${Array.isArray(j.data) ? 'array' : typeof j.data} | ${JSON.stringify(j).slice(0, 180)}`
+      ? `ok:${j.ok} | data 类型:${Array.isArray(j.data)
+        ? 'array'
+        : typeof j.data} | ${JSON.stringify(j).slice(0, 180)}`
       : `HTTP ${r.status} HTML[${text.slice(0, 50).replace(/\s+/g, ' ')}]`
     console.log(`[${label}] HTTP ${r.status} => ${head}`)
   }

@@ -40,7 +40,9 @@ function fakeAxiosError(options: FakeAxiosErrorOptions = {}): Error {
     error.response = {
       status: options.status,
       data: options.data ?? { ok: 0, message: 'rate limited' },
-      headers: options.retryAfter === undefined ? {} : { 'Retry-After': options.retryAfter },
+      headers: options.retryAfter === undefined
+        ? {}
+        : { 'Retry-After': options.retryAfter },
     }
   }
   return error
@@ -58,7 +60,12 @@ function setup(config: Omit<IWeiboConfig, 'cookie'>, handler: FakeAxiosHandler, 
   const { transport } = createFakeAxios(handler)
   const fetcher = new TestFetcherService(
     { cookie: 'SUB=abc', telemetry, ...config },
-    { transport, rateLimitService: rateLimit, telemetry, clock },
+    {
+      transport,
+      rateLimitService: rateLimit,
+      telemetry,
+      clock,
+    },
   )
 
   return { fetcher, telemetry, clock, rateLimit }
@@ -68,7 +75,9 @@ describe('fetcherService retry (432 / 429 / 5xx / timeout)', () => {
   it('backs off on HTTP 432 then succeeds', async () => {
     let calls = 0
     const { fetcher, telemetry, clock } = setup(
-      { retry: { retries: 2, baseDelayMs: 100, maxDelayMs: 1000 } },
+      {
+        retry: { retries: 2, baseDelayMs: 100, maxDelayMs: 1000 },
+      },
       async () => {
         calls += 1
         if (calls === 1)
@@ -103,7 +112,9 @@ describe('fetcherService retry (432 / 429 / 5xx / timeout)', () => {
   it('stops at the retry limit and throws RateLimitError with attempt context', async () => {
     let calls = 0
     const { fetcher, telemetry, clock } = setup(
-      { retry: { retries: 2, baseDelayMs: 100, maxDelayMs: 1000 } },
+      {
+        retry: { retries: 2, baseDelayMs: 100, maxDelayMs: 1000 },
+      },
       async () => {
         calls += 1
         throw fakeAxiosError({ status: 432 })
@@ -138,7 +149,9 @@ describe('fetcherService retry (432 / 429 / 5xx / timeout)', () => {
   it('honors Retry-After in seconds (no jitter)', async () => {
     let calls = 0
     const { fetcher, clock } = setup(
-      { retry: { retries: 1, baseDelayMs: 100, maxDelayMs: 8000 } },
+      {
+        retry: { retries: 1, baseDelayMs: 100, maxDelayMs: 8000 },
+      },
       async () => {
         calls += 1
         if (calls === 1)
@@ -154,7 +167,9 @@ describe('fetcherService retry (432 / 429 / 5xx / timeout)', () => {
   it('honors Retry-After as an HTTP date', async () => {
     let calls = 0
     const { fetcher, clock } = setup(
-      { retry: { retries: 1, baseDelayMs: 100, maxDelayMs: 8000 } },
+      {
+        retry: { retries: 1, baseDelayMs: 100, maxDelayMs: 8000 },
+      },
       async () => {
         calls += 1
         if (calls === 1)
@@ -170,7 +185,9 @@ describe('fetcherService retry (432 / 429 / 5xx / timeout)', () => {
 
   it('retries 5xx responses and timeouts', async () => {
     let serverCalls = 0
-    const server = setup({ retry: { retries: 1, baseDelayMs: 10, maxDelayMs: 10 } }, async () => {
+    const server = setup({
+      retry: { retries: 1, baseDelayMs: 10, maxDelayMs: 10 },
+    }, async () => {
       serverCalls += 1
       if (serverCalls === 1)
         throw fakeAxiosError({ status: 503 })
@@ -185,7 +202,9 @@ describe('fetcherService retry (432 / 429 / 5xx / timeout)', () => {
     }))
 
     let timeoutCalls = 0
-    const timeout = setup({ retry: { retries: 1, baseDelayMs: 10, maxDelayMs: 10 } }, async () => {
+    const timeout = setup({
+      retry: { retries: 1, baseDelayMs: 10, maxDelayMs: 10 },
+    }, async () => {
       timeoutCalls += 1
       if (timeoutCalls === 1)
         throw fakeAxiosError({ code: 'ECONNABORTED', message: 'timeout of 30000ms exceeded' })
@@ -217,7 +236,9 @@ describe('fetcherService retry (432 / 429 / 5xx / timeout)', () => {
     expect(notFound.telemetry.byName('request_retry')).toHaveLength(0)
 
     let okCalls = 0
-    const business = setup({ retry: { retries: 2, baseDelayMs: 10, maxDelayMs: 10 } }, async () => {
+    const business = setup({
+      retry: { retries: 2, baseDelayMs: 10, maxDelayMs: 10 },
+    }, async () => {
       okCalls += 1
       return { ok: 0, message: 'not found' }
     })
@@ -228,7 +249,9 @@ describe('fetcherService retry (432 / 429 / 5xx / timeout)', () => {
 
   it('supports retries: 0 and an empty retryOn list', async () => {
     let calls = 0
-    const zero = setup({ retry: { retries: 0 } }, async () => {
+    const zero = setup({
+      retry: { retries: 0 },
+    }, async () => {
       calls += 1
       throw fakeAxiosError({ status: 432 })
     })
@@ -237,7 +260,9 @@ describe('fetcherService retry (432 / 429 / 5xx / timeout)', () => {
     expect(zero.clock.sleepCalls).toHaveLength(0)
 
     let filteredCalls = 0
-    const filtered = setup({ retry: { retries: 3, retryOn: [] } }, async () => {
+    const filtered = setup({
+      retry: { retries: 3, retryOn: [] },
+    }, async () => {
       filteredCalls += 1
       throw fakeAxiosError({ status: 432 })
     })
@@ -249,7 +274,9 @@ describe('fetcherService retry (432 / 429 / 5xx / timeout)', () => {
   it('pauses the shared token bucket after 432 so other requests wait', async () => {
     let calls = 0
     const { fetcher, telemetry, clock, rateLimit } = setup(
-      { retry: { retries: 0, baseDelayMs: 300, maxDelayMs: 300 } },
+      {
+        retry: { retries: 0, baseDelayMs: 300, maxDelayMs: 300 },
+      },
       async () => {
         calls += 1
         if (calls === 1)

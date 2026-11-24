@@ -77,7 +77,10 @@ export function updateArchiveState(
   now: Date = new Date(),
 ): ArchiveState {
   const previous = state.users[uid] ?? {}
-  const entry: ArchiveUserState = { ...previous, lastRunAt: now.toISOString() }
+  const entry: ArchiveUserState = {
+    ...previous,
+    lastRunAt: now.toISOString(),
+  }
   if (item.mblogId)
     entry.lastMblogId = item.mblogId
   if (item.tweet?.createdAt)
@@ -112,5 +115,7 @@ export function incrementalOptionsFromState(
     if (Number.isFinite(ms))
       result.since = Math.floor(ms / 1000)
   }
-  return Object.keys(result).length > 0 ? result : undefined
+  return Object.keys(result).length > 0
+    ? result
+    : undefined
 }

@@ -44,10 +44,30 @@ describe('renderFollowingUserListMarkdown', () => {
 
   it('labels mutual / one-way follow relations', () => {
     const markdown = renderFollowingUserListMarkdown([
-      mkUser({ id: '1', name: '互关', following: true, followedBy: true }),
-      mkUser({ id: '2', name: '我关注的人', following: true, followedBy: false }),
-      mkUser({ id: '3', name: '关注我的人', following: false, followedBy: true }),
-      mkUser({ id: '4', name: '无关系', following: false, followedBy: false }),
+      mkUser({
+        id: '1',
+        name: '互关',
+        following: true,
+        followedBy: true,
+      }),
+      mkUser({
+        id: '2',
+        name: '我关注的人',
+        following: true,
+        followedBy: false,
+      }),
+      mkUser({
+        id: '3',
+        name: '关注我的人',
+        following: false,
+        followedBy: true,
+      }),
+      mkUser({
+        id: '4',
+        name: '无关系',
+        following: false,
+        followedBy: false,
+      }),
     ], { title: '关系' })
 
     expect(markdown).toContain('**@互关** · 互相关注')

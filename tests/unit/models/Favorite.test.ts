@@ -23,15 +23,25 @@ describe('matchesFavoriteTag', () => {
   })
 
   it('matches primitive tag entries', () => {
-    expect(matchesFavoriteTag({ tags: ['技术', 1001] }, '技术')).toBe(true)
-    expect(matchesFavoriteTag({ tags: ['技术', 1001] }, 1001)).toBe(true)
+    expect(matchesFavoriteTag({
+      tags: ['技术', 1001],
+    }, '技术')).toBe(true)
+    expect(matchesFavoriteTag({
+      tags: ['技术', 1001],
+    }, 1001)).toBe(true)
   })
 
   it('returns false for missing / malformed tags', () => {
     expect(matchesFavoriteTag({}, '技术')).toBe(false)
     expect(matchesFavoriteTag({ tags: [] }, '技术')).toBe(false)
     expect(matchesFavoriteTag({ tags: '技术' }, '技术')).toBe(false)
-    expect(matchesFavoriteTag({ tags: [null, 42, { name: '生活' }] }, '技术')).toBe(false)
+    expect(matchesFavoriteTag({
+      tags: [
+        null,
+        42,
+        { name: '生活' },
+      ],
+    }, '技术')).toBe(false)
     expect(matchesFavoriteTag(null, '技术')).toBe(false)
     expect(matchesFavoriteTag('not-an-object', '技术')).toBe(false)
   })

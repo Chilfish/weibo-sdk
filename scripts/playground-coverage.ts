@@ -145,7 +145,9 @@ export function readPublicMethods(file: string, className: string): string[] {
     for (const member of statement.members) {
       if (!ts.isMethodDeclaration(member) || !member.name || !ts.isIdentifier(member.name))
         continue
-      const modifiers = ts.canHaveModifiers(member) ? (ts.getModifiers(member) ?? []) : []
+      const modifiers = ts.canHaveModifiers(member)
+        ? (ts.getModifiers(member) ?? [])
+        : []
       if (modifiers.some(modifier => modifier.kind === ts.SyntaxKind.PrivateKeyword
         || modifier.kind === ts.SyntaxKind.ProtectedKeyword
         || modifier.kind === ts.SyntaxKind.StaticKeyword)) {
@@ -219,7 +221,9 @@ function main(): void {
   const missingMethods = allMethods.filter(key => !usedMethods.has(key))
   const missingFacade = [...facadeMethods].filter(name => !usedFacade.has(name)).sort()
 
-  const exportCoverage = stableExports.length === 0 ? 1 : (stableExports.length - missingExports.length) / stableExports.length
+  const exportCoverage = stableExports.length === 0
+    ? 1
+    : (stableExports.length - missingExports.length) / stableExports.length
 
   if (json) {
     console.log(JSON.stringify({

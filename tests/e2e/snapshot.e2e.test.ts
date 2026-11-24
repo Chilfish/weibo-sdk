@@ -10,7 +10,10 @@ const describeE2E = isE2E ? describe : describe.skip
 describeE2E('snapshot: user profile structure', () => {
   it('info response structure matches', async () => {
     const { userId } = await import('tests/utils')
-    const weibo = new WeiboSDK({ cookie: cookie!, selfCheck: { mode: 'lazy' } })
+    const weibo = new WeiboSDK({
+      cookie: cookie!,
+      selfCheck: { mode: 'lazy' },
+    })
 
     const raw = await weibo.users.fetchRawInfo(userId)
     expect(stripVolatileKeys(raw)).toMatchSnapshot()
@@ -18,7 +21,10 @@ describeE2E('snapshot: user profile structure', () => {
 
   it('detail response structure matches', async () => {
     const { userId } = await import('tests/utils')
-    const weibo = new WeiboSDK({ cookie: cookie!, selfCheck: { mode: 'lazy' } })
+    const weibo = new WeiboSDK({
+      cookie: cookie!,
+      selfCheck: { mode: 'lazy' },
+    })
 
     const raw = await weibo.users.fetchRawDetails(userId)
     expect(stripVolatileKeys(raw)).toMatchSnapshot()
@@ -26,7 +32,10 @@ describeE2E('snapshot: user profile structure', () => {
 
   it('normalized User has valid shape', async () => {
     const { userId } = await import('tests/utils')
-    const weibo = new WeiboSDK({ cookie: cookie!, selfCheck: { mode: 'lazy' } })
+    const weibo = new WeiboSDK({
+      cookie: cookie!,
+      selfCheck: { mode: 'lazy' },
+    })
 
     const user = await weibo.users.getById(userId)
 
@@ -55,18 +64,27 @@ describeE2E('snapshot: tweet structure', () => {
 
   it('mymblog response structure matches', async () => {
     const { userId } = await import('tests/utils')
-    const weibo = new WeiboSDK({ cookie: cookie!, selfCheck: { mode: 'lazy' } })
+    const weibo = new WeiboSDK({
+      cookie: cookie!,
+      selfCheck: { mode: 'lazy' },
+    })
 
     const raw = await weibo.tweets.fetchRawUserTimelinePage(userId)
     expect(raw.data.list.length).toBeGreaterThan(0)
     // 列表元素随上游内容变化（同端点不同变种微博结构不同），只锁响应信封；
     // 列表项漂移由 Zod schema + 归一化断言覆盖。
-    expect(stripVolatileKeys({ ...raw, data: { ...raw.data, list: [] } })).toMatchSnapshot()
+    expect(stripVolatileKeys({
+      ...raw,
+      data: { ...raw.data, list: [] },
+    })).toMatchSnapshot()
   })
 
   it('normalized Tweet list has valid shape', async () => {
     const { userId } = await import('tests/utils')
-    const weibo = new WeiboSDK({ cookie: cookie!, selfCheck: { mode: 'lazy' } })
+    const weibo = new WeiboSDK({
+      cookie: cookie!,
+      selfCheck: { mode: 'lazy' },
+    })
 
     const page = await weibo.tweets.listByUserId(userId)
 
@@ -92,7 +110,10 @@ describeE2E('snapshot: tweet structure', () => {
   })
 
   it('statuses/show response structure matches (fixed tweets)', async () => {
-    const weibo = new WeiboSDK({ cookie: cookie!, selfCheck: { mode: 'lazy' } })
+    const weibo = new WeiboSDK({
+      cookie: cookie!,
+      selfCheck: { mode: 'lazy' },
+    })
 
     for (const mblogId of STABLE_MBLOG_IDS) {
       const { raw } = await weibo.tweets.enrich(mblogId, { isGetLongText: true })
@@ -104,7 +125,10 @@ describeE2E('snapshot: tweet structure', () => {
   })
 
   it('normalized single tweet has valid shape', async () => {
-    const weibo = new WeiboSDK({ cookie: cookie!, selfCheck: { mode: 'lazy' } })
+    const weibo = new WeiboSDK({
+      cookie: cookie!,
+      selfCheck: { mode: 'lazy' },
+    })
 
     for (const mblogId of STABLE_MBLOG_IDS) {
       const tweet = await weibo.tweets.getByMblogId(mblogId)

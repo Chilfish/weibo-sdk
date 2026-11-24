@@ -21,7 +21,10 @@ function mkTweet(mblogid: string) {
 
 describe('tweetService', () => {
   it('calls mymblog endpoint with correct params', async () => {
-    const response = { ok: 1, data: { since_id: '0', list: [], total: -1 } } as any
+    const response = {
+      ok: 1,
+      data: { since_id: '0', list: [], total: -1 },
+    } as any
 
     const { transport, getLastConfig } = createFakeAxios(async (cfg) => {
       expect(cfg.url).toBe('https://weibo.com/ajax/statuses/mymblog')
@@ -30,7 +33,10 @@ describe('tweetService', () => {
 
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const data = await service.fetchRawUserTimelinePage('111', 2, 20)
@@ -77,10 +83,16 @@ describe('tweetService', () => {
     } as any
 
     const { transport, getLastConfig } = createFakeAxios(async () => response)
-    const telemetry = { emit: vi.fn(async () => {}) }
+    const telemetry = {
+      emit: vi.fn(async () => {}),
+    }
     const service = new TweetService(
       { cookie: 'SUB=abc', telemetry },
-      { transport, rateLimitService: new NoopRateLimitService() as any, telemetry },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+        telemetry,
+      },
     )
 
     const page = await service.listByUserId('111')
@@ -114,7 +126,11 @@ describe('tweetService', () => {
       ok: 1,
       data: {
         since_id: '',
-        list: [mk('A'), mk('AD1', { isAd: true }), mk('B')],
+        list: [
+          mk('A'),
+          mk('AD1', { isAd: true }),
+          mk('B'),
+        ],
         total: -1,
       },
     } as any
@@ -122,7 +138,10 @@ describe('tweetService', () => {
     const { transport } = createFakeAxios(async () => response)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const page = await service.listByUserId('111')
@@ -138,7 +157,10 @@ describe('tweetService', () => {
     const { transport } = createFakeAxios(async () => response)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const page = await service.listByUserId('111', { page: 999 })
@@ -181,7 +203,10 @@ describe('tweetService', () => {
     const { transport, getLastConfig } = createFakeAxios(async () => response)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const page = await service.listByUserId('111', { page: 3, count: 20 })
@@ -204,15 +229,41 @@ describe('tweetService', () => {
     // page=1 → 一条；page=2 → 一条；page=3 → 空（到底）
     const { transport } = createFakeAxios(async (cfg) => {
       const page = (cfg.params as any)?.page ?? 1
-      if (page === 1)
-        return { ok: 1, data: { since_id: '', list: [mk('A')], total: -1 } }
-      if (page === 2)
-        return { ok: 1, data: { since_id: '', list: [mk('B')], total: -1 } }
-      return { ok: 1, data: { since_id: '', list: [], total: -1 } }
+      if (page === 1) {
+        return {
+          ok: 1,
+          data: {
+            since_id: '',
+            list: [
+              mk('A'),
+            ],
+            total: -1,
+          },
+        }
+      }
+      if (page === 2) {
+        return {
+          ok: 1,
+          data: {
+            since_id: '',
+            list: [
+              mk('B'),
+            ],
+            total: -1,
+          },
+        }
+      }
+      return {
+        ok: 1,
+        data: { since_id: '', list: [], total: -1 },
+      }
     })
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const pulled: string[] = []
@@ -234,7 +285,10 @@ describe('tweetService', () => {
     const { transport } = createFakeAxios(async () => response)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const page = await service.listFriendTimeline()
@@ -276,7 +330,10 @@ describe('tweetService', () => {
     const { transport, getLastConfig } = createFakeAxios(async () => response)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const page = await service.listFriendTimeline({ maxId: '999' })
@@ -295,7 +352,10 @@ describe('tweetService', () => {
         return {
           ok: 1,
           total_number: 2000,
-          statuses: [mkTweet('m3'), mkTweet('m2')],
+          statuses: [
+            mkTweet('m3'),
+            mkTweet('m2'),
+          ],
           max_id: 2,
         }
       }
@@ -303,13 +363,19 @@ describe('tweetService', () => {
       return {
         ok: 1,
         total_number: 2000,
-        statuses: [mkTweet('m2'), mkTweet('m1')],
+        statuses: [
+          mkTweet('m2'),
+          mkTweet('m1'),
+        ],
         max_id: 0,
       }
     })
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const out: string[] = []
@@ -321,7 +387,13 @@ describe('tweetService', () => {
 
     expect(out).toEqual(['m3', 'm2', 'm1'])
     expect(progress).toHaveLength(2)
-    expect(progress[1]).toMatchObject({ page: 2, cursor: '2', processed: 3, pageSize: 2, total: 2000 })
+    expect(progress[1]).toMatchObject({
+      page: 2,
+      cursor: '2',
+      processed: 3,
+      pageSize: 2,
+      total: 2000,
+    })
   })
 
   it('streamFriendTimeline with sinceId fetches exactly one incremental page', async () => {
@@ -331,13 +403,19 @@ describe('tweetService', () => {
       return {
         ok: 1,
         total_number: 2000,
-        statuses: [mkTweet('m9'), mkTweet('m8')],
+        statuses: [
+          mkTweet('m9'),
+          mkTweet('m8'),
+        ],
         max_id: 8,
       }
     })
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const out: string[] = []
@@ -356,13 +434,19 @@ describe('tweetService', () => {
       return {
         ok: 1,
         total_number: 2000,
-        statuses: [mkTweet('m3'), mkTweet('m2')],
+        statuses: [
+          mkTweet('m3'),
+          mkTweet('m2'),
+        ],
         max_id: 2,
       }
     })
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const out: string[] = []
@@ -374,7 +458,10 @@ describe('tweetService', () => {
   })
 
   it('streamFriendTimeline stops at the since date boundary', async () => {
-    const at = (iso: string) => ({ ...mkTweet('m'), created_at: new Date(iso).toUTCString() })
+    const at = (iso: string) => ({
+      ...mkTweet('m'),
+      created_at: new Date(iso).toUTCString(),
+    })
     let calls = 0
     const { transport } = createFakeAxios(async () => {
       calls += 1
@@ -382,16 +469,31 @@ describe('tweetService', () => {
         ok: 1,
         total_number: 2000,
         statuses: [
-          { ...at('2026-10-20T00:00:00Z'), mblogid: 'm3', idstr: 'm3' },
-          { ...at('2026-10-19T00:00:00Z'), mblogid: 'm2', idstr: 'm2' },
-          { ...at('2026-10-18T00:00:00Z'), mblogid: 'm1', idstr: 'm1' },
+          {
+            ...at('2026-10-20T00:00:00Z'),
+            mblogid: 'm3',
+            idstr: 'm3',
+          },
+          {
+            ...at('2026-10-19T00:00:00Z'),
+            mblogid: 'm2',
+            idstr: 'm2',
+          },
+          {
+            ...at('2026-10-18T00:00:00Z'),
+            mblogid: 'm1',
+            idstr: 'm1',
+          },
         ],
         max_id: 2,
       }
     })
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const out: string[] = []
@@ -418,14 +520,20 @@ describe('tweetService', () => {
         ok: 1,
         data: {
           since_id: '',
-          list: [mk('A', '2026-10-20T00:00:00Z'), mk('B', '2026-10-18T00:00:00Z')],
+          list: [
+            mk('A', '2026-10-20T00:00:00Z'),
+            mk('B', '2026-10-18T00:00:00Z'),
+          ],
           total: -1,
         },
       }
     })
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const out: string[] = []
@@ -447,13 +555,18 @@ describe('tweetService', () => {
       return {
         ok: 1,
         total_number: 2000,
-        statuses: [mkTweet('m3')],
+        statuses: [
+          mkTweet('m3'),
+        ],
         max_id: 777,
       }
     })
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const out: string[] = []
@@ -490,7 +603,10 @@ describe('tweetService', () => {
     })
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const page = await service.getReposts('QEV15en4k', { page: 2 })
@@ -520,7 +636,10 @@ describe('tweetService', () => {
     const { transport } = createFakeAxios(async () => response)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const page = await service.getReposts('RoIyh8vlZ')
@@ -546,7 +665,10 @@ describe('tweetService', () => {
     }))
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const page = await service.getReposts('QEV15en4k')
@@ -564,7 +686,10 @@ describe('tweetService', () => {
     }))
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const page = await service.getReposts('QEV15en4k')
@@ -596,7 +721,10 @@ describe('tweetService', () => {
 
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const tweet = await service.getByMblogId('QqsYymYOS', true)
@@ -613,7 +741,10 @@ describe('tweetService', () => {
 
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     await expect(service.getByMblogId('bad')).rejects.toBeInstanceOf(WeiboAPINotOkError)
@@ -624,7 +755,10 @@ describe('tweetService', () => {
 
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     await expect(service.getByMblogId('x')).rejects.toBeInstanceOf(UnexpectedAPIResponseError)
@@ -636,7 +770,10 @@ describe('tweetService', () => {
 
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     await expect(service.getByMblogId('x')).rejects.toBeInstanceOf(UnexpectedAPIResponseError)
@@ -671,10 +808,16 @@ describe('tweetService', () => {
     } as any as StatusShowResponse
 
     const { transport } = createFakeAxios(async () => response)
-    const telemetry = { emit: vi.fn(async () => {}) }
+    const telemetry = {
+      emit: vi.fn(async () => {}),
+    }
     const service = new TweetService(
       { cookie: 'SUB=abc', telemetry },
-      { transport, rateLimitService: new NoopRateLimitService() as any, telemetry },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+        telemetry,
+      },
     )
 
     const tweet = await service.getByMblogId('QqsYymYOS')
@@ -709,10 +852,16 @@ describe('tweetService', () => {
     }
 
     const { transport, getLastConfig } = createFakeAxios(async () => showRaw)
-    const telemetry = { emit: vi.fn(async () => {}) }
+    const telemetry = {
+      emit: vi.fn(async () => {}),
+    }
     const service = new TweetService(
       { cookie: 'SUB=abc', telemetry },
-      { transport, rateLimitService: new NoopRateLimitService() as any, telemetry },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+        telemetry,
+      },
     )
 
     const result = await service.enrich('QqsYymYOS')
@@ -743,16 +892,24 @@ describe('tweetService', () => {
       visible: { type: 0, list_id: 0 },
       user: { id: 2, idstr: '2', screen_name: 'u' },
     }
-    const longRaw = { ok: 1, data: { longTextContent: '<p>html</p>', longTextContent_raw: 'plain long' } }
+    const longRaw = {
+      ok: 1,
+      data: { longTextContent: '<p>html</p>', longTextContent_raw: 'plain long' },
+    }
     const calls: Array<{ url?: string, params?: unknown }> = []
 
     const { transport } = createFakeAxios(async (cfg) => {
       calls.push({ url: cfg.url, params: cfg.params })
-      return cfg.url?.endsWith('/longtext') ? longRaw : showRaw
+      return cfg.url?.endsWith('/longtext')
+        ? longRaw
+        : showRaw
     })
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const result = await service.enrich('MB1', { includeLongText: true, isGetLongText: false })
@@ -781,7 +938,10 @@ describe('tweetService', () => {
       visible: { type: 0, list_id: 0 },
       user: { id: 2, idstr: '2', screen_name: 'u' },
     }
-    const longRaw = { ok: 1, data: { longTextContent_raw: 'plain long' } }
+    const longRaw = {
+      ok: 1,
+      data: { longTextContent_raw: 'plain long' },
+    }
 
     let releaseShow!: () => void
     const showGate = new Promise<void>((resolve) => {
@@ -802,7 +962,10 @@ describe('tweetService', () => {
     })
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const result = service.enrich('MB1', { includeLongText: true })
@@ -823,8 +986,14 @@ describe('tweetService', () => {
 
     const { transport } = createFakeAxios(async () => raw)
     const service = new TweetService(
-      { cookie: 'SUB=abc', hooks: { onRaw } },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        cookie: 'SUB=abc',
+        hooks: { onRaw },
+      },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     await expect(service.getByMblogId('x')).rejects.toBeInstanceOf(UnexpectedAPIResponseError)
@@ -849,8 +1018,14 @@ describe('tweetService', () => {
 
     const { transport } = createFakeAxios(async () => raw)
     const service = new TweetService(
-      { cookie: 'SUB=abc', hooks: { onRaw } },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        cookie: 'SUB=abc',
+        hooks: { onRaw },
+      },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     await expect(service.getByMblogId('x')).rejects.toBeInstanceOf(WeiboAPINotOkError)
@@ -866,7 +1041,10 @@ describe('tweetService', () => {
     const { transport, getLastConfig } = createFakeAxios(async () => response)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     await service.comments('MB001', { count: 20 })
@@ -889,7 +1067,10 @@ describe('tweetService', () => {
     const { transport } = createFakeAxios(async () => fixture)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const res = await service.comments('5356101843289999')
@@ -907,7 +1088,10 @@ describe('tweetService', () => {
     const { transport } = createFakeAxios(async () => fixture)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const res = await service.comments('5356103541982971')
@@ -923,7 +1107,10 @@ describe('tweetService', () => {
     const { transport } = createFakeAxios(async () => fixture)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const res = await service.comments('5356101843289999')
@@ -937,7 +1124,10 @@ describe('tweetService', () => {
     const { transport } = createFakeAxios(async () => ({ ok: 1, data: [], total_number: 0 }))
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const res = await service.comments('MB001')
@@ -961,7 +1151,10 @@ describe('tweetService', () => {
     })
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     await service.comments('MB001', { flow: 1 })
@@ -980,7 +1173,10 @@ describe('tweetService', () => {
     })
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     await service.comments('5356101843289999', { flow: 1 })

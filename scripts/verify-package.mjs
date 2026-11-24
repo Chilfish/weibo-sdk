@@ -29,7 +29,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const TMP_DIR = path.join(ROOT, '.tmp-verify')
 const PACK_DIR = path.join(TMP_DIR, 'package')
-const DEP_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']
+const DEP_FIELDS = [
+  'dependencies',
+  'devDependencies',
+  'peerDependencies',
+  'optionalDependencies',
+]
 // zod 是运行时依赖，`z.infer` 别名会带出它的类型；axios 类型不应出现在公共契约里。
 // dts bundler 可能保留裸 `import "axios"`（内部模块的 side-effect import），它不泄漏类型，允许。
 const FORBIDDEN_TYPE_REFS = [
@@ -145,7 +150,9 @@ function verifyRuntimeDependencies(packed) {
 
   check(
     undeclared.length === 0,
-    `dist/*.mjs 的外部 import 全部声明在 dependencies（${[...declared].join(', ') || '空'}）${undeclared.length > 0 ? `\n  ${undeclared.join('\n  ')}` : ''}`,
+    `dist/*.mjs 的外部 import 全部声明在 dependencies（${[...declared].join(', ') || '空'}）${undeclared.length > 0
+      ? `\n  ${undeclared.join('\n  ')}`
+      : ''}`,
   )
 }
 
@@ -176,10 +183,14 @@ function verifyEntryClosure() {
   const cliFiles = [...seen].filter(file => /^cli(?:-|\.)/.test(file))
   check(
     cliFiles.length === 0,
-    `dist/${entry} 的静态 import 闭包不含 CLI chunk${cliFiles.length > 0 ? `；命中：${cliFiles.join(', ')}` : ''}`,
+    `dist/${entry} 的静态 import 闭包不含 CLI chunk${cliFiles.length > 0
+      ? `；命中：${cliFiles.join(', ')}`
+      : ''}`,
   )
   check(
-    [...contents.values()].some(code => code.includes('WeiboSDK')),
+    [
+      ...contents.values(),
+    ].some(code => code.includes('WeiboSDK')),
     `dist/${entry} 的闭包包含 SDK 实现（断言不是空入口）`,
   )
 }
@@ -194,7 +205,9 @@ function verifyNodeImport() {
   const result = run(process.execPath, ['--input-type=module', '-e', code])
   check(
     result.status === 0,
-    `node --input-type=module import('${url}') 暴露 WeiboSDK 函数${result.status === 0 ? '' : `（exit ${result.status}）`}`,
+    `node --input-type=module import('${url}') 暴露 WeiboSDK 函数${result.status === 0
+      ? ''
+      : `（exit ${result.status}）`}`,
   )
   if (result.status !== 0 && result.stderr)
     process.stderr.write(`${result.stderr}\n`)
@@ -229,7 +242,9 @@ function verifyPublicTypes() {
         leaks.push(`${file}:${index + 1} ${line.trim().slice(0, 120)}`)
     })
   }
-  check(leaks.length === 0, `dist/*.d.mts 无 axios 类型引用${leaks.length > 0 ? `\n  ${leaks.join('\n  ')}` : ''}`)
+  check(leaks.length === 0, `dist/*.d.mts 无 axios 类型引用${leaks.length > 0
+    ? `\n  ${leaks.join('\n  ')}`
+    : ''}`)
 }
 
 function verifySchemas(packed) {
@@ -274,7 +289,9 @@ function main() {
     verifySchemas(packed)
   }
   catch (error) {
-    check(false, `verify:package 执行异常：${error instanceof Error ? error.message : String(error)}`)
+    check(false, `verify:package 执行异常：${error instanceof Error
+      ? error.message
+      : String(error)}`)
   }
   finally {
     rmSync(TMP_DIR, { recursive: true, force: true })

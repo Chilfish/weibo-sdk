@@ -25,12 +25,22 @@ const main = defineCommand({
       url: args.url as string | undefined,
       host: args.host as CaptureHost | undefined,
       outDir: args.out as string | undefined,
-      seconds: args.seconds ? Number(args.seconds) : undefined,
+      seconds: args.seconds
+        ? Number(args.seconds)
+        : undefined,
       headless: !args.headed,
-      port: args.port ? Number(args.port) : undefined,
+      port: args.port
+        ? Number(args.port)
+        : undefined,
       envFile: args['env-file'] as string | undefined,
     })
-    const rows = items.map(i => ({ url: i.url, status: i.status, ok: i.ok, size: i.body.length, file: i.file }))
+    const rows = items.map(i => ({
+      url: i.url,
+      status: i.status,
+      ok: i.ok,
+      size: i.body.length,
+      file: i.file,
+    }))
     console.log(JSON.stringify(rows, null, 2))
     console.error(`[capture] 共 ${items.length} 个响应`)
   },

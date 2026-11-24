@@ -23,13 +23,25 @@ function createService(responses: Record<number, unknown>): Harness {
   const { transport, getLastConfig } = createFakeAxios(async (cfg) => {
     const page = Number(cfg.params?.page ?? 1)
     requested.push(page)
-    return responses[page] ?? { ok: 1, data: { list: [] } }
+    return responses[page] ?? {
+      ok: 1,
+      data: { list: [] },
+    }
   })
   const service = new LikeService(
     { cookie: 'SUB=abc', telemetry },
-    { transport, rateLimitService: new NoopRateLimitService() as any, telemetry },
+    {
+      transport,
+      rateLimitService: new NoopRateLimitService() as any,
+      telemetry,
+    },
   )
-  return { service, telemetry, requested, lastConfig: getLastConfig }
+  return {
+    service,
+    telemetry,
+    requested,
+    lastConfig: getLastConfig,
+  }
 }
 
 describe('likeService (component, real fixtures)', () => {
@@ -84,7 +96,9 @@ describe('likeService (component, real fixtures)', () => {
     // 每页一次 normalize_done（空页不产出，也不打点）
     const events = telemetry.byName('normalize_done')
     expect(events).toHaveLength(2)
-    expect(events.map(event => event.event_name === 'normalize_done' ? event.count : undefined)).toEqual([18, 18])
+    expect(events.map(event => event.event_name === 'normalize_done'
+      ? event.count
+      : undefined)).toEqual([18, 18])
   })
 
   it('returns an empty page for an out-of-range page without throwing', async () => {

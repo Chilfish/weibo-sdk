@@ -11,8 +11,13 @@
 export function stripVolatileKeys(obj: unknown): unknown {
   if (obj === null || obj === undefined)
     return null
-  if (Array.isArray(obj))
-    return obj.length > 0 ? [stripVolatileKeys(obj[0])] : []
+  if (Array.isArray(obj)) {
+    return obj.length > 0
+      ? [
+          stripVolatileKeys(obj[0]),
+        ]
+      : []
+  }
   if (typeof obj === 'object') {
     const record = obj as Record<string, unknown>
     const out: Record<string, unknown> = {}

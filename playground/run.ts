@@ -105,7 +105,9 @@ function printList(env: PlaygroundEnv): void {
 
   console.log('\nSDK 场景（import @chilfish/weibo-sdk）')
   for (const scenario of SDK_SCENARIOS) {
-    const auth = scenario.requiresCookie === false ? 'offline' : 'cookie'
+    const auth = scenario.requiresCookie === false
+      ? 'offline'
+      : 'cookie'
     console.log(`  ${scenario.id}  [${auth}]`)
     console.log(`    ${scenario.title} — ${scenario.summary}`)
     console.log(`    用法: ${scenario.usage}`)
@@ -113,7 +115,9 @@ function printList(env: PlaygroundEnv): void {
 
   console.log('\nCLI 场景（运行真实 weibo-cli）')
   for (const scenario of cliScenarios) {
-    const auth = scenario.requiresCookie === false ? 'offline' : 'cookie'
+    const auth = scenario.requiresCookie === false
+      ? 'offline'
+      : 'cookie'
     console.log(`  cli:${scenario.id}  [${auth}]`)
     console.log(`    ${scenario.title} — ${scenario.summary}`)
   }
@@ -139,14 +143,19 @@ function buildSdk(cookie: string, offline: boolean): {
 } {
   const base: IWeiboConfig = {
     cookie,
-    selfCheck: { mode: offline ? 'none' : 'lazy' },
+    selfCheck: {
+      mode: offline ? 'none' : 'lazy',
+    },
   }
   const createSDK = (overrides: Partial<IWeiboConfig> = {}): WeiboSDK => new WeiboSDK({
     ...base,
     ...overrides,
     selfCheck: overrides.selfCheck ?? base.selfCheck,
   })
-  return { sdk: createSDK(), createSDK }
+  return {
+    sdk: createSDK(),
+    createSDK,
+  }
 }
 
 async function runCliScenario(
@@ -171,8 +180,13 @@ async function runCliScenario(
         injected.push('--env-file', env.envFile)
     }
 
-    const argv = [...step.argv, ...injected]
-    const displayed = argv.map((value, index) => (argv[index - 1] === '--cookie' ? '<redacted>' : value))
+    const argv = [
+      ...step.argv,
+      ...injected,
+    ]
+    const displayed = argv.map((value, index) => (argv[index - 1] === '--cookie'
+      ? '<redacted>'
+      : value))
     log.step(`weibo-cli ${displayed.join(' ')}`)
     if (step.note)
       log.info(step.note)
@@ -211,10 +225,14 @@ async function main(): Promise<void> {
   }
 
   const args = parseScenarioArgs(scenarioArgv)
-  const log = createLogger(scenario.kind === 'cli' ? `cli:${scenario.id}` : scenario.id)
+  const log = createLogger(scenario.kind === 'cli'
+    ? `cli:${scenario.id}`
+    : scenario.id)
   log.heading(scenario.title)
   log.info(scenario.summary)
-  log.info(`用法: ${scenario.kind === 'sdk' ? scenario.usage : `pnpm play cli:${scenario.id} ...`}`)
+  log.info(`用法: ${scenario.kind === 'sdk'
+    ? scenario.usage
+    : `pnpm play cli:${scenario.id} ...`}`)
 
   if (scenario.kind === 'sdk') {
     const offline = scenario.requiresCookie === false
@@ -222,7 +240,14 @@ async function main(): Promise<void> {
       ? 'SUB=playground-offline; XSRF-TOKEN=playground-offline'
       : requireCookie(env, globals.cookie)
     const { sdk, createSDK } = buildSdk(cookie, offline)
-    await scenario.run({ sdk, createSDK, args, env, paths, log })
+    await scenario.run({
+      sdk,
+      createSDK,
+      args,
+      env,
+      paths,
+      log,
+    })
     return
   }
 

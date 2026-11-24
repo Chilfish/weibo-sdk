@@ -105,7 +105,9 @@ export const followList = defineCommand({
     const print = createPrinter(args)
     const raw = await createSDK(args).followings.getFollowings(
       args.id,
-      args.page ? Number(args.page) : undefined,
+      args.page
+        ? Number(args.page)
+        : undefined,
     )
     print(raw, {
       markdown: value => renderFollowingUserListMarkdown(value.users, {
@@ -128,7 +130,9 @@ export const followFans = defineCommand({
     const print = createPrinter(args)
     const raw = await createSDK(args).followings.getFans(
       args.id,
-      args.page ? Number(args.page) : undefined,
+      args.page
+        ? Number(args.page)
+        : undefined,
     )
     print(raw, {
       markdown: value => renderFollowingUserListMarkdown(value.users, {
@@ -149,16 +153,23 @@ export const followMy = defineCommand({
   async run({ args }) {
     const print = createPrinter(args)
     const raw = await createSDK(args).followings.getMyFollowings(
-      args.page ? Number(args.page) : undefined,
+      args.page
+        ? Number(args.page)
+        : undefined,
     )
     print(raw, {
       markdown: (value) => {
         const attention = value.specialAttention ?? []
-        const users = uniqueUsers([...attention, ...value.users])
+        const users = uniqueUsers([
+          ...attention,
+          ...value.users,
+        ])
         return renderFollowingUserListMarkdown(users, {
           title: '我的关注',
           notes: [
-            ...(attention.length > 0 ? [`特别关注：${attention.length} 人（排在最前）`] : []),
+            ...(attention.length > 0
+              ? [`特别关注：${attention.length} 人（排在最前）`]
+              : []),
             ...paginationNotes({ cursor: value.cursor, total: value.total }),
           ],
         })

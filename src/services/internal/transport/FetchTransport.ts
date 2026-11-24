@@ -21,7 +21,9 @@ function appendQuery(url: URL, query: Record<string, unknown> | undefined): void
     }
     url.searchParams.append(
       key,
-      typeof value === 'object' ? JSON.stringify(value) : String(value),
+      typeof value === 'object'
+        ? JSON.stringify(value)
+        : String(value),
     )
   }
 }
@@ -40,7 +42,9 @@ function buildBody(body: Record<string, unknown> | undefined, headers: Record<st
     return params.toString()
   }
 
-  headers['content-type'] = contentType === '' ? 'application/json' : contentType
+  headers['content-type'] = contentType === ''
+    ? 'application/json'
+    : contentType
   return JSON.stringify(body)
 }
 
@@ -52,7 +56,12 @@ function normalizeHeaders(response: FetchResponseLike): Record<string, string | 
       const lower = key.toLowerCase()
       result[lower] = result[lower] === undefined
         ? value
-        : [...(Array.isArray(result[lower]) ? result[lower] : [result[lower]!]), value]
+        : [
+            ...(Array.isArray(result[lower])
+              ? result[lower]
+              : [result[lower]!]),
+            value,
+          ]
     })
   }
 
@@ -103,7 +112,9 @@ export function fetchTransport(options: FetchTransportOptions = {}): WeiboTransp
       const headers: Record<string, string> = {}
       for (const [key, value] of Object.entries(request.headers))
         headers[key.toLowerCase()] = value
-      const body = request.method === 'POST' ? buildBody(request.body, headers) : undefined
+      const body = request.method === 'POST'
+        ? buildBody(request.body, headers)
+        : undefined
 
       const controller = new AbortController()
       let timedOut = false
@@ -133,9 +144,13 @@ export function fetchTransport(options: FetchTransportOptions = {}): WeiboTransp
       }
       catch (error) {
         const isAbort = error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError')
-        const message = error instanceof Error ? error.message : String(error)
+        const message = error instanceof Error
+          ? error.message
+          : String(error)
         throw new TransportFailure(
-          timedOut || isAbort ? 'timeout' : 'network',
+          timedOut || isAbort
+            ? 'timeout'
+            : 'network',
           message,
           { cause: error },
         )

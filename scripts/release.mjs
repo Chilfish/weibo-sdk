@@ -83,7 +83,12 @@ const remoteHead = (await capture('git', ['rev-parse', 'origin/main'])).stdout.t
 if (head !== remoteHead)
   fail('本地 main 与 origin/main 不一致，先 push / pull 再发布')
 
-const localTag = await capture('git', ['rev-parse', '--verify', '--quiet', `refs/tags/${tag}`])
+const localTag = await capture('git', [
+  'rev-parse',
+  '--verify',
+  '--quiet',
+  `refs/tags/${tag}`,
+])
 if (localTag.exitCode === 0)
   fail(`tag ${tag} 已存在`)
 

@@ -5,14 +5,16 @@ import { FollowingsService } from '~/services/public/FollowingsService'
 describe('followingsService', () => {
   it('getFollowings calls friendships endpoint without relate (default following)', async () => {
     const response = {
-      users: [{
-        id: 1,
-        idstr: '1',
-        screen_name: 'u',
-        followers_count: 12,
-        follow_me: false,
-        following: true,
-      }],
+      users: [
+        {
+          id: 1,
+          idstr: '1',
+          screen_name: 'u',
+          followers_count: 12,
+          follow_me: false,
+          following: true,
+        },
+      ],
       next_cursor: 0,
       previous_cursor: 0,
       total_number: 20,
@@ -25,7 +27,10 @@ describe('followingsService', () => {
     })
     const service = new FollowingsService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const page = await service.getFollowings('2365795232', 1)
@@ -50,7 +55,9 @@ describe('followingsService', () => {
 
   it('getFans passes relate=fans to query followers', async () => {
     const response = {
-      users: [{ id: 1, idstr: '1', screen_name: '一颗很走心' }],
+      users: [
+        { id: 1, idstr: '1', screen_name: '一颗很走心' },
+      ],
       next_cursor: 31,
       total_number: 266,
       ok: 1,
@@ -62,7 +69,10 @@ describe('followingsService', () => {
     })
     const service = new FollowingsService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const page = await service.getFans('2365795232')
@@ -78,7 +88,9 @@ describe('followingsService', () => {
 
   it('fetchRawFollowings keeps the upstream friendships shape', async () => {
     const response = {
-      users: [{ id: 1, idstr: '1', screen_name: 'u' }],
+      users: [
+        { id: 1, idstr: '1', screen_name: 'u' },
+      ],
       next_cursor: 20,
       total_number: 20,
       ok: 1,
@@ -87,7 +99,10 @@ describe('followingsService', () => {
     const { transport } = createFakeAxios(async () => response)
     const service = new FollowingsService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const raw = await service.fetchRawFollowings('2365795232', 1)

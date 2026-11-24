@@ -28,14 +28,20 @@ export function createFakeAxios(handler: FakeAxiosHandler): {
       } as any,
     } as any,
     async request(config: any) {
-      const finalConfig = interceptor ? interceptor(config) : config
+      const finalConfig = interceptor
+        ? interceptor(config)
+        : config
       lastConfig = finalConfig
       const data = await handler(finalConfig)
       return { data } as any
     },
   } as any
 
-  return { client, transport: axiosTransport({ client }), getLastConfig: () => lastConfig }
+  return {
+    client,
+    transport: axiosTransport({ client }),
+    getLastConfig: () => lastConfig,
+  }
 }
 
 export class NoopRateLimitService {

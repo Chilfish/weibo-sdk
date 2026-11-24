@@ -59,8 +59,11 @@ export const scenario: SdkScenario = {
     try {
       const likersPage = await sdk.tweets.likers(tweet.id, { page: 1 })
       log.kv('likers', `count=${likersPage.likers.length} page=${likersPage.page} hasMore=${likersPage.hasMore}`)
-      for (const liker of likersPage.likers.slice(0, 3))
-        log.info(`- ${liker.id} ${liker.name}${liker.likedAt ? ` · ${liker.likedAt}` : ''}`)
+      for (const liker of likersPage.likers.slice(0, 3)) {
+        log.info(`- ${liker.id} ${liker.name}${liker.likedAt
+          ? ` · ${liker.likedAt}`
+          : ''}`)
+      }
     }
     catch (error) {
       log.warn(`likers 失败：${describeError(error).code ?? 'UNKNOWN'}（单节失败不影响后续）`)

@@ -25,7 +25,11 @@ function createService(handler: (config: AxiosRequestConfig) => unknown): Harnes
   })
   const service = new MediaService(
     { cookie: 'SUB=abc', telemetry },
-    { transport, rateLimitService: new NoopRateLimitService() as any, telemetry },
+    {
+      transport,
+      rateLimitService: new NoopRateLimitService() as any,
+      telemetry,
+    },
   )
   return { service, telemetry, requests }
 }
@@ -62,7 +66,10 @@ describe('mediaService (component, real fixtures)', () => {
         return p1
       if (sinceid === String(p1.data.since_id))
         return p2
-      return { ok: 1, data: { list: [], since_id: '' } }
+      return {
+        ok: 1,
+        data: { list: [], since_id: '' },
+      }
     })
 
     const ids: string[] = []
@@ -127,7 +134,10 @@ describe('mediaService (component, real fixtures)', () => {
         return p1
       if (cursor === String(p1.data.next_cursor))
         return p2
-      return { ok: 1, data: { list: [], next_cursor: '' } }
+      return {
+        ok: 1,
+        data: { list: [], next_cursor: '' },
+      }
     })
 
     const ids: string[] = []
@@ -171,7 +181,10 @@ describe('mediaService (component, real fixtures)', () => {
         return p1
       if (since === String(p1.data.since_id))
         return p2
-      return { ok: 1, data: { list: [], since_id: 0, type: '' } }
+      return {
+        ok: 1,
+        data: { list: [], since_id: 0, type: '' },
+      }
     })
 
     const first = await service.listAlbumPhotos('album-1')

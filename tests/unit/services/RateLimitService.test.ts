@@ -8,7 +8,12 @@ describe('rateLimitService invariants', () => {
     expect(() => new RateLimitService(burst, 1000, new FakeClock())).toThrowError(InvalidConfigError)
   })
 
-  it.each([-1, -100, Number.NaN, Number.POSITIVE_INFINITY])('rejects invalid delay %s instead of hanging later', (delay) => {
+  it.each([
+    -1,
+    -100,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+  ])('rejects invalid delay %s instead of hanging later', (delay) => {
     expect(() => new RateLimitService(1, delay, new FakeClock())).toThrowError(InvalidConfigError)
   })
 

@@ -7,17 +7,26 @@ describe('schemaDrift', () => {
       id: '<NUM>',
       mblogid: '<STR>',
       user: { id: '<NUM>', name: '<STR>', legacy: '<BOOL>' },
-      tags: [{ name: '<STR>' }],
+      tags: [
+        { name: '<STR>' },
+      ],
     }
     const after = {
       id: '<STR>',
       mblogid: '<STR>',
       user: { id: '<NUM>', name: '<STR>', newField: '<NUM>' },
-      tags: [{ name: '<STR>', color: '<STR>' }],
+      tags: [
+        { name: '<STR>', color: '<STR>' },
+      ],
     }
 
     expect(diffSchemaDigest(before, after)).toEqual([
-      { path: '$.id', kind: 'type_changed', before: '<NUM>', after: '<STR>' },
+      {
+        path: '$.id',
+        kind: 'type_changed',
+        before: '<NUM>',
+        after: '<STR>',
+      },
       { path: '$.user.legacy', kind: 'removed', before: '<BOOL>' },
       { path: '$.user.newField', kind: 'added', after: '<NUM>' },
       { path: '$.tags[0].color', kind: 'added', after: '<STR>' },
@@ -26,12 +35,22 @@ describe('schemaDrift', () => {
 
   it('detects numeric vs string placeholder changes', () => {
     expect(diffSchemaDigest({ id: '<NUM>' }, { id: '<STR>' })).toEqual([
-      { path: '$.id', kind: 'type_changed', before: '<NUM>', after: '<STR>' },
+      {
+        path: '$.id',
+        kind: 'type_changed',
+        before: '<NUM>',
+        after: '<STR>',
+      },
     ])
   })
 
   it('returns no changes for identical digests', () => {
-    const digest = { a: '<STR>', b: [{ c: '<NUM>' }] }
+    const digest = {
+      a: '<STR>',
+      b: [
+        { c: '<NUM>' },
+      ],
+    }
     expect(diffSchemaDigest(digest, structuredClone(digest))).toEqual([])
     expect(formatSchemaDrift([])).toBe('No structural changes.')
   })
@@ -40,7 +59,12 @@ describe('schemaDrift', () => {
     const report = formatSchemaDrift([
       { path: '$.a', kind: 'added', after: '<STR>' },
       { path: '$.b', kind: 'removed', before: '<NUM>' },
-      { path: '$.c', kind: 'type_changed', before: '<NUM>', after: '<STR>' },
+      {
+        path: '$.c',
+        kind: 'type_changed',
+        before: '<NUM>',
+        after: '<STR>',
+      },
     ])
 
     expect(report).toContain('Added: 1, Removed: 1, Changed: 1')

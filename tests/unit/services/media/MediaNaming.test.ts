@@ -11,10 +11,30 @@ import { MediaType } from '~/types/domain/ITweet'
 
 describe('mediaNaming', () => {
   it('maps content types to extensions', () => {
-    expect(resolveExtension({ contentType: 'image/jpeg; charset=utf-8', url: 'https://x/a.bin', type: MediaType.PIC, variant: 'image' })).toBe('jpg')
-    expect(resolveExtension({ contentType: 'image/png', url: 'https://x/a.bin', type: MediaType.PIC, variant: 'image' })).toBe('png')
-    expect(resolveExtension({ contentType: 'video/mp4', url: 'https://x/a.bin', type: MediaType.VIDEO, variant: 'video' })).toBe('mp4')
-    expect(resolveExtension({ contentType: 'video/quicktime', url: 'https://x/a.bin', type: MediaType.LIVEPHOTO, variant: 'video' })).toBe('mov')
+    expect(resolveExtension({
+      contentType: 'image/jpeg; charset=utf-8',
+      url: 'https://x/a.bin',
+      type: MediaType.PIC,
+      variant: 'image',
+    })).toBe('jpg')
+    expect(resolveExtension({
+      contentType: 'image/png',
+      url: 'https://x/a.bin',
+      type: MediaType.PIC,
+      variant: 'image',
+    })).toBe('png')
+    expect(resolveExtension({
+      contentType: 'video/mp4',
+      url: 'https://x/a.bin',
+      type: MediaType.VIDEO,
+      variant: 'video',
+    })).toBe('mp4')
+    expect(resolveExtension({
+      contentType: 'video/quicktime',
+      url: 'https://x/a.bin',
+      type: MediaType.LIVEPHOTO,
+      variant: 'video',
+    })).toBe('mov')
   })
 
   it('falls back to URL and media type defaults', () => {
@@ -26,9 +46,19 @@ describe('mediaNaming', () => {
 
   it('rejects HTML and mismatched media families', () => {
     expect(isRejectedContentType('text/html; charset=utf-8')).toBe(true)
-    expect(() => resolveExtension({ contentType: 'text/html', url: 'https://x/a', type: MediaType.PIC, variant: 'image' }))
+    expect(() => resolveExtension({
+      contentType: 'text/html',
+      url: 'https://x/a',
+      type: MediaType.PIC,
+      variant: 'image',
+    }))
       .toThrow(MediaInvalidResponseError)
-    expect(() => resolveExtension({ contentType: 'image/jpeg', url: 'https://x/a.mp4', type: MediaType.VIDEO, variant: 'video' }))
+    expect(() => resolveExtension({
+      contentType: 'image/jpeg',
+      url: 'https://x/a.mp4',
+      type: MediaType.VIDEO,
+      variant: 'video',
+    }))
       .toThrow(/Expected a video/)
   })
 
@@ -41,9 +71,23 @@ describe('mediaNaming', () => {
   })
 
   it('builds stable flat names and a motion suffix for LivePhoto', () => {
-    expect(buildMediaFileName({ mblogId: 'M1', index: 1, mediaId: 'p1', type: MediaType.PIC, variant: 'image', ext: 'jpg' }))
+    expect(buildMediaFileName({
+      mblogId: 'M1',
+      index: 1,
+      mediaId: 'p1',
+      type: MediaType.PIC,
+      variant: 'image',
+      ext: 'jpg',
+    }))
       .toBe('M1-01-p1.jpg')
-    expect(buildMediaFileName({ mblogId: 'M1', index: 10, mediaId: 'p1', type: MediaType.LIVEPHOTO, variant: 'video', ext: 'mov' }))
+    expect(buildMediaFileName({
+      mblogId: 'M1',
+      index: 10,
+      mediaId: 'p1',
+      type: MediaType.LIVEPHOTO,
+      variant: 'video',
+      ext: 'mov',
+    }))
       .toBe('M1-10-p1-motion.mov')
   })
 

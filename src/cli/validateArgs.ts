@@ -16,7 +16,9 @@ const BUILTIN_FLAGS = new Set(['help', 'h', 'version', 'v'])
 function toArray<T>(value: T | T[] | undefined): T[] {
   if (value === undefined)
     return []
-  return Array.isArray(value) ? value : [value]
+  return Array.isArray(value)
+    ? value
+    : [value]
 }
 
 async function resolveValue<T>(value: Resolvable<T> | undefined): Promise<T | undefined> {
@@ -29,7 +31,9 @@ async function resolveValue<T>(value: Resolvable<T> | undefined): Promise<T | un
 function flagName(token: string): string {
   const bare = token.replace(/^-+/, '')
   const eq = bare.indexOf('=')
-  return eq === -1 ? bare : bare.slice(0, eq)
+  return eq === -1
+    ? bare
+    : bare.slice(0, eq)
 }
 
 function hasInlineValue(token: string): boolean {
@@ -82,7 +86,9 @@ function distance(a: string, b: string): number {
       current[j] = Math.min(
         prev[j]! + 1,
         current[j - 1]! + 1,
-        prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1),
+        prev[j - 1]! + (a[i - 1] === b[j - 1]
+          ? 0
+          : 1),
       )
     }
     prev = current
@@ -103,7 +109,9 @@ function closest(name: string, candidates: Iterable<string>): string | undefined
       best = candidate
     }
   }
-  return bestDistance <= Math.max(2, Math.floor(name.length / 3)) ? best : undefined
+  return bestDistance <= Math.max(2, Math.floor(name.length / 3))
+    ? best
+    : undefined
 }
 
 function unknownFlagError(name: string, command: string, accepted: Iterable<string>): InvalidConfigError {
@@ -115,7 +123,9 @@ function unknownFlagError(name: string, command: string, accepted: Iterable<stri
     {
       field: name,
       command,
-      ...(suggestion ? { suggestion } : {}),
+      ...(suggestion
+        ? { suggestion }
+        : {}),
       hint: '未知参数会被 citty 静默忽略，所以这里直接报错；用 --help 查看该命令支持的参数',
     },
   )
@@ -154,7 +164,9 @@ export async function assertKnownFlags(root: CommandDef, rawArgs: readonly strin
     }
 
     const name = flagName(token)
-    const normalized = name.startsWith('no-') ? name.slice(3) : name
+    const normalized = name.startsWith('no-')
+      ? name.slice(3)
+      : name
     if (BUILTIN_FLAGS.has(name) || BUILTIN_FLAGS.has(normalized))
       continue
 

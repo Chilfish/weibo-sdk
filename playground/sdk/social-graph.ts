@@ -64,8 +64,11 @@ export const scenario: SdkScenario = {
     const groups = await sdk.users.groups()
     const mblogGroups = await sdk.users.mblogGroups()
     log.kv('groups', groups.length)
-    for (const group of groups.slice(0, 5))
-      log.info(`- ${group.id} ${group.title}${group.category ? ` (${group.category})` : ''}`)
+    for (const group of groups.slice(0, 5)) {
+      log.info(`- ${group.id} ${group.title}${group.category
+        ? ` (${group.category})`
+        : ''}`)
+    }
     log.kv('mblogGroups', mblogGroups.length)
     for (const group of mblogGroups.slice(0, 5))
       log.info(`- ${group.id} ${group.name}`)
@@ -74,8 +77,11 @@ export const scenario: SdkScenario = {
     const tweet = await sdk.tweets.getByMblogId(mblogId)
     let likers = 0
     for await (const liker of sdk.tweets.streamLikers(tweet.id, { maxPages })) {
-      if (++likers <= 3)
-        log.info(`- ${liker.id} ${liker.name}${liker.likedAt ? ` · ${liker.likedAt}` : ''}`)
+      if (++likers <= 3) {
+        log.info(`- ${liker.id} ${liker.name}${liker.likedAt
+          ? ` · ${liker.likedAt}`
+          : ''}`)
+      }
     }
     log.kv('likers', likers)
     log.info('网页端 likeShow 恒为空，SDK 已改用 m.weibo.cn/api/attitudes/show。')

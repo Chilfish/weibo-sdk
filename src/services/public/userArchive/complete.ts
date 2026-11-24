@@ -29,7 +29,9 @@ const REPLY_CONCURRENCY = 4
 
 async function mapWithConcurrency<T>(items: T[], limit: number, worker: (item: T) => Promise<void>): Promise<void> {
   let next = 0
-  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+  const runners = Array.from({
+    length: Math.min(limit, items.length),
+  }, async () => {
     while (true) {
       const index = next
       next += 1
@@ -54,13 +56,19 @@ async function collectComments(
   if (tweet.stats.comments <= 0)
     return []
 
-  const flow: 0 | 1 = options.commentOrder === 'hot' ? 0 : 1
+  const flow: 0 | 1 = options.commentOrder === 'hot'
+    ? 0
+    : 1
   const comments: ITweetComment[] = []
   try {
     for await (const comment of deps.streamComments(tweet.id, {
       flow,
-      ...(options.maxComments === undefined ? {} : { maxItems: options.maxComments }),
-      ...(options.maxCommentPages === undefined ? {} : { maxPages: options.maxCommentPages }),
+      ...(options.maxComments === undefined
+        ? {}
+        : { maxItems: options.maxComments }),
+      ...(options.maxCommentPages === undefined
+        ? {}
+        : { maxPages: options.maxCommentPages }),
     })) {
       comments.push(comment)
     }
@@ -84,8 +92,12 @@ async function collectComments(
     try {
       for await (const reply of deps.streamReplies(tweet.id, comment.id, {
         flow,
-        ...(options.maxReplies === undefined ? {} : { maxItems: options.maxReplies }),
-        ...(options.maxReplyPages === undefined ? {} : { maxPages: options.maxReplyPages }),
+        ...(options.maxReplies === undefined
+          ? {}
+          : { maxItems: options.maxReplies }),
+        ...(options.maxReplyPages === undefined
+          ? {}
+          : { maxPages: options.maxReplyPages }),
       })) {
         fetched.push(reply)
       }
@@ -94,7 +106,10 @@ async function collectComments(
       issues.push(toUserArchiveIssue('replies', error, { mblogId: tweet.mblogId, commentId: comment.id }))
     }
 
-    const merged = dedupeById([...inline, ...fetched])
+    const merged = dedupeById([
+      ...inline,
+      ...fetched,
+    ])
     if (merged.length > 0)
       comment.replies = merged
   })
@@ -114,8 +129,12 @@ async function collectReposts(
     return reposts
   try {
     for await (const repost of deps.streamReposts(tweet.mblogId, {
-      ...(options.maxReposts === undefined ? {} : { maxItems: options.maxReposts }),
-      ...(options.maxRepostPages === undefined ? {} : { maxPages: options.maxRepostPages }),
+      ...(options.maxReposts === undefined
+        ? {}
+        : { maxItems: options.maxReposts }),
+      ...(options.maxRepostPages === undefined
+        ? {}
+        : { maxPages: options.maxRepostPages }),
     })) {
       reposts.push(repost)
     }

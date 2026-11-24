@@ -74,10 +74,14 @@ export function createMemoryUserArchiveStore(): UserArchiveStore {
       meta = next
     },
     async loadSlices() {
-      return [...slices.values()]
+      return [
+        ...slices.values(),
+      ]
     },
     async loadRecords(slice) {
-      return slice === undefined ? [...records] : records.filter(entry => entry.slice === slice)
+      return slice === undefined
+        ? [...records]
+        : records.filter(entry => entry.slice === slice)
     },
     loadRecordsPage,
     async appendRecord(entry) {
@@ -93,7 +97,9 @@ export function createMemoryUserArchiveStore(): UserArchiveStore {
       slices.set(slice.key, {
         slice,
         done: true,
-        ...(current?.checkpoint === undefined ? {} : { checkpoint: current.checkpoint }),
+        ...(current?.checkpoint === undefined
+          ? {}
+          : { checkpoint: current.checkpoint }),
       })
     },
     async appendIssue(issue) {

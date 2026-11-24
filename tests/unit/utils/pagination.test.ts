@@ -4,15 +4,28 @@ import { paginate } from '~/utils/pagination'
 describe('paginate', () => {
   it('yields all items across pages and stops on empty page', async () => {
     const fetchPage = vi.fn(async (cursor?: number) => {
-      if (cursor === 1)
-        return { items: ['A', 'B'], next: 2, total: 4 }
-      if (cursor === 2)
-        return { items: ['C', 'D'], next: 3, total: 4 }
+      if (cursor === 1) {
+        return {
+          items: ['A', 'B'],
+          next: 2,
+          total: 4,
+        }
+      }
+      if (cursor === 2) {
+        return {
+          items: ['C', 'D'],
+          next: 3,
+          total: 4,
+        }
+      }
       return { items: [], next: undefined, total: 4 }
     })
 
     const out: string[] = []
-    for await (const item of paginate(fetchPage, { initialCursor: 1, getKey: item => item }))
+    for await (const item of paginate(fetchPage, {
+      initialCursor: 1,
+      getKey: item => item,
+    }))
       out.push(item)
 
     expect(out).toEqual(['A', 'B', 'C', 'D'])
@@ -22,10 +35,15 @@ describe('paginate', () => {
   })
 
   it('dedupes items across pages and stops when a whole page is repeated', async () => {
-    const fetchPage = vi.fn(async () => ({ items: ['A', 'B'], next: 2 }))
+    const fetchPage = vi.fn(async () => ({
+      items: ['A', 'B'],
+      next: 2,
+    }))
 
     const out: string[] = []
-    for await (const item of paginate(fetchPage, { getKey: item => item }))
+    for await (const item of paginate(fetchPage, {
+      getKey: item => item,
+    }))
       out.push(item)
 
     expect(out).toEqual(['A', 'B'])
@@ -33,7 +51,10 @@ describe('paginate', () => {
   })
 
   it('stops when cursor does not advance', async () => {
-    const fetchPage = vi.fn(async () => ({ items: ['A'], next: 1 }))
+    const fetchPage = vi.fn(async () => ({
+      items: ['A'],
+      next: 1,
+    }))
 
     const out: string[] = []
     for await (const item of paginate(fetchPage, {
@@ -66,9 +87,15 @@ describe('paginate', () => {
     expect(out).toEqual(['I1', 'I2'])
     expect(fetchPage).toHaveBeenCalledTimes(2)
 
-    const noMore = vi.fn(async () => ({ items: ['X'], next: 2, hasMore: false }))
+    const noMore = vi.fn(async () => ({
+      items: ['X'],
+      next: 2,
+      hasMore: false,
+    }))
     const second: string[] = []
-    for await (const item of paginate(noMore, { getKey: item => item }))
+    for await (const item of paginate(noMore, {
+      getKey: item => item,
+    }))
       second.push(item)
     expect(second).toEqual(['X'])
     expect(noMore).toHaveBeenCalledTimes(1)
@@ -125,9 +152,22 @@ describe('paginate', () => {
   it('skips items newer than until and stops at since', async () => {
     const at = (iso: string) => ({ time: Date.parse(iso) / 1000 })
     const fetchPage = vi.fn(async (cursor?: number) => {
-      if (cursor === 1)
-        return { items: [at('2026-10-03T00:00:00Z'), at('2026-10-02T00:00:00Z')], next: 2 }
-      return { items: [at('2026-10-01T00:00:00Z'), at('2026-09-30T00:00:00Z')], next: 3 }
+      if (cursor === 1) {
+        return {
+          items: [
+            at('2026-10-03T00:00:00Z'),
+            at('2026-10-02T00:00:00Z'),
+          ],
+          next: 2,
+        }
+      }
+      return {
+        items: [
+          at('2026-10-01T00:00:00Z'),
+          at('2026-09-30T00:00:00Z'),
+        ],
+        next: 3,
+      }
     })
 
     const out: number[] = []
@@ -150,7 +190,10 @@ describe('paginate', () => {
   })
 
   it('throws CONFIG_INVALID when date bounds are used without getTime', async () => {
-    const fetchPage = vi.fn(async () => ({ items: ['A'], next: 2 }))
+    const fetchPage = vi.fn(async () => ({
+      items: ['A'],
+      next: 2,
+    }))
     await expect(async () => {
       for await (const _ of paginate(fetchPage, { since: '2026-10-01' })) {
         // consume

@@ -12,7 +12,13 @@ interface RawFavorite {
 }
 
 function favorite(mblogid: string, extra: Partial<RawFavorite> = {}): RawFavorite {
-  return { id: mblogid, idstr: mblogid, mblogid, text: `text-${mblogid}`, ...extra }
+  return {
+    id: mblogid,
+    idstr: mblogid,
+    mblogid,
+    text: `text-${mblogid}`,
+    ...extra,
+  }
 }
 
 interface PageOptions {
@@ -38,7 +44,10 @@ function createService(responses: Record<number, unknown>, requested: number[] =
   })
   const service = new FavoriteService(
     { cookie: 'SUB=abc' },
-    { transport, rateLimitService: new NoopRateLimitService() as any },
+    {
+      transport,
+      rateLimitService: new NoopRateLimitService() as any,
+    },
   )
   return { service, getLastConfig }
 }
@@ -54,7 +63,11 @@ describe('favoriteService.listFavorites', () => {
   it('normalizes a page, dedupes within page and reads total_page', async () => {
     const requested: number[] = []
     const { service, getLastConfig } = createService({
-      1: page([favorite('A'), favorite('B'), favorite('A')], { total: 40, totalPage: 4 }),
+      1: page([
+        favorite('A'),
+        favorite('B'),
+        favorite('A'),
+      ], { total: 40, totalPage: 4 }),
     }, requested)
 
     const result = await service.listFavorites('111')
@@ -71,7 +84,9 @@ describe('favoriteService.listFavorites', () => {
   it('treats page 0 as the first page', async () => {
     const requested: number[] = []
     const { service } = createService({
-      1: page([favorite('A')], { totalPage: 1 }),
+      1: page([
+        favorite('A'),
+      ], { totalPage: 1 }),
     }, requested)
 
     const result = await service.listFavorites('111', { page: 0 })
@@ -84,8 +99,16 @@ describe('favoriteService.listFavorites', () => {
   it('filters by tag on the client (upstream ignores tag params)', async () => {
     const { service } = createService({
       1: page([
-        favorite('A', { tags: [{ tag_name: 'tech' }] }),
-        favorite('B', { tags: [{ id: 42 }] }),
+        favorite('A', {
+          tags: [
+            { tag_name: 'tech' },
+          ],
+        }),
+        favorite('B', {
+          tags: [
+            { id: 42 },
+          ],
+        }),
         favorite('C'),
       ], { totalPage: 1 }),
     })
@@ -102,8 +125,14 @@ describe('favoriteService.streamFavorites', () => {
   it('auto-pages and dedupes across pages', async () => {
     const requested: number[] = []
     const { service } = createService({
-      1: page([favorite('A'), favorite('B')], { total: 3, totalPage: 2 }),
-      2: page([favorite('B'), favorite('C')], { total: 3, totalPage: 2 }),
+      1: page([
+        favorite('A'),
+        favorite('B'),
+      ], { total: 3, totalPage: 2 }),
+      2: page([
+        favorite('B'),
+        favorite('C'),
+      ], { total: 3, totalPage: 2 }),
     }, requested)
 
     const tweets = await collect(service.streamFavorites('111'))
@@ -115,9 +144,17 @@ describe('favoriteService.streamFavorites', () => {
   it('stops when upstream repeats the whole page', async () => {
     const requested: number[] = []
     const { service } = createService({
-      1: page([favorite('A'), favorite('B')], { total: 100 }),
-      2: page([favorite('A'), favorite('B')], { total: 100 }),
-      3: page([favorite('C')], { total: 100 }),
+      1: page([
+        favorite('A'),
+        favorite('B'),
+      ], { total: 100 }),
+      2: page([
+        favorite('A'),
+        favorite('B'),
+      ], { total: 100 }),
+      3: page([
+        favorite('C'),
+      ], { total: 100 }),
     }, requested)
 
     const tweets = await collect(service.streamFavorites('111'))
@@ -128,7 +165,9 @@ describe('favoriteService.streamFavorites', () => {
 
   it('stops on an empty page (empty favorites)', async () => {
     const requested: number[] = []
-    const { service } = createService({ 1: page([], { total: 0 }) }, requested)
+    const { service } = createService({
+      1: page([], { total: 0 }),
+    }, requested)
 
     const tweets = await collect(service.streamFavorites('111'))
 
@@ -139,9 +178,15 @@ describe('favoriteService.streamFavorites', () => {
   it('honors maxPages even when upstream reports more pages', async () => {
     const requested: number[] = []
     const { service } = createService({
-      1: page([favorite('A')], { total: 100, totalPage: 5 }),
-      2: page([favorite('B')], { total: 100, totalPage: 5 }),
-      3: page([favorite('C')], { total: 100, totalPage: 5 }),
+      1: page([
+        favorite('A'),
+      ], { total: 100, totalPage: 5 }),
+      2: page([
+        favorite('B'),
+      ], { total: 100, totalPage: 5 }),
+      3: page([
+        favorite('C'),
+      ], { total: 100, totalPage: 5 }),
     }, requested)
 
     const tweets = await collect(service.streamFavorites('111', { maxPages: 2 }))
@@ -153,8 +198,16 @@ describe('favoriteService.streamFavorites', () => {
   it('keeps paging when a whole page is filtered out by tag', async () => {
     const requested: number[] = []
     const { service } = createService({
-      1: page([favorite('A')], { totalPage: 2 }),
-      2: page([favorite('B', { tags: [{ name: 'tech' }] })], { totalPage: 2 }),
+      1: page([
+        favorite('A'),
+      ], { totalPage: 2 }),
+      2: page([
+        favorite('B', {
+          tags: [
+            { name: 'tech' },
+          ],
+        }),
+      ], { totalPage: 2 }),
     }, requested)
 
     const tweets = await collect(service.streamFavorites('111', { tag: 'tech' }))
@@ -166,8 +219,13 @@ describe('favoriteService.streamFavorites', () => {
   it('reports per-page progress without letting callback errors break the stream', async () => {
     const progress: Array<{ page: number, processed: number, pageSize: number, matched: number, totalPages?: number }> = []
     const { service } = createService({
-      1: page([favorite('A'), favorite('B')], { totalPage: 2 }),
-      2: page([favorite('C')], { totalPage: 2 }),
+      1: page([
+        favorite('A'),
+        favorite('B'),
+      ], { totalPage: 2 }),
+      2: page([
+        favorite('C'),
+      ], { totalPage: 2 }),
     })
 
     const tweets = await collect(service.streamFavorites('111', {
@@ -180,9 +238,27 @@ describe('favoriteService.streamFavorites', () => {
     }))
 
     expect(tweets).toEqual([])
-    expect(progress.map(p => ({ page: p.page, processed: p.processed, pageSize: p.pageSize, matched: p.matched, totalPages: p.totalPages }))).toEqual([
-      { page: 1, processed: 0, pageSize: 2, matched: 0, totalPages: 2 },
-      { page: 2, processed: 0, pageSize: 1, matched: 0, totalPages: 2 },
+    expect(progress.map(p => ({
+      page: p.page,
+      processed: p.processed,
+      pageSize: p.pageSize,
+      matched: p.matched,
+      totalPages: p.totalPages,
+    }))).toEqual([
+      {
+        page: 1,
+        processed: 0,
+        pageSize: 2,
+        matched: 0,
+        totalPages: 2,
+      },
+      {
+        page: 2,
+        processed: 0,
+        pageSize: 1,
+        matched: 0,
+        totalPages: 2,
+      },
     ])
   })
 })

@@ -23,11 +23,19 @@ describe('resolveRetryPolicy', () => {
     expect(policy.retries).toBe(2)
     expect(policy.baseDelayMs).toBe(500)
     expect(policy.maxDelayMs).toBe(8000)
-    expect([...policy.retryOn]).toEqual(['rate_limit', 'server_error', 'timeout', 'network_error'])
+    expect([...policy.retryOn]).toEqual([
+      'rate_limit',
+      'server_error',
+      'timeout',
+      'network_error',
+    ])
   })
 
   it('merges partial config and keeps optional fields backward compatible', () => {
-    const policy = resolveRetryPolicy({ retries: 0, retryOn: ['rate_limit'] })
+    const policy = resolveRetryPolicy({
+      retries: 0,
+      retryOn: ['rate_limit'],
+    })
 
     expect(policy.retries).toBe(0)
     expect(policy.baseDelayMs).toBe(500)
@@ -54,7 +62,9 @@ describe('resolveRetryPolicy', () => {
 
   it('filters unknown retryOn entries and keeps an explicit empty list', () => {
     const unknownKind = 'nope' as unknown as WeiboRetryKind
-    expect(resolveRetryPolicy({ retryOn: ['rate_limit', unknownKind] }).retryOn)
+    expect(resolveRetryPolicy({
+      retryOn: ['rate_limit', unknownKind],
+    }).retryOn)
       .toEqual(['rate_limit'])
     expect(resolveRetryPolicy({ retryOn: [] }).retryOn).toEqual([])
   })
@@ -114,25 +124,67 @@ describe('computeBackoffDelay', () => {
   const policy = resolveRetryPolicy({ retries: 5, baseDelayMs: 100, maxDelayMs: 1000 })
 
   it('applies jitter in [50%, 100%] of the exponential step', () => {
-    expect(computeBackoffDelay({ attempt: 1, policy, random: () => 0 })).toBe(50)
-    expect(computeBackoffDelay({ attempt: 1, policy, random: () => 1 })).toBe(100)
-    expect(computeBackoffDelay({ attempt: 3, policy, random: () => 0 })).toBe(200)
-    expect(computeBackoffDelay({ attempt: 3, policy, random: () => 1 })).toBe(400)
+    expect(computeBackoffDelay({
+      attempt: 1,
+      policy,
+      random: () => 0,
+    })).toBe(50)
+    expect(computeBackoffDelay({
+      attempt: 1,
+      policy,
+      random: () => 1,
+    })).toBe(100)
+    expect(computeBackoffDelay({
+      attempt: 3,
+      policy,
+      random: () => 0,
+    })).toBe(200)
+    expect(computeBackoffDelay({
+      attempt: 3,
+      policy,
+      random: () => 1,
+    })).toBe(400)
   })
 
   it('grows exponentially but never exceeds maxDelayMs', () => {
-    expect(computeBackoffDelay({ attempt: 5, policy, random: () => 1 })).toBe(1000)
-    expect(computeBackoffDelay({ attempt: 20, policy, random: () => 1 })).toBe(1000)
+    expect(computeBackoffDelay({
+      attempt: 5,
+      policy,
+      random: () => 1,
+    })).toBe(1000)
+    expect(computeBackoffDelay({
+      attempt: 20,
+      policy,
+      random: () => 1,
+    })).toBe(1000)
   })
 
   it('prefers Retry-After and clamps it to maxDelayMs', () => {
-    expect(computeBackoffDelay({ attempt: 1, policy, retryAfterMs: 800, random: () => 0 })).toBe(800)
-    expect(computeBackoffDelay({ attempt: 1, policy, retryAfterMs: 9000, random: () => 0 })).toBe(1000)
+    expect(computeBackoffDelay({
+      attempt: 1,
+      policy,
+      retryAfterMs: 800,
+      random: () => 0,
+    })).toBe(800)
+    expect(computeBackoffDelay({
+      attempt: 1,
+      policy,
+      retryAfterMs: 9000,
+      random: () => 0,
+    })).toBe(1000)
   })
 
   it('treats invalid attempt values as the first attempt', () => {
-    expect(computeBackoffDelay({ attempt: Number.NaN, policy, random: () => 1 })).toBe(100)
-    expect(computeBackoffDelay({ attempt: 0, policy, random: () => 1 })).toBe(100)
+    expect(computeBackoffDelay({
+      attempt: Number.NaN,
+      policy,
+      random: () => 1,
+    })).toBe(100)
+    expect(computeBackoffDelay({
+      attempt: 0,
+      policy,
+      random: () => 1,
+    })).toBe(100)
   })
 })
 

@@ -6,7 +6,10 @@ function createService(handler: Parameters<typeof createFakeAxios>[0]) {
   const { transport, getLastConfig } = createFakeAxios(handler)
   const service = new FavoriteService(
     { cookie: 'SUB=abc' },
-    { transport, rateLimitService: new NoopRateLimitService() as any },
+    {
+      transport,
+      rateLimitService: new NoopRateLimitService() as any,
+    },
   )
   return { service, getLastConfig }
 }
@@ -64,7 +67,12 @@ describe('favoriteService', () => {
   it('getTags returns a normalized tag list with total', async () => {
     const response = {
       ok: 1,
-      tags: [{ id: 1, name: 'tech' }, { tag_id: '2', title: 'life' }, 'plain', {}],
+      tags: [
+        { id: 1, name: 'tech' },
+        { tag_id: '2', title: 'life' },
+        'plain',
+        {},
+      ],
       total_number: 4,
       unclassified_num: 0,
       fav_total_num: 4,
@@ -101,7 +109,10 @@ describe('favoriteService', () => {
   it('listFavorites returns a normalized page', async () => {
     const response = {
       ok: 1,
-      data: { status: [rawFavoriteItem], total_number: 1 },
+      data: {
+        status: [rawFavoriteItem],
+        total_number: 1,
+      },
     } as any
 
     const { service, getLastConfig } = createService(async () => response)

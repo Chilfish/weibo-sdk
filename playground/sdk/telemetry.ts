@@ -57,7 +57,10 @@ export const scenario: SdkScenario = {
       },
     ]
 
-    for (const event of [...progressEvents, ...otherEvents])
+    for (const event of [
+      ...progressEvents,
+      ...otherEvents,
+    ])
       await telemetry.emit(event)
 
     log.heading('归档进度摘要')

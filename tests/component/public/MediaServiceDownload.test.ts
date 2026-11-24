@@ -34,7 +34,14 @@ function makeTweet(media: TweetMedia[]): ITweet {
 }
 
 function media(type: MediaType, id: string, imageUrl: string, videoUrl?: string): TweetMedia {
-  return { id, type, imageUrl, videoUrl, width: 100, height: 100 }
+  return {
+    id,
+    type,
+    imageUrl,
+    videoUrl,
+    width: 100,
+    height: 100,
+  }
 }
 
 function createHarness(handler: Parameters<typeof createFakeMediaHttpClient>[0]) {
@@ -44,9 +51,19 @@ function createHarness(handler: Parameters<typeof createFakeMediaHttpClient>[0])
   const service = new MediaService(
     { cookie: 'SUB=abc', telemetry },
     undefined,
-    { http: fakeHttp.client, fileStore: fakeStore.store, now: () => 0, random: () => 0 },
+    {
+      http: fakeHttp.client,
+      fileStore: fakeStore.store,
+      now: () => 0,
+      random: () => 0,
+    },
   )
-  return { service, fakeStore, fakeHttp, telemetry }
+  return {
+    service,
+    fakeStore,
+    fakeHttp,
+    telemetry,
+  }
 }
 
 function byUrlType(url: string): string {
@@ -61,8 +78,12 @@ describe('mediaService download (component)', () => {
   it('downloads images, videos and both LivePhoto variants into flat names', async () => {
     const { service, fakeStore, fakeHttp } = createHarness(request => ({
       status: 200,
-      headers: { 'content-type': byUrlType(request.url) },
-      chunks: [new Uint8Array([1, 2, 3])],
+      headers: {
+        'content-type': byUrlType(request.url),
+      },
+      chunks: [
+        new Uint8Array([1, 2, 3]),
+      ],
     }))
 
     const result = await service.downloadTweetMedia(makeTweet([
@@ -71,9 +92,18 @@ describe('mediaService download (component)', () => {
       media(MediaType.LIVEPHOTO, 'p3', LIVE_IMAGE_URL, LIVE_VIDEO_URL),
     ]), { dir: 'out' })
 
-    expect(result.totals).toEqual({ total: 4, downloaded: 4, skipped: 0, failed: 0, planned: 0, bytes: 12 })
+    expect(result.totals).toEqual({
+      total: 4,
+      downloaded: 4,
+      skipped: 0,
+      failed: 0,
+      planned: 0,
+      bytes: 12,
+    })
     expect(result.failures).toHaveLength(0)
-    expect([...fakeStore.files.keys()].sort()).toEqual([
+    expect([
+      ...fakeStore.files.keys(),
+    ].sort()).toEqual([
       'out/M1-01-p1.jpg',
       'out/M1-02-v1.mp4',
       'out/M1-03-p3-motion.mov',
@@ -86,36 +116,57 @@ describe('mediaService download (component)', () => {
   it('downloads repost-chain and retweeted media alongside the tweet\'s own media', async () => {
     const { service, fakeStore } = createHarness(request => ({
       status: 200,
-      headers: { 'content-type': byUrlType(request.url) },
-      chunks: [new Uint8Array([1])],
+      headers: {
+        'content-type': byUrlType(request.url),
+      },
+      chunks: [
+        new Uint8Array([1]),
+      ],
     }))
 
     const tweet: ITweet = {
-      ...makeTweet([media(MediaType.PIC, 'own', 'https://wx1.sinaimg.cn/large/own.jpg')]),
+      ...makeTweet([
+        media(MediaType.PIC, 'own', 'https://wx1.sinaimg.cn/large/own.jpg'),
+      ]),
       repostChain: [
         {
           index: 0,
           authorName: 'tester',
           text: '顶层转发配图',
-          media: [media(MediaType.PIC, 'rp1', 'https://wx1.sinaimg.cn/large/rp1.jpg')],
+          media: [
+            media(MediaType.PIC, 'rp1', 'https://wx1.sinaimg.cn/large/rp1.jpg'),
+          ],
         },
         {
           index: 1,
           authorName: 'middle',
           text: '中间层配图',
-          media: [media(MediaType.PIC, 'rp2', 'https://wx1.sinaimg.cn/large/rp2.jpg')],
+          media: [
+            media(MediaType.PIC, 'rp2', 'https://wx1.sinaimg.cn/large/rp2.jpg'),
+          ],
         },
       ],
       retweetedStatus: {
-        ...makeTweet([media(MediaType.PIC, 'rt1', 'https://wx1.sinaimg.cn/large/rt1.jpg')]),
+        ...makeTweet([
+          media(MediaType.PIC, 'rt1', 'https://wx1.sinaimg.cn/large/rt1.jpg'),
+        ]),
         mblogId: 'M0',
       },
     }
 
     const result = await service.downloadTweetMedia(tweet, { dir: 'out' })
 
-    expect(result.totals).toEqual({ total: 4, downloaded: 4, skipped: 0, failed: 0, planned: 0, bytes: 4 })
-    expect([...fakeStore.files.keys()].sort()).toEqual([
+    expect(result.totals).toEqual({
+      total: 4,
+      downloaded: 4,
+      skipped: 0,
+      failed: 0,
+      planned: 0,
+      bytes: 4,
+    })
+    expect([
+      ...fakeStore.files.keys(),
+    ].sort()).toEqual([
       'out/M1-01-own.jpg',
       'out/M1-02-rp1.jpg',
       'out/M1-03-rp2.jpg',
@@ -143,9 +194,22 @@ describe('mediaService download (component)', () => {
 
   it('dedupes repeated URLs and reports aggregate failures without stopping', async () => {
     const { service, fakeStore, fakeHttp } = createHarness((request) => {
-      if (request.url === IMAGE_URL)
-        return { status: 200, headers: { 'content-type': 'text/html' }, chunks: [new Uint8Array([1])] }
-      return { status: 200, headers: { 'content-type': 'image/jpeg' }, chunks: [new Uint8Array([1])] }
+      if (request.url === IMAGE_URL) {
+        return {
+          status: 200,
+          headers: { 'content-type': 'text/html' },
+          chunks: [
+            new Uint8Array([1]),
+          ],
+        }
+      }
+      return {
+        status: 200,
+        headers: { 'content-type': 'image/jpeg' },
+        chunks: [
+          new Uint8Array([1]),
+        ],
+      }
     })
 
     const result = await service.downloadTweetMedia(makeTweet([
@@ -172,7 +236,13 @@ describe('mediaService download (component)', () => {
     ]), { dir: 'out', dryRun: true })
 
     expect(result.items[0]).toMatchObject({ status: 'planned', path: 'out/M1-01-p1.jpg' })
-    expect(result.totals).toMatchObject({ total: 1, downloaded: 0, skipped: 0, failed: 0, planned: 1 })
+    expect(result.totals).toMatchObject({
+      total: 1,
+      downloaded: 0,
+      skipped: 0,
+      failed: 0,
+      planned: 1,
+    })
     expect(fakeHttp.calls).toHaveLength(0)
     expect(fakeStore.writes).toHaveLength(0)
   })
@@ -185,7 +255,10 @@ describe('mediaService download (component)', () => {
     )
     await expect(service.downloadTweetMedia(makeTweet([]), { dir: 'out' }))
       .rejects
-      .toMatchObject({ code: 'CONFIG_INVALID', context: { field: 'runtime' } })
+      .toMatchObject({
+        code: 'CONFIG_INVALID',
+        context: { field: 'runtime' },
+      })
   })
 
   it('refreshes an expired URL once via statuses/show', async () => {
@@ -206,7 +279,9 @@ describe('mediaService download (component)', () => {
     })
     const { transport } = createFakeAxios(async () => {
       showCalls += 1
-      return raw(showCalls === 1 ? oldUrl : newUrl)
+      return raw(showCalls === 1
+        ? oldUrl
+        : newUrl)
     })
     const fakeStore = createFakeMediaStore()
     let mediaCalls = 0
@@ -214,11 +289,20 @@ describe('mediaService download (component)', () => {
       mediaCalls += 1
       if (mediaCalls === 1)
         throw new MediaDownloadError('expired', { status: 403, reason: 'expired' })
-      return { status: 200, headers: { 'content-type': 'image/jpeg' }, chunks: [new Uint8Array([1, 2])] }
+      return {
+        status: 200,
+        headers: { 'content-type': 'image/jpeg' },
+        chunks: [
+          new Uint8Array([1, 2]),
+        ],
+      }
     })
     const service = new MediaService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
       { http: fakeHttp.client, fileStore: fakeStore.store },
     )
 
@@ -234,7 +318,9 @@ describe('mediaService download (component)', () => {
     const { service, fakeStore, fakeHttp } = createHarness(() => ({
       status: 200,
       headers: { 'content-type': 'image/jpeg' },
-      chunks: [new Uint8Array([1])],
+      chunks: [
+        new Uint8Array([1]),
+      ],
     }))
     fakeStore.failOn('rename', new Error('ENOSPC'))
 

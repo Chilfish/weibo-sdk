@@ -82,7 +82,9 @@ describe('buildTweetContext — 原创微博', () => {
       text: '#话题# 正文内容',
       text_raw: '#话题# 正文内容',
       region_name: '发布于 浙江',
-      topic_struct: [{ topic_title: '话题' }],
+      topic_struct: [
+        { topic_title: '话题' },
+      ],
       pic_ids: [id],
       pic_infos: picInfo(id),
     })
@@ -143,7 +145,9 @@ describe('buildTweetContext — 原创微博', () => {
   it('marks ads and paid / truncated long text from raw flags', () => {
     const tweet = makeTweet({ isAd: true, isLongText: true, is_paid: true })
 
-    const context = buildTweetContext(tweet, { raw: { isAd: true, isLongText: true, is_paid: true } })
+    const context = buildTweetContext(tweet, {
+      raw: { isAd: true, isLongText: true, is_paid: true },
+    })
 
     expect(context.post.flags).toMatchObject({ isAd: true, isPaid: true, textTruncated: true })
     expect(context.hints).toContain('advertisement')
@@ -170,7 +174,10 @@ describe('buildTweetContext — 原创微博', () => {
       text: '一二三四五六七八九十',
       text_raw: '一二三四五六七八九十',
       pic_ids: ids,
-      pic_infos: { ...picInfo('p1'), ...picInfo('p2') },
+      pic_infos: {
+        ...picInfo('p1'),
+        ...picInfo('p2'),
+      },
     })
 
     const context = buildTweetContext(tweet, { maxChars: 4, maxMedia: 1 })
@@ -201,7 +208,10 @@ function makeRepost() {
       verified_type: -1,
     },
     pic_ids: ids,
-    pic_infos: { ...picInfo('q1', 2048, 2730), ...picInfo('q2', 2048, 2048) },
+    pic_infos: {
+      ...picInfo('q1', 2048, 2730),
+      ...picInfo('q2', 2048, 2048),
+    },
   }
 
   return makeTweet({
@@ -263,16 +273,20 @@ describe('buildTweetContext — 转发与归属', () => {
     const context = buildTweetContext(makeRepost())
     const owners = collectMediaOwners(context)
     // 当前微博本身没有配图，只有原微博有；不要为空的 self 发下载请求
-    expect(owners).toEqual([{ mblogId: 'Rng9L5gdf', relation: 'quoted' }])
+    expect(owners).toEqual([
+      { mblogId: 'Rng9L5gdf', relation: 'quoted' },
+    ])
 
-    attachMediaDownloads(context, 'quoted', [{
-      mediaId: 'q1',
-      variant: 'image',
-      status: 'downloaded',
-      path: 'C:/media/q1.jpg',
-      bytes: 2048,
-      contentType: 'image/jpeg',
-    }])
+    attachMediaDownloads(context, 'quoted', [
+      {
+        mediaId: 'q1',
+        variant: 'image',
+        status: 'downloaded',
+        path: 'C:/media/q1.jpg',
+        bytes: 2048,
+        contentType: 'image/jpeg',
+      },
+    ])
 
     expect(context.quoted?.media[0]?.download).toEqual({
       path: 'C:/media/q1.jpg',
@@ -295,7 +309,13 @@ describe('buildTweetContext — 评论与渲染', () => {
           text: '作者本人的评论',
           source: '微博网页版',
           likes: 3,
-          user: { id: '10001', name: '作者', avatar: '', verified: true, verifiedType: 0 as VerificationType },
+          user: {
+            id: '10001',
+            name: '作者',
+            avatar: '',
+            verified: true,
+            verifiedType: 0 as VerificationType,
+          },
         },
         {
           id: 'c2',
@@ -303,7 +323,13 @@ describe('buildTweetContext — 评论与渲染', () => {
           text: '路人的评论',
           source: '微博网页版',
           likes: 1,
-          user: { id: '20002', name: '路人', avatar: '', verified: false, verifiedType: -1 as VerificationType },
+          user: {
+            id: '20002',
+            name: '路人',
+            avatar: '',
+            verified: false,
+            verifiedType: -1 as VerificationType,
+          },
         },
       ],
     })
@@ -360,7 +386,9 @@ describe('buildTweetContext — 评论与渲染', () => {
 
     const context = buildTweetContext(tweet)
 
-    expect(context.post.links).toEqual([{ title: '网页链接', url: 'https://example.com/ir' }])
+    expect(context.post.links).toEqual([
+      { title: '网页链接', url: 'https://example.com/ir' },
+    ])
     expect(renderTweetContextMarkdown(context).match(/^链接：/gm)).toHaveLength(1)
   })
 })

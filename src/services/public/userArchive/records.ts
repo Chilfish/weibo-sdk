@@ -25,7 +25,9 @@ export function compareUserArchiveRecordOrder(a: UserArchiveRecordCursor, b: Use
     return right - left
   if (a.mblogId === b.mblogId)
     return 0
-  return a.mblogId < b.mblogId ? 1 : -1
+  return a.mblogId < b.mblogId
+    ? 1
+    : -1
 }
 
 export function userArchiveRecordCursor(entry: UserArchiveRecord): UserArchiveRecordCursor {
@@ -55,7 +57,9 @@ export async function* iterateUserArchiveRecords(
     let cursor: UserArchiveRecordCursor | undefined
     for (;;) {
       const page = await store.loadRecordsPage({
-        ...(cursor === undefined ? {} : { cursor }),
+        ...(cursor === undefined
+          ? {}
+          : { cursor }),
         limit,
       })
 

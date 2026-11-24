@@ -34,11 +34,20 @@ describe('weiboSDK', () => {
   })
 
   it('shares one rate limiter across every service', () => {
-    const sdk = new WeiboSDK({ auth: 'guest', selfCheck: { mode: 'none' } })
+    const sdk = new WeiboSDK({
+      auth: 'guest',
+      selfCheck: { mode: 'none' },
+    })
     const limiter = (sdk.tweets as unknown as { rateLimitService: unknown }).rateLimitService
 
     expect(limiter).toBeDefined()
-    for (const service of [sdk.users, sdk.followings, sdk.favorites, sdk.likes, sdk.media]) {
+    for (const service of [
+      sdk.users,
+      sdk.followings,
+      sdk.favorites,
+      sdk.likes,
+      sdk.media,
+    ]) {
       expect((service as unknown as { rateLimitService: unknown }).rateLimitService).toBe(limiter)
     }
 
@@ -48,17 +57,42 @@ describe('weiboSDK', () => {
   })
 
   it.each([
-    ['burst 0', { burst: 0 }],
-    ['burst -1', { burst: -1 }],
-    ['burst 1.5', { burst: 1.5 }],
-    ['burst NaN', { burst: Number.NaN }],
-    ['delay -1', { delay: -1 }],
-    ['delay NaN', { delay: Number.NaN }],
-    ['delay Infinity', { delay: Number.POSITIVE_INFINITY }],
+    [
+      'burst 0',
+      { burst: 0 },
+    ],
+    [
+      'burst -1',
+      { burst: -1 },
+    ],
+    [
+      'burst 1.5',
+      { burst: 1.5 },
+    ],
+    [
+      'burst NaN',
+      { burst: Number.NaN },
+    ],
+    [
+      'delay -1',
+      { delay: -1 },
+    ],
+    [
+      'delay NaN',
+      { delay: Number.NaN },
+    ],
+    [
+      'delay Infinity',
+      { delay: Number.POSITIVE_INFINITY },
+    ],
   ])('rejects invalid %s with CONFIG_INVALID at construction', (_label, limits) => {
     let caught: unknown
     try {
-      void new WeiboSDK({ auth: 'guest', selfCheck: { mode: 'none' }, ...limits })
+      void new WeiboSDK({
+        auth: 'guest',
+        selfCheck: { mode: 'none' },
+        ...limits,
+      })
     }
     catch (error) {
       caught = error

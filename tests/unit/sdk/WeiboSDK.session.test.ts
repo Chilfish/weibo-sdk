@@ -10,17 +10,25 @@ function profile(uid?: string): ISelfProfile {
   return {
     gender: Gender.Unknown,
     links: [],
-    ...(uid === undefined ? {} : { uid }),
+    ...(uid === undefined
+      ? {}
+      : { uid }),
   }
 }
 
 describe('weiboSDK session context', () => {
   it('parses uid and caches the session (single-flight)', async () => {
-    const sdk = new WeiboSDK({ cookie: 'SUB=abc', selfCheck: { mode: 'none' } })
+    const sdk = new WeiboSDK({
+      cookie: 'SUB=abc',
+      selfCheck: { mode: 'none' },
+    })
     const myDetails = vi.spyOn(sdk.users, 'myDetails')
       .mockResolvedValue(profile('42'))
 
-    const [first, second] = await Promise.all([sdk.getSession(), sdk.getSession()])
+    const [first, second] = await Promise.all([
+      sdk.getSession(),
+      sdk.getSession(),
+    ])
 
     expect(first.uid).toBe('42')
     expect(first.profile).toEqual(profile('42'))
@@ -32,7 +40,10 @@ describe('weiboSDK session context', () => {
   })
 
   it('shares the request with lazy self-check', async () => {
-    const sdk = new WeiboSDK({ cookie: 'SUB=abc', selfCheck: { mode: 'lazy' } })
+    const sdk = new WeiboSDK({
+      cookie: 'SUB=abc',
+      selfCheck: { mode: 'lazy' },
+    })
     const myDetails = vi.spyOn(sdk.users, 'myDetails')
       .mockResolvedValue(profile('42'))
 
@@ -45,7 +56,10 @@ describe('weiboSDK session context', () => {
   })
 
   it('forces a fresh probe with refresh and reuses it afterwards', async () => {
-    const sdk = new WeiboSDK({ cookie: 'SUB=abc', selfCheck: { mode: 'none' } })
+    const sdk = new WeiboSDK({
+      cookie: 'SUB=abc',
+      selfCheck: { mode: 'none' },
+    })
     const myDetails = vi.spyOn(sdk.users, 'myDetails')
       .mockResolvedValueOnce(profile('1'))
       .mockResolvedValueOnce(profile('2'))
@@ -57,7 +71,10 @@ describe('weiboSDK session context', () => {
   })
 
   it('keeps uid undefined when the profile does not expose it', async () => {
-    const sdk = new WeiboSDK({ cookie: 'SUB=abc', selfCheck: { mode: 'none' } })
+    const sdk = new WeiboSDK({
+      cookie: 'SUB=abc',
+      selfCheck: { mode: 'none' },
+    })
     vi.spyOn(sdk.users, 'myDetails').mockResolvedValue(profile())
 
     const session = await sdk.getSession()
@@ -67,7 +84,10 @@ describe('weiboSDK session context', () => {
   })
 
   it('does not cache failures', async () => {
-    const sdk = new WeiboSDK({ cookie: 'SUB=abc', selfCheck: { mode: 'none' } })
+    const sdk = new WeiboSDK({
+      cookie: 'SUB=abc',
+      selfCheck: { mode: 'none' },
+    })
     const myDetails = vi.spyOn(sdk.users, 'myDetails')
       .mockRejectedValueOnce(new Error('network'))
       .mockResolvedValueOnce(profile('42'))
@@ -78,7 +98,10 @@ describe('weiboSDK session context', () => {
   })
 
   it('does not poison self-check with a retryable failure', async () => {
-    const sdk = new WeiboSDK({ cookie: 'SUB=abc', selfCheck: { mode: 'lazy' } })
+    const sdk = new WeiboSDK({
+      cookie: 'SUB=abc',
+      selfCheck: { mode: 'lazy' },
+    })
     const myDetails = vi.spyOn(sdk.users, 'myDetails')
       .mockRejectedValueOnce(new ConnectionTimeoutError('timeout'))
       .mockResolvedValueOnce(profile('42'))
@@ -90,7 +113,10 @@ describe('weiboSDK session context', () => {
   })
 
   it('caches a deterministic self-check failure', async () => {
-    const sdk = new WeiboSDK({ cookie: 'SUB=abc', selfCheck: { mode: 'lazy' } })
+    const sdk = new WeiboSDK({
+      cookie: 'SUB=abc',
+      selfCheck: { mode: 'lazy' },
+    })
     const myDetails = vi.spyOn(sdk.users, 'myDetails')
       .mockRejectedValue(new WeiboSessionExpiredError('expired'))
 
@@ -101,7 +127,10 @@ describe('weiboSDK session context', () => {
   })
 
   it('reuses the cached session in checkSession', async () => {
-    const sdk = new WeiboSDK({ cookie: 'SUB=abc', selfCheck: { mode: 'none' } })
+    const sdk = new WeiboSDK({
+      cookie: 'SUB=abc',
+      selfCheck: { mode: 'none' },
+    })
     const myDetails = vi.spyOn(sdk.users, 'myDetails')
       .mockResolvedValue(profile('42'))
 

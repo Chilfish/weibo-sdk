@@ -30,7 +30,9 @@ export const scenario: SdkScenario = {
     let favorites = 0
     for await (const tweet of sdk.favorites.streamFavorites(uid, {
       maxPages,
-      ...(tag ? { tag } : {}),
+      ...(tag
+        ? { tag }
+        : {}),
       onProgress: progress => log.progress('favorites', progress.processed, progress.total),
     })) {
       if (++favorites <= 3)

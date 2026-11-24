@@ -96,7 +96,10 @@ describe('normalizeWaterfallVideo', () => {
   })
 
   it('returns undefined for non-video entries', () => {
-    expect(normalizeWaterfallVideo({ mblogid: 'abc', page_info: { type: '11', object_type: 'video' } })).toBeUndefined()
+    expect(normalizeWaterfallVideo({
+      mblogid: 'abc',
+      page_info: { type: '11', object_type: 'video' },
+    })).toBeUndefined()
     expect(normalizeWaterfallVideo({ mblogid: 'abc', pic_infos: {} })).toBeUndefined()
     expect(normalizeWaterfallVideo(null)).toBeUndefined()
   })

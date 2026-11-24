@@ -219,7 +219,9 @@ describe('toJsonlRecord / serializeTelemetryEvent', () => {
   })
 
   it('backfills a valid timestamp when missing or invalid', () => {
-    const options = { now: () => 42 }
+    const options = {
+      now: () => 42,
+    }
 
     expect(toJsonlRecord({ event_name: 'normalize_done', trace_id: 't' } as unknown as TelemetryEvent, options).timestamp)
       .toBe(42)
@@ -247,7 +249,12 @@ describe('formatArchiveProgress', () => {
   })
 
   it('derives remaining from total - processed when absent', () => {
-    const summary = formatArchiveProgress({ ...base, processed: 30, total: 40, remaining: undefined })
+    const summary = formatArchiveProgress({
+      ...base,
+      processed: 30,
+      total: 40,
+      remaining: undefined,
+    })
 
     expect(summary.remaining).toBe(10)
     expect(summary.percent).toBe(75)
@@ -255,17 +262,32 @@ describe('formatArchiveProgress', () => {
   })
 
   it('handles unknown total, zero total and out-of-range progress', () => {
-    const unknownTotal = formatArchiveProgress({ ...base, processed: 3, total: undefined, remaining: undefined })
+    const unknownTotal = formatArchiveProgress({
+      ...base,
+      processed: 3,
+      total: undefined,
+      remaining: undefined,
+    })
     expect(unknownTotal.total).toBeUndefined()
     expect(unknownTotal.percent).toBeUndefined()
     expect(unknownTotal.remaining).toBeUndefined()
     expect(unknownTotal.text).toBe('timeline 3 processed (total unknown)')
 
-    const zeroTotal = formatArchiveProgress({ ...base, processed: 0, total: 0, remaining: undefined })
+    const zeroTotal = formatArchiveProgress({
+      ...base,
+      processed: 0,
+      total: 0,
+      remaining: undefined,
+    })
     expect(zeroTotal.percent).toBe(0)
     expect(zeroTotal.remaining).toBe(0)
 
-    const overshoot = formatArchiveProgress({ ...base, processed: 260, total: 200, remaining: undefined })
+    const overshoot = formatArchiveProgress({
+      ...base,
+      processed: 260,
+      total: 200,
+      remaining: undefined,
+    })
     expect(overshoot.percent).toBe(100)
     expect(overshoot.remaining).toBe(0)
   })

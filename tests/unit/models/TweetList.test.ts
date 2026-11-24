@@ -47,7 +47,9 @@ function makeTweet(overrides: Partial<ITweet> = {}): ITweet {
 
 describe('renderTweetListMarkdown', () => {
   it('renders title, paging notes, counters and permalink', () => {
-    const markdown = renderTweetListMarkdown([makeTweet()], {
+    const markdown = renderTweetListMarkdown([
+      makeTweet(),
+    ], {
       title: '用户时间线',
       notes: paginationNotes({ page: 2, hasMore: true, total: 1234 }),
     })
@@ -66,7 +68,14 @@ describe('renderTweetListMarkdown', () => {
     const tweet = makeTweet({
       text: '转发微博//@某人:原话',
       retweetedStatus: makeTweet({ mblogId: 'Orig456' }),
-      repostChain: [{ index: 0, authorName: '作者', text: '自己说的话', media: [] }],
+      repostChain: [
+        {
+          index: 0,
+          authorName: '作者',
+          text: '自己说的话',
+          media: [],
+        },
+      ],
     })
 
     const markdown = renderTweetListMarkdown([tweet], { title: '时间线' })
@@ -89,7 +98,14 @@ describe('renderTweetListMarkdown', () => {
           verifiedType: VerificationType.Unverified,
         },
       }),
-      repostChain: [{ index: 0, authorName: '作者', text: '', media: [] }],
+      repostChain: [
+        {
+          index: 0,
+          authorName: '作者',
+          text: '',
+          media: [],
+        },
+      ],
     })
 
     const markdown = renderTweetListMarkdown([tweet], { title: '时间线' })
@@ -107,7 +123,9 @@ describe('renderTweetListMarkdown', () => {
   })
 
   it('renders explicit placeholders for empty text and empty pages', () => {
-    const emptyTweet = renderTweetListMarkdown([makeTweet({ text: '' })], { title: '时间线' })
+    const emptyTweet = renderTweetListMarkdown([
+      makeTweet({ text: '' }),
+    ], { title: '时间线' })
     const emptyPage = renderTweetListMarkdown([], { title: '时间线' })
 
     expect(emptyTweet).toContain('（无正文）')

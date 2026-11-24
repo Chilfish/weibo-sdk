@@ -189,7 +189,9 @@ export const tweetContext = defineCommand({
     })
 
     if (downloadDir) {
-      const dir = isAbsolute(downloadDir) ? downloadDir : join(process.cwd(), downloadDir)
+      const dir = isAbsolute(downloadDir)
+        ? downloadDir
+        : join(process.cwd(), downloadDir)
       for (const owner of collectMediaOwners(context)) {
         const result = await sdk.media.downloadByMblogId(owner.mblogId, {
           dir,
@@ -247,8 +249,12 @@ export const tweetComments = defineCommand({
     const print = createPrinter(args)
     const raw = await createSDK(args).tweets.comments(args.id, {
       maxId: parsePositiveInt(args['max-id']),
-      count: args.count ? Number(args.count) : undefined,
-      flow: args.flow ? (Number(args.flow) as 0 | 1) : undefined,
+      count: args.count
+        ? Number(args.count)
+        : undefined,
+      flow: args.flow
+        ? (Number(args.flow) as 0 | 1)
+        : undefined,
     })
     print(raw, {
       markdown: value => renderCommentListMarkdown(value.comments, {
@@ -275,7 +281,9 @@ export const tweetCommentsStream = defineCommand({
     for await (const comment of createSDK(args).tweets.streamComments(args.id, {
       maxId: parsePositiveInt(args['max-id']),
       count: parsePositiveInt(args.count),
-      flow: args.flow ? (Number(args.flow) as 0 | 1) : undefined,
+      flow: args.flow
+        ? (Number(args.flow) as 0 | 1)
+        : undefined,
       maxPages: parsePositiveInt(args['max-pages']),
       maxItems: streamRangeFromArgs(args).maxItems,
       onProgress: (progress) => {
@@ -333,7 +341,9 @@ export const tweetReplies = defineCommand({
     const raw = await createSDK(args).tweets.replies(args.id, args['root-id'], {
       maxId: parsePositiveInt(args['max-id']),
       count: parsePositiveInt(args.count),
-      flow: args.flow ? (Number(args.flow) as 0 | 1) : undefined,
+      flow: args.flow
+        ? (Number(args.flow) as 0 | 1)
+        : undefined,
     })
     print(raw, {
       markdown: value => renderCommentListMarkdown(value.comments, {
@@ -361,7 +371,9 @@ export const tweetRepliesStream = defineCommand({
     for await (const comment of createSDK(args).tweets.streamReplies(args.id, args['root-id'], {
       maxId: parsePositiveInt(args['max-id']),
       count: parsePositiveInt(args.count),
-      flow: args.flow ? (Number(args.flow) as 0 | 1) : undefined,
+      flow: args.flow
+        ? (Number(args.flow) as 0 | 1)
+        : undefined,
       maxPages: parsePositiveInt(args['max-pages']),
       maxItems: streamRangeFromArgs(args).maxItems,
       onProgress: (progress) => {
@@ -371,7 +383,12 @@ export const tweetRepliesStream = defineCommand({
       count += 1
       console.log(JSON.stringify({ event: 'item', count, comment }))
     }
-    console.log(JSON.stringify({ event: 'done', mblogId: args.id, rootCommentId: args['root-id'], count }))
+    console.log(JSON.stringify({
+      event: 'done',
+      mblogId: args.id,
+      rootCommentId: args['root-id'],
+      count,
+    }))
   },
 })
 
@@ -394,7 +411,9 @@ export const tweetTimeline = defineCommand({
       sinceId: args['since-id'],
       listId: args['list-id'],
       fid: args.fid,
-      refresh: args.refresh ? Number(args.refresh) : undefined,
+      refresh: args.refresh
+        ? Number(args.refresh)
+        : undefined,
       count: parsePositiveInt(args.count),
     })
     print(page, {
@@ -464,14 +483,20 @@ export const tweetReposts = defineCommand({
   async run({ args }) {
     const print = createPrinter(args)
     const raw = await createSDK(args).tweets.getReposts(args.id, {
-      page: args.page ? Number(args.page) : undefined,
+      page: args.page
+        ? Number(args.page)
+        : undefined,
     })
     print(raw, {
       markdown: value => renderTweetListMarkdown(value.reposts, {
         title: '转发列表',
         notes: [
-          ...(value.total !== undefined ? [`总数：${formatCount(value.total)}`] : []),
-          ...(value.maxPage !== undefined ? [`总页数：${value.maxPage}`] : []),
+          ...(value.total !== undefined
+            ? [`总数：${formatCount(value.total)}`]
+            : []),
+          ...(value.maxPage !== undefined
+            ? [`总页数：${value.maxPage}`]
+            : []),
           ...(value.emptyReason === 'gated'
             ? [`上游没有返回转发数据：${value.emptyTip ?? '（空页）'}——这条微博可能有转发，只是这次没读到`]
             : []),
@@ -552,21 +577,37 @@ export const tweetSearchProfile = defineCommand({
   async run({ args }) {
     const print = createPrinter(args)
     const raw = await createSDK(args).tweets.searchByDate(args.id, {
-      page: args.page ? Number(args.page) : undefined,
+      page: args.page
+        ? Number(args.page)
+        : undefined,
       q: args.q,
       starttime: args.starttime as string | undefined,
       endtime: args.endtime as string | undefined,
-      hasori: args.hasori ? Number(args.hasori) : undefined,
-      hasret: args.hasret ? Number(args.hasret) : undefined,
-      hastext: args.hastext ? Number(args.hastext) : undefined,
-      haspic: args.haspic ? Number(args.haspic) : undefined,
-      hasvideo: args.hasvideo ? Number(args.hasvideo) : undefined,
-      hasmusic: args.hasmusic ? Number(args.hasmusic) : undefined,
+      hasori: args.hasori
+        ? Number(args.hasori)
+        : undefined,
+      hasret: args.hasret
+        ? Number(args.hasret)
+        : undefined,
+      hastext: args.hastext
+        ? Number(args.hastext)
+        : undefined,
+      haspic: args.haspic
+        ? Number(args.haspic)
+        : undefined,
+      hasvideo: args.hasvideo
+        ? Number(args.hasvideo)
+        : undefined,
+      hasmusic: args.hasmusic
+        ? Number(args.hasmusic)
+        : undefined,
     })
     print(raw, {
       markdown: value => renderTweetListMarkdown(value.tweets, {
         title: '微博搜索结果',
-        notes: value.total === undefined ? [] : [`总计：${value.total}`],
+        notes: value.total === undefined
+          ? []
+          : [`总计：${value.total}`],
       }),
     })
   },

@@ -23,8 +23,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function asString(value: unknown): string | undefined {
-  if (typeof value === 'string')
-    return value.trim() === '' ? undefined : value
+  if (typeof value === 'string') {
+    return value.trim() === ''
+      ? undefined
+      : value
+  }
   if (typeof value === 'number' && Number.isFinite(value))
     return String(value)
   return undefined
@@ -33,13 +36,19 @@ function asString(value: unknown): string | undefined {
 function asNumber(value: unknown): number | undefined {
   if (value === '' || value === null || value === undefined)
     return undefined
-  const num = typeof value === 'number' ? value : Number(value)
-  return Number.isFinite(num) ? num : undefined
+  const num = typeof value === 'number'
+    ? value
+    : Number(value)
+  return Number.isFinite(num)
+    ? num
+    : undefined
 }
 
 function asBool01(value: unknown): boolean | undefined {
   const num = asNumber(value)
-  return num === undefined ? undefined : num === 1
+  return num === undefined
+    ? undefined
+    : num === 1
 }
 
 function stripObjectPrefix(id: string | undefined): string {
@@ -96,7 +105,9 @@ function parseCnDate(value: string | undefined): number | undefined {
   if (!value)
     return undefined
   const ms = Date.parse(`${value.replace(' ', 'T')}+08:00`)
-  return Number.isFinite(ms) ? Math.floor(ms / 1000) : undefined
+  return Number.isFinite(ms)
+    ? Math.floor(ms / 1000)
+    : undefined
 }
 
 function dedupeAttachments(items: TweetAttachment[]): TweetAttachment[] {
@@ -116,13 +127,17 @@ function dedupeAttachments(items: TweetAttachment[]): TweetAttachment[] {
  * 未知 `object_type` 会被忽略；返回空数组表示没有识别到附件。
  */
 export function extractAttachments(raw: unknown): TweetAttachment[] {
-  const record = isRecord(raw) ? raw : undefined
+  const record = isRecord(raw)
+    ? raw
+    : undefined
   if (!record)
     return []
 
   const out: TweetAttachment[] = []
 
-  const page = isRecord(record.page_info) ? record.page_info : undefined
+  const page = isRecord(record.page_info)
+    ? record.page_info
+    : undefined
   if (page)
     out.push(...fromPageInfo(page, asBool01(record.is_paid)))
 
@@ -146,15 +161,21 @@ function fromPageInfo(page: Record<string, unknown>, isPaid: boolean | undefined
   switch (pageObjectType(page)) {
     case 'article': {
       const article = normalizeArticleFromPage(page, isPaid)
-      return article ? [article] : []
+      return article
+        ? [article]
+        : []
     }
     case 'hudongvote': {
       const vote = normalizeVoteFromPage(page)
-      return vote ? [vote] : []
+      return vote
+        ? [vote]
+        : []
     }
     case 'live': {
       const live = normalizeLiveFromPage(page)
-      return live ? [live] : []
+      return live
+        ? [live]
+        : []
     }
     default:
       return []
@@ -162,25 +183,37 @@ function fromPageInfo(page: Record<string, unknown>, isPaid: boolean | undefined
 }
 
 function fromUrlObject(item: unknown): TweetAttachment[] {
-  const outer = isRecord(item) ? item : undefined
-  const wrapper = outer && isRecord(outer.object) ? outer.object : undefined
-  const obj = wrapper && isRecord(wrapper.object) ? wrapper.object : undefined
+  const outer = isRecord(item)
+    ? item
+    : undefined
+  const wrapper = outer && isRecord(outer.object)
+    ? outer.object
+    : undefined
+  const obj = wrapper && isRecord(wrapper.object)
+    ? wrapper.object
+    : undefined
   if (!obj)
     return []
 
   switch (asString(obj.object_type)) {
     case 'article': {
       const article = normalizeArticleFromObject(obj)
-      return article ? [article] : []
+      return article
+        ? [article]
+        : []
     }
     case 'hudongvote': {
       // vote_dynamic 在外层 url_objects[]（item）上，不在 object 里
       const vote = normalizeVoteFromObject(obj, outer)
-      return vote ? [vote] : []
+      return vote
+        ? [vote]
+        : []
     }
     case 'live': {
       const live = normalizeLiveFromObject(obj)
-      return live ? [live] : []
+      return live
+        ? [live]
+        : []
     }
     default:
       return []
@@ -202,11 +235,17 @@ function normalizeArticleFromPage(
   const webUrl = queryParam(scheme, 'url')
     ?? `https://weibo.com/ttarticle/p/show?id=${encodeURIComponent(pageId ?? id)}`
 
-  const transition = Array.isArray(page.transition_pics) ? page.transition_pics : []
+  const transition = Array.isArray(page.transition_pics)
+    ? page.transition_pics
+    : []
   const firstTransition = isRecord(transition[0])
-    ? isRecord(transition[0].pic_big) ? transition[0].pic_big : undefined
+    ? isRecord(transition[0].pic_big)
+      ? transition[0].pic_big
+      : undefined
     : undefined
-  const user = isRecord(page.user) ? page.user : undefined
+  const user = isRecord(page.user)
+    ? page.user
+    : undefined
 
   return {
     kind: 'article',
@@ -227,7 +266,9 @@ function normalizeArticleFromObject(obj: Record<string, unknown>): TweetArticleA
   if (!id)
     return undefined
 
-  const author = isRecord(obj.author) ? obj.author : undefined
+  const author = isRecord(obj.author)
+    ? obj.author
+    : undefined
   return {
     kind: 'article',
     id,
@@ -238,21 +279,31 @@ function normalizeArticleFromObject(obj: Record<string, unknown>): TweetArticleA
     author: asString(author?.display_name),
     coverUrl: picUrl(obj.image),
     url: asString(obj.url) ?? asString(obj.target_url) ?? `https://weibo.com/ttarticle/p/show?id=${encodeURIComponent(id)}`,
-    isPaid: obj.ispay === true ? true : undefined,
+    isPaid: obj.ispay === true
+      ? true
+      : undefined,
   }
 }
 
 function normalizeVoteFromPage(page: Record<string, unknown>): TweetVoteAttachment | undefined {
-  const cardInfo = isRecord(page.card_info) ? page.card_info : undefined
-  const vote = cardInfo && isRecord(cardInfo.vote_object) ? cardInfo.vote_object : undefined
-  return vote ? buildVote(vote, undefined, page, 'page_info') : undefined
+  const cardInfo = isRecord(page.card_info)
+    ? page.card_info
+    : undefined
+  const vote = cardInfo && isRecord(cardInfo.vote_object)
+    ? cardInfo.vote_object
+    : undefined
+  return vote
+    ? buildVote(vote, undefined, page, 'page_info')
+    : undefined
 }
 
 function normalizeVoteFromObject(
   obj: Record<string, unknown>,
   dynamicHolder: Record<string, unknown> | undefined,
 ): TweetVoteAttachment | undefined {
-  const vote = isRecord(obj.vote_object) ? obj.vote_object : undefined
+  const vote = isRecord(obj.vote_object)
+    ? obj.vote_object
+    : undefined
   return vote
     ? buildVote(vote, asString(dynamicHolder?.vote_dynamic), obj, 'url_objects')
     : undefined
@@ -266,7 +317,9 @@ function buildVote(
 ): TweetVoteAttachment | undefined {
   // m 站：vote_object 的票数可能是 0，以 vote_dynamic 为准
   const parsedDynamic = parseJson(dynamicRaw)
-  const dynamic = isRecord(parsedDynamic) ? parsedDynamic : undefined
+  const dynamic = isRecord(parsedDynamic)
+    ? parsedDynamic
+    : undefined
 
   // vote_dynamic 也可能带 object_id；vote_object 缺 id 时用它兜底
   const id = stripObjectPrefix(
@@ -327,12 +380,16 @@ function buildVote(
 }
 
 function normalizeLiveFromPage(page: Record<string, unknown>): TweetLiveAttachment | undefined {
-  const media = isRecord(page.media_info) ? page.media_info : undefined
+  const media = isRecord(page.media_info)
+    ? page.media_info
+    : undefined
   const liveId = asString(media?.live_id) ?? stripObjectPrefix(asString(page.object_id))
   if (!liveId)
     return undefined
 
-  const subscribe = media && isRecord(media.subscribe) ? media.subscribe : undefined
+  const subscribe = media && isRecord(media.subscribe)
+    ? media.subscribe
+    : undefined
   return {
     kind: 'live',
     id: stripObjectPrefix(liveId),
@@ -357,9 +414,15 @@ function normalizeLiveFromObject(obj: Record<string, unknown>): TweetLiveAttachm
   if (!liveId)
     return undefined
 
-  const urls = isRecord(obj.urls) ? obj.urls : undefined
-  const stream = isRecord(obj.stream) ? obj.stream : undefined
-  const author = isRecord(obj.author) ? obj.author : undefined
+  const urls = isRecord(obj.urls)
+    ? obj.urls
+    : undefined
+  const stream = isRecord(obj.stream)
+    ? obj.stream
+    : undefined
+  const author = isRecord(obj.author)
+    ? obj.author
+    : undefined
 
   return {
     kind: 'live',

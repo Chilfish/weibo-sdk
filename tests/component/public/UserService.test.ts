@@ -9,7 +9,11 @@ describe('userService', () => {
   it('calls info endpoint with correct params', async () => {
     const response = {
       ok: 1,
-      data: { user: { id: 1, idstr: '1' }, tabList: [], blockText: '' },
+      data: {
+        user: { id: 1, idstr: '1' },
+        tabList: [],
+        blockText: '',
+      },
     } as any as UserInfoResponse
 
     const { transport, getLastConfig } = createFakeAxios(async (cfg) => {
@@ -19,7 +23,12 @@ describe('userService', () => {
 
     const service = new UserService(
       { cookie: 'SUB=abc; XSRF-TOKEN=token' },
-      { transport, rateLimitService: { acquire: vi.fn() } as any },
+      {
+        transport,
+        rateLimitService: {
+          acquire: vi.fn(),
+        } as any,
+      },
     )
 
     const data = await service.fetchRawInfo('111')
@@ -33,15 +42,27 @@ describe('userService', () => {
   it('triggers global hooks.onRaw with meta', async () => {
     const response = {
       ok: 1,
-      data: { user: { id: 1, idstr: '1' }, tabList: [], blockText: '' },
+      data: {
+        user: { id: 1, idstr: '1' },
+        tabList: [],
+        blockText: '',
+      },
     } as any as UserInfoResponse
 
     const { transport } = createFakeAxios(async () => response)
 
     const onRaw = vi.fn()
     const service = new UserService(
-      { cookie: 'SUB=abc', hooks: { onRaw } },
-      { transport, rateLimitService: { acquire: vi.fn() } as any },
+      {
+        cookie: 'SUB=abc',
+        hooks: { onRaw },
+      },
+      {
+        transport,
+        rateLimitService: {
+          acquire: vi.fn(),
+        } as any,
+      },
     )
 
     await service.fetchRawInfo('111')
@@ -73,7 +94,12 @@ describe('userService', () => {
 
     const service = new UserService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: { acquire: vi.fn() } as any },
+      {
+        transport,
+        rateLimitService: {
+          acquire: vi.fn(),
+        } as any,
+      },
     )
 
     const data = await service.fetchRawDetails('222')
@@ -96,7 +122,9 @@ describe('userService', () => {
         education: { school: 'SCUT' },
         sunshine_credit: { level: '7' },
         followers: { total_number: 12 },
-        links: [{ title: 'blog', url: 'https://example.com' }],
+        links: [
+          { title: 'blog', url: 'https://example.com' },
+        ],
       },
     } as any as UserDetailsResponse
 
@@ -107,7 +135,12 @@ describe('userService', () => {
 
     const service = new UserService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: { acquire: vi.fn() } as any },
+      {
+        transport,
+        rateLimitService: {
+          acquire: vi.fn(),
+        } as any,
+      },
     )
 
     const profile = await service.myDetails()
@@ -123,7 +156,9 @@ describe('userService', () => {
       school: 'SCUT',
       creditLevel: '7',
       followers: 12,
-      links: [{ title: 'blog', url: 'https://example.com' }],
+      links: [
+        { title: 'blog', url: 'https://example.com' },
+      ],
     })
 
     const cfg = getLastConfig()
@@ -141,7 +176,12 @@ describe('userService', () => {
 
     const service = new UserService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: { acquire: vi.fn() } as any },
+      {
+        transport,
+        rateLimitService: {
+          acquire: vi.fn(),
+        } as any,
+      },
     )
 
     const raw = await service.fetchRawMyDetails()
@@ -154,7 +194,12 @@ describe('userService', () => {
 
     const service = new UserService(
       { cookie: 'SUB=expired' },
-      { transport, rateLimitService: { acquire: vi.fn() } as any },
+      {
+        transport,
+        rateLimitService: {
+          acquire: vi.fn(),
+        } as any,
+      },
     )
 
     await expect(service.myDetails()).rejects.toBeInstanceOf(WeiboSessionExpiredError)
@@ -165,7 +210,12 @@ describe('userService', () => {
 
     const service = new UserService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: { acquire: vi.fn() } as any },
+      {
+        transport,
+        rateLimitService: {
+          acquire: vi.fn(),
+        } as any,
+      },
     )
 
     await expect(service.fetchRawInfo('111')).rejects.toBeInstanceOf(UnexpectedAPIResponseError)
@@ -176,8 +226,16 @@ describe('userService', () => {
 
     const onError = vi.fn()
     const service = new UserService(
-      { cookie: 'SUB=expired', hooks: { onError } },
-      { transport, rateLimitService: { acquire: vi.fn() } as any },
+      {
+        cookie: 'SUB=expired',
+        hooks: { onError },
+      },
+      {
+        transport,
+        rateLimitService: {
+          acquire: vi.fn(),
+        } as any,
+      },
     )
 
     await expect(service.fetchRawInfo('111')).rejects.toBeDefined()
@@ -250,10 +308,18 @@ describe('userService', () => {
       throw new Error(`unexpected url: ${cfg.url}`)
     })
 
-    const telemetry = { emit: vi.fn(async () => {}) }
+    const telemetry = {
+      emit: vi.fn(async () => {}),
+    }
     const service = new UserService(
       { cookie: 'SUB=abc', telemetry },
-      { transport, rateLimitService: { acquire: vi.fn() } as any, telemetry },
+      {
+        transport,
+        rateLimitService: {
+          acquire: vi.fn(),
+        } as any,
+        telemetry,
+      },
     )
 
     const user = await service.getById('111')

@@ -71,7 +71,9 @@ export function sanitizePathSegment(value: string, fallback: string): string {
     return fallback
 
   const truncated = cleaned.slice(0, 60)
-  return WINDOWS_RESERVED.test(truncated) ? `_${truncated}` : truncated
+  return WINDOWS_RESERVED.test(truncated)
+    ? `_${truncated}`
+    : truncated
 }
 
 /** 读取 `Content-Type` 的媒体族；缺失或未知返回 `other`。 */
@@ -143,7 +145,9 @@ export function resolveExtension(input: {
   if (fromUrl)
     return fromUrl
 
-  return input.variant === 'video' ? 'mp4' : DEFAULT_EXT_BY_MEDIA_TYPE[input.type] ?? 'bin'
+  return input.variant === 'video'
+    ? 'mp4'
+    : DEFAULT_EXT_BY_MEDIA_TYPE[input.type] ?? 'bin'
 }
 
 /** 构造扁平文件名：`<mblogId>-<index>-<mediaId>[-motion].<ext>`。 */
@@ -155,9 +159,13 @@ export function buildMediaFileName(input: {
   variant: MediaVariant
   ext: string
 }): string {
-  const index = Number.isFinite(input.index) && input.index > 0 ? Math.floor(input.index) : 1
+  const index = Number.isFinite(input.index) && input.index > 0
+    ? Math.floor(input.index)
+    : 1
   const base = `${sanitizePathSegment(input.mblogId, 'tweet')}-${String(index).padStart(2, '0')}-${sanitizePathSegment(input.mediaId, 'media')}`
-  const motion = input.type === MediaTypeValue.LIVEPHOTO && input.variant === 'video' ? '-motion' : ''
+  const motion = input.type === MediaTypeValue.LIVEPHOTO && input.variant === 'video'
+    ? '-motion'
+    : ''
   return `${base}${motion}.${input.ext}`
 }
 
@@ -182,8 +190,12 @@ function extensionFromUrl(url: string): string | undefined {
   try {
     const pathname = new URL(url).pathname
     const lastSegment = pathname.split('/').pop() ?? ''
-    const ext = lastSegment.includes('.') ? lastSegment.split('.').pop()?.toLowerCase() : undefined
-    return ext && MEDIA_EXT_WHITELIST.has(ext) ? ext : undefined
+    const ext = lastSegment.includes('.')
+      ? lastSegment.split('.').pop()?.toLowerCase()
+      : undefined
+    return ext && MEDIA_EXT_WHITELIST.has(ext)
+      ? ext
+      : undefined
   }
   catch {
     return undefined

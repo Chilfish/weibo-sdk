@@ -10,7 +10,10 @@ describe('searchService', () => {
     const { transport, getLastConfig } = createFakeAxios(async () => '<!doctype html><title>登录 - 微博</title>')
     const service = new SearchService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     await expect(service.searchUsers('前端开发', 1)).rejects.toBeInstanceOf(UnexpectedAPIResponseError)
@@ -24,7 +27,10 @@ describe('searchService', () => {
     const { transport } = createFakeAxios(async () => '<html></html>')
     const service = new SearchService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     await expect(service.searchTweets('TypeScript', 1)).rejects.toBeInstanceOf(UnexpectedAPIResponseError)
@@ -39,7 +45,9 @@ describe('searchService', () => {
           {
             card_type: 11,
             card_group: [
-              { user: { id: 1, screen_name: 'u1' } },
+              {
+                user: { id: 1, screen_name: 'u1' },
+              },
             ],
           },
         ],
@@ -50,7 +58,10 @@ describe('searchService', () => {
     const { transport } = createFakeAxios(async () => response)
     const service = new SearchService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     // raw 形状仍通过 fetchRaw* 可访问
@@ -91,7 +102,10 @@ describe('searchService', () => {
     const { transport } = createFakeAxios(async () => response)
     const service = new SearchService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const page = await service.searchTweets('TypeScript', 1)

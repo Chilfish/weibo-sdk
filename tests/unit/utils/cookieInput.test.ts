@@ -110,15 +110,17 @@ describe('parseNetscapeCookies', () => {
   it('parses the 7-column format and keeps = inside values', () => {
     const cookies = parseNetscapeCookies('.weibo.com\tTRUE\t/\tTRUE\t12345\tSUB\ta=b=c')
 
-    expect(cookies).toEqual([{
-      domain: '.weibo.com',
-      includeSubdomains: true,
-      path: '/',
-      secure: true,
-      expires: 12345,
-      name: 'SUB',
-      value: 'a=b=c',
-    }])
+    expect(cookies).toEqual([
+      {
+        domain: '.weibo.com',
+        includeSubdomains: true,
+        path: '/',
+        secure: true,
+        expires: 12345,
+        name: 'SUB',
+        value: 'a=b=c',
+      },
+    ])
   })
 
   it('ignores malformed lines', () => {

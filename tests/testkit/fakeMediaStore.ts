@@ -18,7 +18,9 @@ function joinPath(parts: string[]): string {
 
 function dirnameOf(path: string): string {
   const index = path.lastIndexOf('/')
-  return index <= 0 ? '' : path.slice(0, index)
+  return index <= 0
+    ? ''
+    : path.slice(0, index)
 }
 
 export function createFakeMediaStore(seed: Record<string, number> = {}): FakeMediaStore {
@@ -47,7 +49,9 @@ export function createFakeMediaStore(seed: Record<string, number> = {}): FakeMed
     async stat(path) {
       maybeFail('stat')
       const data = files.get(path)
-      return data ? { size: data.byteLength } : undefined
+      return data
+        ? { size: data.byteLength }
+        : undefined
     },
     createWriteStream(path) {
       maybeFail('write')

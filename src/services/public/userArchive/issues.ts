@@ -1,7 +1,12 @@
 import type { ArchiveIssue, ArchiveIssueStage } from '~/types/archive/IArchiveFile'
 import { WeiboSDKError } from '~/models/errors/WeiboSDKError'
 
-const FATAL_CODES = new Set(['AUTH_SESSION_EXPIRED', 'CONFIG_INVALID', 'RESUME_MISMATCH', 'RATE_LIMITED'])
+const FATAL_CODES = new Set([
+  'AUTH_SESSION_EXPIRED',
+  'CONFIG_INVALID',
+  'RESUME_MISMATCH',
+  'RATE_LIMITED',
+])
 
 export function toUserArchiveIssue(
   stage: ArchiveIssueStage,
@@ -16,13 +21,17 @@ export function toUserArchiveIssue(
       retryable: error.retryable,
       message: error.message,
       ...extra,
-      ...(error.context === undefined ? {} : { context: error.context }),
+      ...(error.context === undefined
+        ? {}
+        : { context: error.context }),
     }
   }
   return {
     stage,
     code: 'UNKNOWN',
-    message: error instanceof Error ? error.message : String(error),
+    message: error instanceof Error
+      ? error.message
+      : String(error),
     ...extra,
   }
 }
@@ -30,7 +39,13 @@ export function toUserArchiveIssue(
 export function dedupeUserArchiveIssues(issues: ArchiveIssue[]): ArchiveIssue[] {
   const seen = new Set<string>()
   return issues.filter((issue) => {
-    const key = [issue.stage, issue.mblogId, issue.commentId, issue.code, issue.message].join('|')
+    const key = [
+      issue.stage,
+      issue.mblogId,
+      issue.commentId,
+      issue.code,
+      issue.message,
+    ].join('|')
     if (seen.has(key))
       return false
     seen.add(key)

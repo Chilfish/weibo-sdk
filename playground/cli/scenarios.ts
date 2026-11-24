@@ -11,8 +11,15 @@ export const cliScenarios: CliScenario[] = [
     title: '登录态与能力清单',
     summary: 'whoami + capabilities',
     steps: () => [
-      { argv: ['whoami'], note: '校验 Cookie 并输出当前用户（JSON）' },
-      { argv: ['capabilities', '--status', 'stable'], note: '稳定能力清单（离线）', auth: false },
+      {
+        argv: ['whoami'],
+        note: '校验 Cookie 并输出当前用户（JSON）',
+      },
+      {
+        argv: ['capabilities', '--status', 'stable'],
+        note: '稳定能力清单（离线）',
+        auth: false,
+      },
     ],
   },
   {
@@ -23,8 +30,12 @@ export const cliScenarios: CliScenario[] = [
     steps: ({ args, env }) => {
       const uid = argument(args, 0, 'PLAYGROUND_UID', env.values, defaultUid(env.values))
       return [
-        { argv: ['user', 'info', uid] },
-        { argv: ['user', 'timeline', uid, '--page', '1'] },
+        {
+          argv: ['user', 'info', uid],
+        },
+        {
+          argv: ['user', 'timeline', uid, '--page', '1'],
+        },
       ]
     },
   },
@@ -34,8 +45,19 @@ export const cliScenarios: CliScenario[] = [
     title: '首页时间线',
     summary: 'tweet home + home-stream',
     steps: () => [
-      { argv: ['tweet', 'home'], note: '第一页；输出含 maxId' },
-      { argv: ['tweet', 'home-stream', '--max-pages', '2'], note: 'NDJSON：progress/item/done' },
+      {
+        argv: ['tweet', 'home'],
+        note: '第一页；输出含 maxId',
+      },
+      {
+        argv: [
+          'tweet',
+          'home-stream',
+          '--max-pages',
+          '2',
+        ],
+        note: 'NDJSON：progress/item/done',
+      },
     ],
   },
   {
@@ -46,8 +68,18 @@ export const cliScenarios: CliScenario[] = [
     steps: ({ args, env }) => {
       const mblogId = argument(args, 0, 'PLAYGROUND_MBLOG_ID', env.values, defaultMblogId(env.values))
       return [
-        { argv: ['tweet', 'detail', mblogId] },
-        { argv: ['tweet', 'comments-stream', mblogId, '--max-pages', '1'] },
+        {
+          argv: ['tweet', 'detail', mblogId],
+        },
+        {
+          argv: [
+            'tweet',
+            'comments-stream',
+            mblogId,
+            '--max-pages',
+            '1',
+          ],
+        },
       ]
     },
   },
@@ -59,8 +91,20 @@ export const cliScenarios: CliScenario[] = [
     steps: ({ args, env }) => {
       const mblogId = argument(args, 0, 'PLAYGROUND_MBLOG_ID', env.values, 'RnQe6zQ70')
       return [
-        { argv: ['tweet', 'detail', mblogId], note: 'JSON 中包含 tweet.attachments' },
-        { argv: ['tweet', 'context', mblogId, '--format', 'json'], note: 'Agent 视图的 post.attachments / unknowns' },
+        {
+          argv: ['tweet', 'detail', mblogId],
+          note: 'JSON 中包含 tweet.attachments',
+        },
+        {
+          argv: [
+            'tweet',
+            'context',
+            mblogId,
+            '--format',
+            'json',
+          ],
+          note: 'Agent 视图的 post.attachments / unknowns',
+        },
       ]
     },
   },
@@ -72,9 +116,27 @@ export const cliScenarios: CliScenario[] = [
     steps: ({ args, env }) => {
       const uid = argument(args, 0, 'PLAYGROUND_UID', env.values, defaultUid(env.values))
       return [
-        { argv: ['media', 'images', uid, '--max-pages', '1'] },
-        { argv: ['media', 'videos', uid, '--max-pages', '1'] },
-        { argv: ['media', 'albums', uid] },
+        {
+          argv: [
+            'media',
+            'images',
+            uid,
+            '--max-pages',
+            '1',
+          ],
+        },
+        {
+          argv: [
+            'media',
+            'videos',
+            uid,
+            '--max-pages',
+            '1',
+          ],
+        },
+        {
+          argv: ['media', 'albums', uid],
+        },
       ]
     },
   },
@@ -87,7 +149,14 @@ export const cliScenarios: CliScenario[] = [
       const mblogId = argument(args, 0, 'PLAYGROUND_MBLOG_ID', env.values, defaultMblogId(env.values))
       return [
         {
-          argv: ['media', 'download', mblogId, '--out', join(paths.output, 'media'), '--dry-run'],
+          argv: [
+            'media',
+            'download',
+            mblogId,
+            '--out',
+            join(paths.output, 'media'),
+            '--dry-run',
+          ],
           note: '只规划不落盘；去掉 --dry-run 才会下载',
         },
       ]
@@ -101,10 +170,35 @@ export const cliScenarios: CliScenario[] = [
     steps: ({ args, env }) => {
       const uid = argument(args, 0, 'PLAYGROUND_UID', env.values, defaultUid(env.values))
       return [
-        { argv: ['favorite', 'tags'] },
-        { argv: ['favorite', 'stream', uid, '--max-pages', '1'] },
-        { argv: ['like', 'stream', uid, '--max-pages', '1'] },
-        { argv: ['comment', 'stream', '--max-pages', '1'] },
+        {
+          argv: ['favorite', 'tags'],
+        },
+        {
+          argv: [
+            'favorite',
+            'stream',
+            uid,
+            '--max-pages',
+            '1',
+          ],
+        },
+        {
+          argv: [
+            'like',
+            'stream',
+            uid,
+            '--max-pages',
+            '1',
+          ],
+        },
+        {
+          argv: [
+            'comment',
+            'stream',
+            '--max-pages',
+            '1',
+          ],
+        },
       ]
     },
   },
@@ -116,10 +210,40 @@ export const cliScenarios: CliScenario[] = [
     steps: ({ args, env }) => {
       const uid = argument(args, 0, 'PLAYGROUND_UID', env.values, defaultUid(env.values))
       return [
-        { argv: ['follow', 'stream', uid, '--max-pages', '1'] },
-        { argv: ['follow', 'fans-stream', uid, '--max-pages', '1'] },
-        { argv: ['user', 'mentions-stream', '--max-pages', '1'] },
-        { argv: ['notification', 'comments-stream', '--max-pages', '1'] },
+        {
+          argv: [
+            'follow',
+            'stream',
+            uid,
+            '--max-pages',
+            '1',
+          ],
+        },
+        {
+          argv: [
+            'follow',
+            'fans-stream',
+            uid,
+            '--max-pages',
+            '1',
+          ],
+        },
+        {
+          argv: [
+            'user',
+            'mentions-stream',
+            '--max-pages',
+            '1',
+          ],
+        },
+        {
+          argv: [
+            'notification',
+            'comments-stream',
+            '--max-pages',
+            '1',
+          ],
+        },
       ]
     },
   },
@@ -131,9 +255,22 @@ export const cliScenarios: CliScenario[] = [
     steps: ({ args }) => {
       const keyword = flagString(args, 'keyword') ?? '游戏'
       return [
-        { argv: ['trends'] },
-        { argv: ['topic', 'cates'] },
-        { argv: ['topic', 'stream', '--keyword', keyword, '--max-pages', '1'] },
+        {
+          argv: ['trends'],
+        },
+        {
+          argv: ['topic', 'cates'],
+        },
+        {
+          argv: [
+            'topic',
+            'stream',
+            '--keyword',
+            keyword,
+            '--max-pages',
+            '1',
+          ],
+        },
       ]
     },
   },
@@ -146,7 +283,13 @@ export const cliScenarios: CliScenario[] = [
       const uid = argument(args, 0, 'PLAYGROUND_UID', env.values, defaultUid(env.values))
       return [
         {
-          argv: ['archive', uid, '--no-favorites', '--max-pages', '1'],
+          argv: [
+            'archive',
+            uid,
+            '--no-favorites',
+            '--max-pages',
+            '1',
+          ],
           note: 'NDJSON 进度事件；checkpoint 默认写到当前目录',
         },
       ]
@@ -239,7 +382,15 @@ export const cliScenarios: CliScenario[] = [
     steps: ({ args, env }) => {
       const mblogId = argument(args, 0, 'PLAYGROUND_MBLOG_ID', env.values, defaultMblogId(env.values))
       return [
-        { argv: ['tweet', 'enrich', mblogId, '--longtext'], note: '输出 { tweet, raw, longText? }' },
+        {
+          argv: [
+            'tweet',
+            'enrich',
+            mblogId,
+            '--longtext',
+          ],
+          note: '输出 { tweet, raw, longText? }',
+        },
       ]
     },
   },
@@ -250,8 +401,14 @@ export const cliScenarios: CliScenario[] = [
     summary: 'capabilities --status degraded + capabilities --service archive',
     requiresCookie: false,
     steps: () => [
-      { argv: ['capabilities', '--status', 'degraded'], auth: false },
-      { argv: ['capabilities', '--service', 'archive'], auth: false },
+      {
+        argv: ['capabilities', '--status', 'degraded'],
+        auth: false,
+      },
+      {
+        argv: ['capabilities', '--service', 'archive'],
+        auth: false,
+      },
     ],
   },
 ]

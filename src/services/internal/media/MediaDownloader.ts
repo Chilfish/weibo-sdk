@@ -150,9 +150,14 @@ function variantsFor(media: TweetMedia): Array<{ variant: MediaVariant, url: str
       { variant: 'video', url: media.videoUrl ?? '' },
     ]
   }
-  if (media.type === MediaTypeValue.VIDEO)
-    return [{ variant: 'video', url: media.videoUrl ?? '' }]
-  return [{ variant: 'image', url: media.imageUrl }]
+  if (media.type === MediaTypeValue.VIDEO) {
+    return [
+      { variant: 'video', url: media.videoUrl ?? '' },
+    ]
+  }
+  return [
+    { variant: 'image', url: media.imageUrl },
+  ]
 }
 
 function baseItem(input: {
@@ -193,7 +198,9 @@ function failedItem(input: {
   attempts: number
 }): Extract<MediaDownloadItem, { status: 'failed' }> {
   const error = input.error
-  const weiboError = error instanceof WeiboSDKError ? error : undefined
+  const weiboError = error instanceof WeiboSDKError
+    ? error
+    : undefined
   const status = weiboError?.context?.status
   return {
     ...input.base,
@@ -201,9 +208,13 @@ function failedItem(input: {
     attempts: input.attempts,
     error,
     code: weiboError?.code ?? 'MEDIA_DOWNLOAD_FAILED',
-    message: error instanceof Error ? error.message : String(error),
+    message: error instanceof Error
+      ? error.message
+      : String(error),
     retryable: weiboError?.retryable ?? false,
-    httpStatus: typeof status === 'number' ? status : undefined,
+    httpStatus: typeof status === 'number'
+      ? status
+      : undefined,
   }
 }
 
@@ -211,7 +222,9 @@ function httpStatusOf(error: unknown): number | undefined {
   if (!(error instanceof WeiboSDKError))
     return undefined
   const status = error.context?.status
-  return typeof status === 'number' ? status : undefined
+  return typeof status === 'number'
+    ? status
+    : undefined
 }
 
 async function safeOnItemError(
@@ -250,17 +263,30 @@ async function planMedia(
       for (const variant of variants) {
         skipped.push({
           order: order++,
-          item: skippedItem(baseItem({ media, index, variant: variant.variant, url: variant.url }), 'filtered-out'),
+          item: skippedItem(baseItem({
+            media,
+            index,
+            variant: variant.variant,
+            url: variant.url,
+          }), 'filtered-out'),
         })
       }
       continue
     }
 
     for (const variant of variants) {
-      const base = baseItem({ media, index, variant: variant.variant, url: variant.url })
+      const base = baseItem({
+        media,
+        index,
+        variant: variant.variant,
+        url: variant.url,
+      })
 
       if (!variant.url) {
-        skipped.push({ order: order++, item: skippedItem(base, 'no-url') })
+        skipped.push({
+          order: order++,
+          item: skippedItem(base, 'no-url'),
+        })
         continue
       }
 
@@ -295,7 +321,9 @@ async function planMedia(
         variant: variant.variant,
         ext,
       }))
-      const pathKey = store.caseInsensitive ? path.toLowerCase() : path
+      const pathKey = store.caseInsensitive
+        ? path.toLowerCase()
+        : path
       const duplicatePathId = seenPaths.get(pathKey)
       if (duplicatePathId !== undefined) {
         skipped.push({
@@ -321,7 +349,10 @@ async function planMedia(
 
       const currentOrder = order++
       if (options.dryRun) {
-        dryRunItems.push({ order: currentOrder, item: { ...base, status: 'planned' } })
+        dryRunItems.push({
+          order: currentOrder,
+          item: { ...base, status: 'planned' },
+        })
       }
       else {
         tasks.push({
@@ -360,7 +391,9 @@ function findRefreshedUrl(tweet: ITweet, task: PlannedTask): string | undefined 
     const media = list.find(item => item.id === task.item.mediaId)
     if (!media)
       continue
-    const url = task.variant === 'video' ? media.videoUrl : media.imageUrl
+    const url = task.variant === 'video'
+      ? media.videoUrl
+      : media.imageUrl
     if (url)
       return url
   }
@@ -384,7 +417,13 @@ export class MediaDownloader {
     const startedAt = now()
     const plan = await planMedia(tweet, options, this.deps.store)
     const total = plan.skipped.length + plan.tasks.length + plan.dryRunItems.length
-    const counters: DownloadCounters = { downloaded: 0, skipped: 0, failed: 0, bytes: 0, completed: 0 }
+    const counters: DownloadCounters = {
+      downloaded: 0,
+      skipped: 0,
+      failed: 0,
+      bytes: 0,
+      completed: 0,
+    }
     const ordered: Array<{ order: number, item: MediaDownloadItem }> = []
 
     const emit = async (order: number, item: MediaDownloadItem): Promise<void> => {
@@ -531,8 +570,14 @@ export class MediaDownloader {
 
         if (finalPath !== task.item.path && !options.overwrite) {
           const stat = await this.deps.store.stat(finalPath)
-          if (stat && stat.size > 0)
-            return skippedItem({ ...task.item, path: finalPath, url, attempts: attempt }, 'exists', { bytes: stat.size })
+          if (stat && stat.size > 0) {
+            return skippedItem({
+              ...task.item,
+              path: finalPath,
+              url,
+              attempts: attempt,
+            }, 'exists', { bytes: stat.size })
+          }
         }
 
         const result = await persistStream(response.body, {
@@ -577,7 +622,11 @@ export class MediaDownloader {
             httpStatus: httpStatusOf(error),
           })
           halt()
-          return failedItem({ base: { ...task.item, url }, error, attempts: attempt })
+          return failedItem({
+            base: { ...task.item, url },
+            error,
+            attempts: attempt,
+          })
         }
 
         if (isExpiredError(error) && options.refreshExpired && !refreshed) {
@@ -603,7 +652,12 @@ export class MediaDownloader {
 
         const kind = classifyMediaError(error)
         if (kind && attempt < maxAttempts) {
-          const delay = computeMediaBackoff({ attempt, policy, error, random: this.deps.random })
+          const delay = computeMediaBackoff({
+            attempt,
+            policy,
+            error,
+            random: this.deps.random,
+          })
           await clock.sleep(delay)
           continue
         }
@@ -633,7 +687,11 @@ export class MediaDownloader {
     url: string,
     halt: (error?: unknown) => void,
   ): Promise<MediaDownloadItem> {
-    const item = failedItem({ base: { ...task.item, url }, error, attempts: attempt })
+    const item = failedItem({
+      base: { ...task.item, url },
+      error,
+      attempts: attempt,
+    })
     await safeOnItemError(options.onItemError, error, {
       mblogId: task.mblogId,
       mediaId: task.item.mediaId,

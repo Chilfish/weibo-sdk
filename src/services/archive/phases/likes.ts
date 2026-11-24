@@ -29,7 +29,12 @@ export async function* streamLikes(runtime: ArchiveRuntime): AsyncGenerator<Arch
       break // 上游忽略 page 重复返回同一页
 
     for (const item of list) {
-      await options.onRaw?.(item, { uid, source: 'like', mblogId: item.mblogid, page: currentPage })
+      await options.onRaw?.(item, {
+        uid,
+        source: 'like',
+        mblogId: item.mblogid,
+        page: currentPage,
+      })
 
       cp.phase = 'likes'
       cp.page = undefined

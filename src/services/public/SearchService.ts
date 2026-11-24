@@ -40,7 +40,9 @@ function isRecord(value: unknown): value is UnknownRecord {
 }
 
 function pageOf(page: number | undefined): number {
-  return page !== undefined && Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1
+  return page !== undefined && Number.isFinite(page)
+    ? Math.max(1, Math.floor(page))
+    : 1
 }
 
 function collectUsers(raw: SearchUsersResponse): UserBrief[] {

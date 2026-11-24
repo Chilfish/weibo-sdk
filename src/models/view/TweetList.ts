@@ -22,7 +22,11 @@ function tweetTitle(tweet: ITweet): string {
     badges.push('置顶')
   if (tweet.retweetedStatus || (tweet.repostChain?.length ?? 0) > 0)
     badges.push('转发')
-  return [authorLabel(tweet.user), formatWhen(tweet.createdAt), ...badges].join(' · ')
+  return [
+    authorLabel(tweet.user),
+    formatWhen(tweet.createdAt),
+    ...badges,
+  ].join(' · ')
 }
 
 function tweetCounters(tweet: ITweet): string {
@@ -134,7 +138,9 @@ export function renderLikerListMarkdown(
       meta.push(formatWhen(liker.likedAt))
     if (liker.source)
       meta.push(liker.source)
-    lines.push(`${index + 1}. ${authorLabel(liker)}${meta.length > 0 ? ` · ${meta.join(' · ')}` : ''}`)
+    lines.push(`${index + 1}. ${authorLabel(liker)}${meta.length > 0
+      ? ` · ${meta.join(' · ')}`
+      : ''}`)
   })
   return lines.join('\n').trimEnd()
 }

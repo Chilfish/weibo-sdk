@@ -15,7 +15,12 @@ class TestFetcherService extends FetcherService {
 describe('telemetry (wide events)', () => {
   it('emits request_start/request_success with shared trace_id', async () => {
     const telemetry = new TelemetryCollector()
-    const { transport } = createFakeAxios(async () => ({ ok: 1, data: { user: { id: 1 } } }))
+    const { transport } = createFakeAxios(async () => ({
+      ok: 1,
+      data: {
+        user: { id: 1 },
+      },
+    }))
     const rateLimit = new RateLimitService(1, 1000, new FakeClock(), telemetry)
 
     const fetcher = new TestFetcherService(
@@ -39,7 +44,12 @@ describe('telemetry (wide events)', () => {
 
   it('emits rate_limit_wait when tokens are exhausted', async () => {
     const telemetry = new TelemetryCollector()
-    const { transport } = createFakeAxios(async () => ({ ok: 1, data: { user: { id: 1 } } }))
+    const { transport } = createFakeAxios(async () => ({
+      ok: 1,
+      data: {
+        user: { id: 1 },
+      },
+    }))
     const clock = new FakeClock()
     const rateLimit = new RateLimitService(1, 1000, clock, telemetry)
 
@@ -87,7 +97,12 @@ describe('telemetry (wide events)', () => {
 
   it('emits request_error for preflight failures', async () => {
     const telemetry = new TelemetryCollector()
-    const { transport } = createFakeAxios(async () => ({ ok: 1, data: { user: { id: 1 } } }))
+    const { transport } = createFakeAxios(async () => ({
+      ok: 1,
+      data: {
+        user: { id: 1 },
+      },
+    }))
     const rateLimit = new RateLimitService(1, 1000, new FakeClock(), telemetry)
 
     const preflightError = new Error('preflight failed')

@@ -96,7 +96,9 @@ describe('buildTweetContext — 文章附件', () => {
   })
 
   it('marks paid articles from the m-site url_objects entry', () => {
-    const context = buildTweetContext(makeTweet({ url_objects: [ARTICLE_URL_OBJECT] }))
+    const context = buildTweetContext(makeTweet({
+      url_objects: [ARTICLE_URL_OBJECT],
+    }))
 
     expect(context.post.attachments[0]).toMatchObject({
       kind: 'article',
@@ -115,17 +117,19 @@ describe('buildTweetContext — 文章附件', () => {
     const secondId = '2309404901234567891'
     const context = buildTweetContext(makeTweet({
       page_info: ARTICLE_PAGE_INFO,
-      url_objects: [{
-        object: {
-          object_type: 'article',
+      url_objects: [
+        {
           object: {
-            id: `1022:${secondId}`,
             object_type: 'article',
-            display_name: '另一篇文章',
-            url: `https://weibo.com/ttarticle/p/show?id=${secondId}`,
+            object: {
+              id: `1022:${secondId}`,
+              object_type: 'article',
+              display_name: '另一篇文章',
+              url: `https://weibo.com/ttarticle/p/show?id=${secondId}`,
+            },
           },
         },
-      }],
+      ],
     }))
 
     expect(context.post.attachments).toHaveLength(2)
@@ -158,8 +162,20 @@ describe('buildTweetContext — 投票附件', () => {
             state: 1,
             target_url: VOTE_URL,
             vote_list: [
-              { id: '26253083', content: '选项A', part_num: '34', part_ratio: '0.11', selected: 0 },
-              { id: '26253084', content: '选项B', part_num: 279, part_ratio: 0.89, selected: 1 },
+              {
+                id: '26253083',
+                content: '选项A',
+                part_num: '34',
+                part_ratio: '0.11',
+                selected: 0,
+              },
+              {
+                id: '26253084',
+                content: '选项B',
+                part_num: 279,
+                part_ratio: 0.89,
+                selected: 1,
+              },
             ],
           },
         },
@@ -175,8 +191,18 @@ describe('buildTweetContext — 投票附件', () => {
       totalVotes: 313,
       expiresAt: 1794724203,
       options: [
-        { text: '选项A', votes: 34, ratio: 0.11, selected: false },
-        { text: '选项B', votes: 279, ratio: 0.89, selected: true },
+        {
+          text: '选项A',
+          votes: 34,
+          ratio: 0.11,
+          selected: false,
+        },
+        {
+          text: '选项B',
+          votes: 279,
+          ratio: 0.89,
+          selected: true,
+        },
       ],
     })
     expect(context.hints).toContain('投票票数是抓取时快照，不代表实时')
@@ -186,30 +212,46 @@ describe('buildTweetContext — 投票附件', () => {
 
   it('uses m-site vote_dynamic numbers instead of the stale zeros', () => {
     const context = buildTweetContext(makeTweet({
-      url_objects: [{
-        object: {
-          object_type: 'hudongvote',
+      url_objects: [
+        {
           object: {
             object_type: 'hudongvote',
-            vote_object: {
-              object_id: '1022:2317162026_1234567890',
-              content: '多选：哪几个？',
-              expire_date: 1794724203,
-              is_multi_select: 1,
-              minimum: 1,
-              maximum: 2,
-              state: 1,
-              part_info: 0,
-              vote_list: [{ id: 'o1', content: '选项A', part_num: 0, part_ratio: 0 }],
+            object: {
+              object_type: 'hudongvote',
+              vote_object: {
+                object_id: '1022:2317162026_1234567890',
+                content: '多选：哪几个？',
+                expire_date: 1794724203,
+                is_multi_select: 1,
+                minimum: 1,
+                maximum: 2,
+                state: 1,
+                part_info: 0,
+                vote_list: [
+                  {
+                    id: 'o1',
+                    content: '选项A',
+                    part_num: 0,
+                    part_ratio: 0,
+                  },
+                ],
+              },
             },
           },
+          vote_dynamic: JSON.stringify({
+            object_id: '1022:2317162026_1234567890',
+            part_info: 42,
+            vote_list: [
+              {
+                id: 'o1',
+                part_num: 42,
+                part_ratio: '1',
+                selected: 1,
+              },
+            ],
+          }),
         },
-        vote_dynamic: JSON.stringify({
-          object_id: '1022:2317162026_1234567890',
-          part_info: 42,
-          vote_list: [{ id: 'o1', part_num: 42, part_ratio: '1', selected: 1 }],
-        }),
-      }],
+      ],
     }))
 
     expect(context.post.attachments[0]).toMatchObject({
@@ -217,7 +259,14 @@ describe('buildTweetContext — 投票附件', () => {
       title: '多选：哪几个？',
       multiSelect: true,
       totalVotes: 42,
-      options: [{ text: '选项A', votes: 42, ratio: 1, selected: true }],
+      options: [
+        {
+          text: '选项A',
+          votes: 42,
+          ratio: 1,
+          selected: true,
+        },
+      ],
     })
   })
 })
@@ -263,18 +312,20 @@ describe('buildTweetContext — 直播附件', () => {
 
   it('omits liveStatus when upstream does not send one', () => {
     const context = buildTweetContext(makeTweet({
-      url_objects: [{
-        object: {
-          object_type: 'live',
+      url_objects: [
+        {
           object: {
-            id: '1022:2321324901234567890',
             object_type: 'live',
-            display_name: '作者的微博直播',
-            stime: '2026-10-22 10:03:10',
-            urls: { live_ld: 'https://live.example.com/ld.m3u8' },
+            object: {
+              id: '1022:2321324901234567890',
+              object_type: 'live',
+              display_name: '作者的微博直播',
+              stime: '2026-10-22 10:03:10',
+              urls: { live_ld: 'https://live.example.com/ld.m3u8' },
+            },
           },
         },
-      }],
+      ],
     }))
 
     expect(context.post.attachments[0]).toMatchObject({
@@ -292,20 +343,24 @@ describe('buildTweetContext — 抽奖附件', () => {
   it('projects the lottery link card and records that details are not fetched', () => {
     const url = 'https://lottery.media.weibo.com/lottery/h5/history/list?mid=5263078581796878&from=feed'
     const context = buildTweetContext(makeTweet({
-      url_struct: [{
-        url_title: '抽奖详情',
-        url_type: 39,
-        h5_target_url: url,
-        long_url: `${url}&mark_id=abc`,
-        page_id: '2304234901234567890',
-      }],
+      url_struct: [
+        {
+          url_title: '抽奖详情',
+          url_type: 39,
+          h5_target_url: url,
+          long_url: `${url}&mark_id=abc`,
+          page_id: '2304234901234567890',
+        },
+      ],
     }))
 
-    expect(context.post.attachments).toEqual([{
-      kind: 'lottery',
-      title: '抽奖详情',
-      url,
-    }])
+    expect(context.post.attachments).toEqual([
+      {
+        kind: 'lottery',
+        title: '抽奖详情',
+        url,
+      },
+    ])
     expect(context.unknowns).toContain('抽奖详情未抓取（只有链接）')
   })
 })
@@ -349,7 +404,14 @@ describe('buildTweetContext — 原微博附件与空数组', () => {
             part_info: 313,
             state: 1,
             target_url: VOTE_URL,
-            vote_list: [{ id: '26253083', content: '选项A', part_num: '34', part_ratio: '0.11' }],
+            vote_list: [
+              {
+                id: '26253083',
+                content: '选项A',
+                part_num: '34',
+                part_ratio: '0.11',
+              },
+            ],
           },
         },
       },

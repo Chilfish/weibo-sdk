@@ -15,7 +15,9 @@ function summarize(value: unknown): string {
   const data = record.data
   const dataKeys = data && typeof data === 'object' && !Array.isArray(data)
     ? Object.keys(data).length
-    : Array.isArray(data) ? `array(${data.length})` : 0
+    : Array.isArray(data)
+      ? `array(${data.length})`
+      : 0
   return `keys=${Object.keys(record).length} dataKeys=${dataKeys}`
 }
 
@@ -35,7 +37,9 @@ function findCommentId(value: unknown, depth = 0): string | undefined {
     return undefined
 
   const record = value as Record<string, unknown>
-  const id = typeof record.id === 'string' || typeof record.id === 'number' ? String(record.id) : undefined
+  const id = typeof record.id === 'string' || typeof record.id === 'number'
+    ? String(record.id)
+    : undefined
   if (id && typeof record.text === 'string')
     return id
   for (const item of Object.values(record)) {

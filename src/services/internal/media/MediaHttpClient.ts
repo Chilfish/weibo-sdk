@@ -114,8 +114,11 @@ function getHeader(headers: Record<string, unknown>, name: string): string | und
   for (const [key, value] of Object.entries(headers)) {
     if (key.toLowerCase() !== target)
       continue
-    if (Array.isArray(value))
-      return value.length > 0 ? String(value[0]) : undefined
+    if (Array.isArray(value)) {
+      return value.length > 0
+        ? String(value[0])
+        : undefined
+    }
     if (typeof value === 'string')
       return value
     if (typeof value === 'number')
@@ -133,7 +136,9 @@ function parseContentLength(value: string | undefined): number | undefined {
   if (value === undefined)
     return undefined
   const parsed = Number(value)
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined
+  return Number.isFinite(parsed) && parsed >= 0
+    ? parsed
+    : undefined
 }
 
 function destroyBody(body: MediaByteStream): void {
@@ -151,8 +156,12 @@ function toTransportError(error: unknown, url: string): WeiboSDKError {
   const code = error && typeof error === 'object' && typeof (error as { code?: unknown }).code === 'string'
     ? (error as { code: string }).code
     : undefined
-  const reason = code === 'ECONNABORTED' || code === 'ETIMEDOUT' ? 'timeout' : 'network'
-  return new MediaDownloadError(`Media request failed: ${error instanceof Error ? error.message : String(error)}`, {
+  const reason = code === 'ECONNABORTED' || code === 'ETIMEDOUT'
+    ? 'timeout'
+    : 'network'
+  return new MediaDownloadError(`Media request failed: ${error instanceof Error
+    ? error.message
+    : String(error)}`, {
     url,
     reason,
     code,
@@ -243,7 +252,9 @@ export function createAxiosMediaHttpClient(deps: AxiosMediaHttpClientDeps = {}):
             validateStatus: () => true,
             timeout: request.timeoutMs,
             signal: request.signal,
-            ...(proxy === undefined ? {} : { proxy }),
+            ...(proxy === undefined
+              ? {}
+              : { proxy }),
             headers: {
               'referer': request.referer,
               'user-agent': MEDIA_USER_AGENT,

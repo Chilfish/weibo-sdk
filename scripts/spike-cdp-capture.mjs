@@ -32,7 +32,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 const argv = process.argv.slice(2)
 function val(name, def) {
   const i = argv.indexOf(name)
-  return i >= 0 && argv[i + 1] ? argv[i + 1] : def
+  return i >= 0 && argv[i + 1]
+    ? argv[i + 1]
+    : def
 }
 const uid = val('--uid', '')
 const urlOverride = val('--url', '')
@@ -41,9 +43,15 @@ const outDir = join(ROOT, val('--out', 'tests/fixtures/raw/cdp'))
 const seconds = Number(val('--seconds', '15'))
 const headed = argv.includes('--headed')
 const startPort = Number(val('--port', '9222'))
-const targetUrl = urlOverride || (uid ? `https://weibo.com/u/${uid}` : 'https://weibo.com/')
+const targetUrl = urlOverride || (uid
+  ? `https://weibo.com/u/${uid}`
+  : 'https://weibo.com/')
 
-config({ path: join(ROOT, '.env'), override: true, quiet: true })
+config({
+  path: join(ROOT, '.env'),
+  override: true,
+  quiet: true,
+})
 const cookieStr = process.env.WEIBO_COOKIE || ''
 if (!cookieStr) {
   console.error('✗ .env 缺 WEIBO_COOKIE；先跑 node scripts/spike-diag.mjs 验证 cookie 有效')
@@ -73,7 +81,12 @@ async function findFreePort(from) {
 function parseCookies(cookieStr) {
   return cookieStr.split(';').map(s => s.trim()).filter(Boolean).map((part) => {
     const i = part.indexOf('=')
-    return { name: part.slice(0, i).trim(), value: part.slice(i + 1).trim(), domain: `.${host}`, path: '/' }
+    return {
+      name: part.slice(0, i).trim(),
+      value: part.slice(i + 1).trim(),
+      domain: `.${host}`,
+      path: '/',
+    }
   })
 }
 
@@ -117,7 +130,9 @@ class CDP {
         const p = this.pending.get(msg.id)
         if (p) {
           this.pending.delete(msg.id)
-          msg.error ? p.reject(new Error(msg.error.message)) : p.resolve(msg.result)
+          msg.error
+            ? p.reject(new Error(msg.error.message))
+            : p.resolve(msg.result)
         }
       }
       else if (msg.method) {
@@ -201,8 +216,14 @@ async function main() {
 
     const matched = []
     cdp.on('Network.responseReceived', ({ requestId, response }) => {
-      if (isApi(response.url))
-        matched.push({ requestId, url: response.url, status: response.status, mime: response.mimeType })
+      if (isApi(response.url)) {
+        matched.push({
+          requestId,
+          url: response.url,
+          status: response.status,
+          mime: response.mimeType,
+        })
+      }
     })
 
     console.log(`[cdp] 导航: ${targetUrl}`)
@@ -217,7 +238,9 @@ async function main() {
       let body
       try {
         const r = await cdp.send('Network.getResponseBody', { requestId: m.requestId })
-        body = r.base64Encoded ? Buffer.from(r.body, 'base64').toString('utf8') : r.body
+        body = r.base64Encoded
+          ? Buffer.from(r.body, 'base64').toString('utf8')
+          : r.body
       }
       catch { continue } // body 已丢失（如大文件/已卸载）
 
@@ -237,9 +260,18 @@ async function main() {
       const fp = join(outDir, `${name}.json`)
       await writeFile(fp, body)
       const size = (body.length / 1024).toFixed(1)
-      const okTag = ok === undefined ? `no-ok` : `ok:${ok}`
+      const okTag = ok === undefined
+        ? `no-ok`
+        : `ok:${ok}`
       console.log(`  ✓ [${String(seq).padStart(2, '0')}] ${m.status} ${okTag} ${size}K ${m.url}`)
-      index.push({ file: `${name}.json`, status: m.status, ok, url: m.url, mime: m.mimeType, bytes: body.length })
+      index.push({
+        file: `${name}.json`,
+        status: m.status,
+        ok,
+        url: m.url,
+        mime: m.mimeType,
+        bytes: body.length,
+      })
     }
 
     if (!index.length) {

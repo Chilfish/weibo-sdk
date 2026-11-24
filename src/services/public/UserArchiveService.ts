@@ -94,7 +94,9 @@ async function runPool<T>(
   shouldStop: () => boolean = () => false,
 ): Promise<void> {
   let next = 0
-  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+  const runners = Array.from({
+    length: Math.min(limit, items.length),
+  }, async () => {
     while (!shouldStop()) {
       const index = next
       next += 1
@@ -178,7 +180,9 @@ export class UserArchiveService {
       let total = 0
       for (const value of sliceTotals.values())
         total += value
-      return total > 0 ? total : undefined
+      return total > 0
+        ? total
+        : undefined
     }
     let fatalError: unknown
     let processed = completed.size
@@ -189,7 +193,9 @@ export class UserArchiveService {
         ...progress,
         overallTotal: overallTotal(),
         sliceTotal: slices.length,
-        ...(sliceIndex === undefined ? {} : { sliceIndex }),
+        ...(sliceIndex === undefined
+          ? {}
+          : { sliceIndex }),
       }
       try {
         await options.onProgress?.(payload)
@@ -258,7 +264,9 @@ export class UserArchiveService {
         mblogId: pending.mblogId,
         record: tweet,
         issues,
-        ...(pending.checkpoint === undefined ? {} : { checkpoint: pending.checkpoint }),
+        ...(pending.checkpoint === undefined
+          ? {}
+          : { checkpoint: pending.checkpoint }),
       }
       await store.appendRecord(entry)
       recordIndex.add(entry)
@@ -269,7 +277,12 @@ export class UserArchiveService {
       catch {
         // 落盘回调异常由调用方负责；不改变归档结果。
       }
-      await report({ uid, slice: pending.slice, phase: 'complete', processed })
+      await report({
+        uid,
+        slice: pending.slice,
+        phase: 'complete',
+        processed,
+      })
       return entry
     }
 
@@ -294,13 +307,23 @@ export class UserArchiveService {
       const state = sliceStates.get(slice.key)
       if (state?.done) {
         yield { type: 'slice-start', slice, resumed: true }
-        await report({ uid, slice: slice.key, phase: 'slice-done', processed })
+        await report({
+          uid,
+          slice: slice.key,
+          phase: 'slice-done',
+          processed,
+        })
         yield { type: 'slice-done', slice: slice.key }
         continue
       }
 
       yield { type: 'slice-start', slice, resumed: state?.checkpoint !== undefined }
-      await report({ uid, slice: slice.key, phase: 'enumerate', processed })
+      await report({
+        uid,
+        slice: slice.key,
+        phase: 'enumerate',
+        processed,
+      })
 
       const sliceIssues: ArchiveIssue[] = []
       const pending: PendingRecord[] = []
@@ -310,11 +333,15 @@ export class UserArchiveService {
           timelineSource: 'search',
           since: slice.since,
           until: slice.until,
-          ...(runConfig.sliceDays <= 0 ? {} : { sliceWindow: slice.until - slice.since + 1 }),
+          ...(runConfig.sliceDays <= 0
+            ? {}
+            : { sliceWindow: slice.until - slice.since + 1 }),
           includeReposts: false,
           includeFavorites: false,
           includeComments: false,
-          ...(state?.checkpoint === undefined ? {} : { checkpoint: state.checkpoint }),
+          ...(state?.checkpoint === undefined
+            ? {}
+            : { checkpoint: state.checkpoint }),
           onProgress: async (progress) => {
             if (progress.total !== undefined && sliceTotals.get(slice.key) !== progress.total) {
               sliceTotals.set(slice.key, progress.total)
@@ -340,7 +367,9 @@ export class UserArchiveService {
           onItemError: (error, context) => {
             const stage = context.stage === 'comments'
               ? 'comments'
-              : context.stage === 'reposts' ? 'reposts' : 'timeline'
+              : context.stage === 'reposts'
+                ? 'reposts'
+                : 'timeline'
             sliceIssues.push(toUserArchiveIssue(stage, error, {
               mblogId: context.mblogId ?? context.parentMblogId,
             }))
@@ -372,7 +401,9 @@ export class UserArchiveService {
           pending.push({
             mblogId: item.mblogId,
             slice: slice.key,
-            ...(item.checkpoint === undefined ? {} : { checkpoint: item.checkpoint }),
+            ...(item.checkpoint === undefined
+              ? {}
+              : { checkpoint: item.checkpoint }),
             task: runCompletion(tweet),
           })
 
@@ -410,7 +441,12 @@ export class UserArchiveService {
 
       if (fatalError === undefined) {
         await store.markSliceDone(slice)
-        await report({ uid, slice: slice.key, phase: 'slice-done', processed })
+        await report({
+          uid,
+          slice: slice.key,
+          phase: 'slice-done',
+          processed,
+        })
         yield { type: 'slice-done', slice: slice.key }
       }
       else {
@@ -421,7 +457,9 @@ export class UserArchiveService {
     // 断点之前已经失败过的微博：本次枚举不一定会再遇到，补一轮重试。
     const retryEntries: UserArchiveRecord[] = []
     if (fatalError === undefined && !options.signal?.aborted) {
-      const retries = [...retryTargets.values()].filter(entry => !attempted.has(entry.mblogId))
+      const retries = [
+        ...retryTargets.values(),
+      ].filter(entry => !attempted.has(entry.mblogId))
       await runPool(retries, concurrency, async (entry) => {
         if (attempted.has(entry.mblogId))
           return
@@ -453,8 +491,16 @@ export class UserArchiveService {
     const aborted = options.signal?.aborted === true
     const allIssues = dedupeUserArchiveIssues([
       ...finalIssues,
-      ...(aborted ? [{ stage: 'timeline' as const, code: 'ABORTED', message: 'Archive aborted by signal.' }] : []),
-      ...(fatalError === undefined ? [] : [toUserArchiveIssue('timeline', fatalError)]),
+      ...(aborted
+        ? [
+            { stage: 'timeline' as const, code: 'ABORTED', message: 'Archive aborted by signal.' },
+          ]
+        : []),
+      ...(fatalError === undefined
+        ? []
+        : [
+            toUserArchiveIssue('timeline', fatalError),
+          ]),
       ...recordIndex.issues(),
     ])
     const complete = !aborted && fatalError === undefined && allIssues.length === 0
@@ -469,8 +515,12 @@ export class UserArchiveService {
       replies: stats.replies,
       errors: allIssues.length,
       complete,
-      ...(estimatedTotal === undefined ? {} : { estimatedTotal }),
-      ...(coverage === undefined ? {} : { coverage }),
+      ...(estimatedTotal === undefined
+        ? {}
+        : { estimatedTotal }),
+      ...(coverage === undefined
+        ? {}
+        : { coverage }),
     }
     yield { type: 'done', summary }
   }
@@ -497,9 +547,16 @@ export class UserArchiveService {
       meta,
       records,
       issues,
-      ...(options.signal?.aborted ? { aborted: true } : {}),
+      ...(options.signal?.aborted
+        ? { aborted: true }
+        : {}),
     })
-    return { file, complete, summary, user: meta.user }
+    return {
+      file,
+      complete,
+      summary,
+      user: meta.user,
+    }
   }
 
   /**

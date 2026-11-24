@@ -269,7 +269,9 @@ function formatProfile(profile: ISelfProfile): string {
 }
 
 function formatAsset(asset: IUserMediaAsset): string {
-  return `${asset.type} ${asset.id}${asset.duration === undefined ? '' : ` ${asset.duration}s`}`
+  return `${asset.type} ${asset.id}${asset.duration === undefined
+    ? ''
+    : ` ${asset.duration}s`}`
 }
 
 function formatAlbum(album: IUserAlbum): string {

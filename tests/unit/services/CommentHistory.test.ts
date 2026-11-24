@@ -29,7 +29,14 @@ async function loadFixture(name: string): Promise<any> {
 // ---------------------------------------------------------------------------
 
 function mkUser(id: string, name: string): Record<string, unknown> {
-  return { id: Number(id), idstr: id, screen_name: name, avatar_hd: `https://avatar/${id}`, verified: false, verified_type: -1 }
+  return {
+    id: Number(id),
+    idstr: id,
+    screen_name: name,
+    avatar_hd: `https://avatar/${id}`,
+    verified: false,
+    verified_type: -1,
+  }
 }
 
 function mkComment(id: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
@@ -49,7 +56,12 @@ function mkComment(id: string, extra: Record<string, unknown> = {}): Record<stri
     like_counts: 3,
     liked: false,
     user: mkUser('9', 'me'),
-    status: { idstr: '1000', mblogid: 'M1000', text: 'parent', user: mkUser('7', 'author') },
+    status: {
+      idstr: '1000',
+      mblogid: 'M1000',
+      text: 'parent',
+      user: mkUser('7', 'author'),
+    },
     ...extra,
   }
 }
@@ -88,7 +100,11 @@ function createService(
   })
   const service = new CommentHistoryService(
     { cookie: 'SUB=abc' },
-    { transport, rateLimitService: new NoopRateLimitService() as any, telemetry },
+    {
+      transport,
+      rateLimitService: new NoopRateLimitService() as any,
+      telemetry,
+    },
   )
   return { service, requested, getLastConfig }
 }
@@ -182,7 +198,9 @@ describe('normalizeComment (D2)', () => {
 
   it('recursively normalizes nested reply_comment', () => {
     const raw = mkComment('5', {
-      reply_comment: mkComment('4', { reply_comment: mkComment('3') }),
+      reply_comment: mkComment('4', {
+        reply_comment: mkComment('3'),
+      }),
       total_number: 7,
     })
 
@@ -197,8 +215,15 @@ describe('normalizeComment (D2)', () => {
 
   it('does not confuse reply_comment with the comments (楼中楼) field', () => {
     const raw = mkComment('5', {
-      comments: [mkComment('6'), mkComment('7')],
-      reply_comment: mkComment('4', { comments: [mkComment('8')] }),
+      comments: [
+        mkComment('6'),
+        mkComment('7'),
+      ],
+      reply_comment: mkComment('4', {
+        comments: [
+          mkComment('8'),
+        ],
+      }),
     })
 
     const comment = normalizeComment(raw)
@@ -216,7 +241,13 @@ describe('normalizeComment (D2)', () => {
     expect(comment.id).toBe('1')
     expect(comment.text).toBe('hi')
     expect(comment.likes).toBe(0)
-    expect(comment.user).toEqual({ id: '', name: '', avatar: '', verified: false, verifiedType: 0 })
+    expect(comment.user).toEqual({
+      id: '',
+      name: '',
+      avatar: '',
+      verified: false,
+      verifiedType: 0,
+    })
     expect(comment.parentMblogId).toBeUndefined()
     expect(comment.replyTo).toBeUndefined()
     expect(comment.rootId).toBeUndefined()
@@ -248,7 +279,13 @@ describe('normalizeComment (D2)', () => {
       source: '来自 北京',
       like_counts: 7,
       user: { id: 9, idstr: '9', screen_name: 'commenter' },
-      comments: [{ idstr: 'r1', text_raw: 'reply', user: { idstr: '10', screen_name: 'x' } }],
+      comments: [
+        {
+          idstr: 'r1',
+          text_raw: 'reply',
+          user: { idstr: '10', screen_name: 'x' },
+        },
+      ],
     })
 
     expect(comment).toMatchObject({
@@ -295,7 +332,10 @@ describe('commentHistoryService.listMine', () => {
     const first = await service.listMine()
     const second = await service.listMine({ maxId: first.cursor })
 
-    expect(requested).toEqual([{}, { max_id: 111 }])
+    expect(requested).toEqual([
+      {},
+      { max_id: 111 },
+    ])
     expect(second.cursor).toBe(0)
     expect(second.hasMore).toBe(false)
     expect(second.comments.map(c => c.id)).toEqual(['B1'])
@@ -306,7 +346,9 @@ describe('commentHistoryService.listMine', () => {
 
     await service.listMine({ maxId: '5302173179055029' })
 
-    expect(requested).toEqual([{ max_id: 5302173179055029 }])
+    expect(requested).toEqual([
+      { max_id: 5302173179055029 },
+    ])
     expect(typeof requested[0].max_id).toBe('number')
   })
 
@@ -318,7 +360,12 @@ describe('commentHistoryService.listMine', () => {
     await service.listMine({ page: 0 })
     await service.listMine({ maxId: 'not-a-number' })
 
-    expect(requested).toEqual([{ page: 3 }, { max_id: 42 }, {}, {}])
+    expect(requested).toEqual([
+      { page: 3 },
+      { max_id: 42 },
+      {},
+      {},
+    ])
   })
 
   it('dedupes within a page and drops total when upstream omits it', async () => {
@@ -348,7 +395,10 @@ describe('commentHistoryService.listMine', () => {
   })
 
   it('throws UnexpectedAPIResponseError on schema failure', async () => {
-    const { service } = createService(() => ({ ok: 1, data: { comments: 'nope' } }))
+    const { service } = createService(() => ({
+      ok: 1,
+      data: { comments: 'nope' },
+    }))
     await expect(service.listMine()).rejects.toBeInstanceOf(UnexpectedAPIResponseError)
 
     const html = createService(() => '<html>login</html>')
@@ -373,7 +423,11 @@ describe('commentHistoryService.streamMine', () => {
     const comments = await collect(service.streamMine())
 
     expect(comments.map(c => c.id)).toEqual(['A1', 'A2', 'B1'])
-    expect(requested).toEqual([{}, { max_id: 111 }, { max_id: 222 }])
+    expect(requested).toEqual([
+      {},
+      { max_id: 111 },
+      { max_id: 222 },
+    ])
   })
 
   it('stops immediately when the first page reports cursor 0', async () => {
@@ -395,7 +449,10 @@ describe('commentHistoryService.streamMine', () => {
     const comments = await collect(service.streamMine())
 
     expect(comments.map(c => c.id)).toEqual(['A1'])
-    expect(requested).toEqual([{}, { max_id: 111 }])
+    expect(requested).toEqual([
+      {},
+      { max_id: 111 },
+    ])
   })
 
   it('stops when the cursor does not advance', async () => {
@@ -409,7 +466,10 @@ describe('commentHistoryService.streamMine', () => {
     const comments = await collect(service.streamMine())
 
     expect(comments.map(c => c.id)).toEqual(['A1', 'A2'])
-    expect(requested).toEqual([{}, { max_id: 111 }])
+    expect(requested).toEqual([
+      {},
+      { max_id: 111 },
+    ])
   })
 
   it('stops when upstream repeats the whole page', async () => {
@@ -422,7 +482,10 @@ describe('commentHistoryService.streamMine', () => {
     const comments = await collect(service.streamMine())
 
     expect(comments.map(c => c.id)).toEqual(['A1', 'A2'])
-    expect(requested).toEqual([{}, { max_id: 111 }])
+    expect(requested).toEqual([
+      {},
+      { max_id: 111 },
+    ])
   })
 
   it('dedupes partially overlapping pages', async () => {
@@ -439,7 +502,9 @@ describe('commentHistoryService.streamMine', () => {
 
   it('honors maxPages', async () => {
     const { service, requested } = createService((params) => {
-      const n = params.max_id === undefined ? 1 : Number(params.max_id)
+      const n = params.max_id === undefined
+        ? 1
+        : Number(params.max_id)
       return pageOfIds([`A${n}`], n + 1)
     })
 
@@ -452,11 +517,15 @@ describe('commentHistoryService.streamMine', () => {
   it('starts from maxId / page when given', async () => {
     const fromCursor = createService(() => pageOfIds(['A1'], 0))
     await collect(fromCursor.service.streamMine({ maxId: '555' }))
-    expect(fromCursor.requested).toEqual([{ max_id: 555 }])
+    expect(fromCursor.requested).toEqual([
+      { max_id: 555 },
+    ])
 
     const fromPage = createService(() => pageOfIds(['A1'], 0))
     await collect(fromPage.service.streamMine({ page: 4 }))
-    expect(fromPage.requested).toEqual([{ page: 4 }])
+    expect(fromPage.requested).toEqual([
+      { page: 4 },
+    ])
   })
 
   it('reports progress per page and ignores callback errors', async () => {
@@ -477,8 +546,20 @@ describe('commentHistoryService.streamMine', () => {
 
     expect(comments.map(c => c.id)).toEqual(['A1', 'A2', 'A3'])
     expect(progress).toEqual([
-      { cursor: 111, page: 1, processed: 2, pageSize: 2, total: 100 },
-      { cursor: 0, page: 2, processed: 3, pageSize: 1, total: 100 },
+      {
+        cursor: 111,
+        page: 1,
+        processed: 2,
+        pageSize: 2,
+        total: 100,
+      },
+      {
+        cursor: 0,
+        page: 2,
+        processed: 3,
+        pageSize: 1,
+        total: 100,
+      },
     ])
   })
 
@@ -508,7 +589,10 @@ describe('commentHistoryService.streamMine', () => {
   })
 
   it('propagates page-level errors', async () => {
-    const { service } = createService(() => ({ ok: 1, data: { comments: 123 } }))
+    const { service } = createService(() => ({
+      ok: 1,
+      data: { comments: 123 },
+    }))
 
     await expect(collect(service.streamMine())).rejects.toBeInstanceOf(UnexpectedAPIResponseError)
   })

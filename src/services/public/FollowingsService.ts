@@ -80,15 +80,23 @@ function assertFirstPage(page: number | undefined, source: string): void {
   if (page !== undefined && page > 1) {
     throw new InvalidConfigError(
       `Guest mode can only read the first page of ${source}; anonymous page 2 is login-gated.`,
-      { field: 'page', page, source, guestPagination: 'first_page' },
+      {
+        field: 'page',
+        page,
+        source,
+        guestPagination: 'first_page',
+      },
     )
   }
 }
 
 /** 解析 m 站的数字 / 缩写计数（`27089`、`"2.7万"`、`"1.2亿"`）；无法解析时返回 undefined。 */
 function parseMobileCount(value: unknown): number | undefined {
-  if (typeof value === 'number')
-    return Number.isFinite(value) ? value : undefined
+  if (typeof value === 'number') {
+    return Number.isFinite(value)
+      ? value
+      : undefined
+  }
   if (typeof value !== 'string')
     return undefined
 
@@ -107,18 +115,28 @@ function parseMobileCount(value: unknown): number | undefined {
 
 /** 补齐 `id` / `idstr`：m 站通常只有数字 `id`，Cookie 路径两者都有。 */
 function normalizeMobileId(user: Record<string, unknown>): { id?: string | number, idstr?: string } {
-  const rawIdstr = typeof user.idstr === 'string' && user.idstr.trim() !== '' ? user.idstr.trim() : undefined
+  const rawIdstr = typeof user.idstr === 'string' && user.idstr.trim() !== ''
+    ? user.idstr.trim()
+    : undefined
   if (typeof user.id === 'number' && Number.isFinite(user.id))
     return { id: user.id, idstr: rawIdstr ?? String(user.id) }
-  if (rawIdstr !== undefined)
-    return { id: /^\d+$/.test(rawIdstr) ? Number(rawIdstr) : rawIdstr, idstr: rawIdstr }
+  if (rawIdstr !== undefined) {
+    return {
+      id: /^\d+$/.test(rawIdstr)
+        ? Number(rawIdstr)
+        : rawIdstr,
+      idstr: rawIdstr,
+    }
+  }
   return {}
 }
 
 /** 把 m 站用户对象归一化成 Cookie 路径 `friendships.users[]` 的字段形状。 */
 function normalizeMobileUser(user: Record<string, unknown>): FriendshipsResponse['users'][number] {
   const ids = normalizeMobileId(user)
-  const name = typeof user.name === 'string' && user.name !== '' ? user.name : user.screen_name
+  const name = typeof user.name === 'string' && user.name !== ''
+    ? user.name
+    : user.screen_name
   const followers = parseMobileCount(user.followers_count)
   const friends = parseMobileCount(user.friends_count ?? user.follow_count)
   const statuses = parseMobileCount(user.statuses_count)
@@ -128,10 +146,18 @@ function normalizeMobileUser(user: Record<string, unknown>): FriendshipsResponse
   const parsed = FollowingUserSchema.safeParse({
     ...rest,
     ...ids,
-    ...(typeof name === 'string' ? { name } : {}),
-    ...(followers === undefined ? {} : { followers_count: followers }),
-    ...(friends === undefined ? {} : { friends_count: friends }),
-    ...(statuses === undefined ? {} : { statuses_count: statuses }),
+    ...(typeof name === 'string'
+      ? { name }
+      : {}),
+    ...(followers === undefined
+      ? {}
+      : { followers_count: followers }),
+    ...(friends === undefined
+      ? {}
+      : { friends_count: friends }),
+    ...(statuses === undefined
+      ? {}
+      : { statuses_count: statuses }),
   })
   if (!parsed.success) {
     throw new UnexpectedAPIResponseError('m.weibo.cn user card failed schema validation.', {
@@ -150,7 +176,9 @@ function mobileUsersToFriendships(raw: MobileContainerResponse): FriendshipsResp
   return {
     ok: 1,
     users,
-    ...(total === undefined ? {} : { total_number: total }),
+    ...(total === undefined
+      ? {}
+      : { total_number: total }),
     next_cursor: 0,
   }
 }
@@ -160,10 +188,14 @@ function pageFromFriendships(raw: FriendshipsResponse): FollowingPageResult {
   const cursor = raw.next_cursor
   return {
     users,
-    ...(cursor === undefined ? {} : { cursor }),
+    ...(cursor === undefined
+      ? {}
+      : { cursor }),
     // 上游缺省游标时无法判断是否到底，继续翻页；只有明确的终止游标（0）才算结束。
     hasMore: users.length > 0 && cursor !== 0,
-    ...(raw.total_number === undefined ? {} : { total: raw.total_number }),
+    ...(raw.total_number === undefined
+      ? {}
+      : { total: raw.total_number }),
   }
 }
 
@@ -176,8 +208,12 @@ function pageFromFollowContent(raw: FollowContentResponse): FollowingPageResult 
 
   const page: FollowingPageResult = {
     users,
-    ...(specialAttention.length > 0 ? { specialAttention } : {}),
-    ...(cursor === undefined ? {} : { cursor }),
+    ...(specialAttention.length > 0
+      ? { specialAttention }
+      : {}),
+    ...(cursor === undefined
+      ? {}
+      : { cursor }),
     hasMore: users.length > 0 && cursor !== 0,
   }
   if (total !== undefined)
@@ -278,7 +314,9 @@ export class FollowingsService extends FetcherService {
 
   /** 访客身份只读 m 站第一页：结果打上 `partial`，避免 `hasMore: false` 被误读成「拉完了」。 */
   private markGuestPartial(page: FollowingPageResult): FollowingPageResult {
-    return this.authMode === 'guest' ? { ...page, partial: true } : page
+    return this.authMode === 'guest'
+      ? { ...page, partial: true }
+      : page
   }
 
   /**
@@ -392,7 +430,9 @@ export class FollowingsService extends FetcherService {
     fetch: (page: number) => Promise<FollowingPageResult>,
     options: FollowingsStreamOptions,
   ): AsyncIterableIterator<UserBrief> {
-    const initialCursor = options.page !== undefined ? Math.max(1, Math.floor(options.page)) : 1
+    const initialCursor = options.page !== undefined
+      ? Math.max(1, Math.floor(options.page))
+      : 1
     const maxPages = normalizeMaxPages(options.maxPages)
 
     for await (const user of paginate<UserBrief, number>(
@@ -411,7 +451,9 @@ export class FollowingsService extends FetcherService {
         initialCursor,
         maxPages,
         maxItems: options.maxItems,
-        getKey: user => user.id === '' ? undefined : user.id,
+        getKey: user => user.id === ''
+          ? undefined
+          : user.id,
         onProgress: progress => options.onProgress?.({
           uid,
           source,

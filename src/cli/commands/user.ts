@@ -36,8 +36,12 @@ export const userTimeline = defineCommand({
   async run({ args }) {
     const print = createPrinter(args)
     const page = await createSDK(args).tweets.listByUserId(args.id, {
-      page: args.page ? Number(args.page) : undefined,
-      count: args.count ? Number(args.count) : undefined,
+      page: args.page
+        ? Number(args.page)
+        : undefined,
+      count: args.count
+        ? Number(args.count)
+        : undefined,
     })
     print(page, {
       markdown: value => renderTweetListMarkdown(value.tweets, {
@@ -125,20 +129,30 @@ export const userMentionsStream = defineCommand({
 
 export const userGroups = defineCommand({
   meta: { name: 'groups', description: '获取关注分组（feed/allGroups）' },
-  args: { ...outputFormatArg, ...cookieArg },
+  args: {
+    ...outputFormatArg,
+    ...cookieArg,
+  },
   async run({ args }) {
     const print = createPrinter(args)
     const groups = await createSDK(args).users.groups()
-    print(groups, { markdown: value => renderUserGroupListMarkdown(value) })
+    print(groups, {
+      markdown: value => renderUserGroupListMarkdown(value),
+    })
   },
 })
 
 export const userMblogGroups = defineCommand({
   meta: { name: 'mblog-groups', description: '获取微博分组（mblog/querygroup）' },
-  args: { ...outputFormatArg, ...cookieArg },
+  args: {
+    ...outputFormatArg,
+    ...cookieArg,
+  },
   async run({ args }) {
     const print = createPrinter(args)
     const groups = await createSDK(args).users.mblogGroups()
-    print(groups, { markdown: value => renderMblogGroupListMarkdown(value) })
+    print(groups, {
+      markdown: value => renderMblogGroupListMarkdown(value),
+    })
   },
 })

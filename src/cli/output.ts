@@ -28,7 +28,9 @@ export function parseOutputFormat(value: unknown): OutputFormat {
   if (value === undefined || value === '')
     return 'json'
 
-  const key = typeof value === 'string' ? value.trim().toLowerCase() : ''
+  const key = typeof value === 'string'
+    ? value.trim().toLowerCase()
+    : ''
   const format = FORMAT_ALIASES[key]
   if (!format) {
     throw new InvalidConfigError(`Unknown output format: ${String(value)}`, {

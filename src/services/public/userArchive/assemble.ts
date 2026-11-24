@@ -29,7 +29,9 @@ export function dedupeUserArchiveRecords(records: UserArchiveRecord[]): UserArch
     if (!current || entry.issues.length <= current.issues.length)
       byId.set(entry.mblogId, entry)
   }
-  return [...byId.values()]
+  return [
+    ...byId.values(),
+  ]
 }
 
 export interface UserArchiveAssemblyInput {
@@ -57,7 +59,9 @@ export function estimateUserArchiveTotal(meta: UserArchiveMeta): number | undefi
   let total = 0
   for (const value of totals)
     total += value
-  return total > 0 ? total : undefined
+  return total > 0
+    ? total
+    : undefined
 }
 
 /** 把各切片记录合并成最终归档：去重、排序、统计。 */
@@ -66,8 +70,16 @@ export function assembleUserArchive(input: UserArchiveAssemblyInput): UserArchiv
   const tweets = best.map(entry => stripUserArchiveRaw(entry.record))
   const errors = dedupeUserArchiveIssues([
     ...input.issues,
-    ...(input.aborted ? [{ stage: 'timeline' as const, code: 'ABORTED', message: 'Archive aborted by signal.' }] : []),
-    ...(input.fatalError === undefined ? [] : [toUserArchiveIssue('timeline', input.fatalError)]),
+    ...(input.aborted
+      ? [
+          { stage: 'timeline' as const, code: 'ABORTED', message: 'Archive aborted by signal.' },
+        ]
+      : []),
+    ...(input.fatalError === undefined
+      ? []
+      : [
+          toUserArchiveIssue('timeline', input.fatalError),
+        ]),
     ...best.flatMap(entry => entry.issues),
   ])
   const complete = !input.aborted && input.fatalError === undefined && errors.length === 0
@@ -89,8 +101,12 @@ export function assembleUserArchive(input: UserArchiveAssemblyInput): UserArchiv
     ),
     errors: errors.length,
     complete,
-    ...(estimatedTotal === undefined ? {} : { estimatedTotal }),
-    ...(coverage === undefined ? {} : { coverage }),
+    ...(estimatedTotal === undefined
+      ? {}
+      : { estimatedTotal }),
+    ...(coverage === undefined
+      ? {}
+      : { coverage }),
   }
 
   const file: ArchiveFile = {
@@ -101,8 +117,14 @@ export function assembleUserArchive(input: UserArchiveAssemblyInput): UserArchiv
     query: {
       uid: config.uid,
       range: {
-        since: { ...config.range.since, iso: new Date(config.range.since.unix * 1000).toISOString() },
-        until: { ...config.range.until, iso: new Date(config.range.until.unix * 1000).toISOString() },
+        since: {
+          ...config.range.since,
+          iso: new Date(config.range.since.unix * 1000).toISOString(),
+        },
+        until: {
+          ...config.range.until,
+          iso: new Date(config.range.until.unix * 1000).toISOString(),
+        },
       },
       includeComments: config.options.includeComments,
       includeReplies: config.options.includeReplies,

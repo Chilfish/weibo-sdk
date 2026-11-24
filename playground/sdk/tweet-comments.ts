@@ -15,7 +15,9 @@ export const scenario: SdkScenario = {
     const mblogId = argument(args, 0, 'PLAYGROUND_MBLOG_ID', env.values, defaultMblogId(env.values))
     const maxPages = flagNumber(args, 'max-pages', 1)
     const flowRaw = flagNumber(args, 'flow', 0)
-    const flow = flowRaw === 1 ? 1 : 0
+    const flow = flowRaw === 1
+      ? 1
+      : 0
 
     const tweet: ITweet = await sdk.tweets.getByMblogId(mblogId)
     printTweet(tweet, log)

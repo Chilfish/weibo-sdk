@@ -62,40 +62,107 @@ function effectiveAuth(spec: SpecAuth): 'cookie' | 'guest' | 'none' {
 }
 
 const CAPABILITY_ENDPOINTS: Record<string, CapabilityEndpoints> = {
-  'users.me': { cookie: [myDetailsSpec] },
-  'users.profile': { cookie: [userInfoSpec, userDetailsSpec] },
-  'users.timeline': { cookie: [myMblogSpec], guest: [mobileContainerSpec] },
-  'users.mentions': { cookie: [mentionsSpec] },
+  'users.me': {
+    cookie: [myDetailsSpec],
+  },
+  'users.profile': {
+    cookie: [userInfoSpec, userDetailsSpec],
+  },
+  'users.timeline': {
+    cookie: [myMblogSpec],
+    guest: [mobileContainerSpec],
+  },
+  'users.mentions': {
+    cookie: [mentionsSpec],
+  },
   // 分组定义公开可读；微博分组是账号数据（guest 下会返回访客自己的分组）。
-  'users.groups': { cookie: [mblogGroupsSpec], guest: [feedGroupsSpec] },
-  'tweets.detail': { cookie: [statusShowSpec] },
-  'tweets.context': { cookie: [statusShowSpec, buildCommentsSpec] },
-  'tweets.enrich': { cookie: [statusShowSpec] },
-  'tweets.comments': { cookie: [buildCommentsSpec] },
-  'tweets.replies': { cookie: [buildCommentsSpec] },
-  'tweets.longText': { cookie: [longtextSpec] },
-  'tweets.reposts': { cookie: [repostTimelineSpec] },
-  'tweets.likers': { cookie: [likersSpec] },
-  'tweets.friendTimeline': { cookie: [friendstimelineSpec] },
-  'tweets.searchProfile': { cookie: [searchProfileSpec] },
-  'followings.following': { cookie: [friendshipsSpec], guest: [mobileContainerSpec] },
-  'followings.fans': { cookie: [friendshipsSpec], guest: [mobileContainerSpec] },
-  'followings.my': { cookie: [followContentSpec] },
-  'favorites.list': { cookie: [favoritesSpec] },
-  'favorites.tags': { cookie: [favoritesTagsSpec] },
-  'likes.list': { cookie: [likeListSpec], guest: [mobileContainerSpec] },
-  'commentHistory.mine': { cookie: [myCommentsSpec] },
-  'media.images': { cookie: [imageWallSpec] },
-  'media.videos': { cookie: [waterfallSpec] },
-  'media.albums': { cookie: [imageWallSpec, albumDetailSpec] },
+  'users.groups': {
+    cookie: [mblogGroupsSpec],
+    guest: [feedGroupsSpec],
+  },
+  'tweets.detail': {
+    cookie: [statusShowSpec],
+  },
+  'tweets.context': {
+    cookie: [statusShowSpec, buildCommentsSpec],
+  },
+  'tweets.enrich': {
+    cookie: [statusShowSpec],
+  },
+  'tweets.comments': {
+    cookie: [buildCommentsSpec],
+  },
+  'tweets.replies': {
+    cookie: [buildCommentsSpec],
+  },
+  'tweets.longText': {
+    cookie: [longtextSpec],
+  },
+  'tweets.reposts': {
+    cookie: [repostTimelineSpec],
+  },
+  'tweets.likers': {
+    cookie: [likersSpec],
+  },
+  'tweets.friendTimeline': {
+    cookie: [friendstimelineSpec],
+  },
+  'tweets.searchProfile': {
+    cookie: [searchProfileSpec],
+  },
+  'followings.following': {
+    cookie: [friendshipsSpec],
+    guest: [mobileContainerSpec],
+  },
+  'followings.fans': {
+    cookie: [friendshipsSpec],
+    guest: [mobileContainerSpec],
+  },
+  'followings.my': {
+    cookie: [followContentSpec],
+  },
+  'favorites.list': {
+    cookie: [favoritesSpec],
+  },
+  'favorites.tags': {
+    cookie: [favoritesTagsSpec],
+  },
+  'likes.list': {
+    cookie: [likeListSpec],
+    guest: [mobileContainerSpec],
+  },
+  'commentHistory.mine': {
+    cookie: [myCommentsSpec],
+  },
+  'media.images': {
+    cookie: [imageWallSpec],
+  },
+  'media.videos': {
+    cookie: [waterfallSpec],
+  },
+  'media.albums': {
+    cookie: [imageWallSpec, albumDetailSpec],
+  },
   // 媒体直链下载不经过 defineEndpoint（走 MediaHttpClient）。
   'media.download': { cookie: [] },
-  'topics.list': { cookie: [stopicCatesSpec, stopicListSpec] },
-  'notifications.comments': { cookie: [messageCommentsSpec] },
-  'notifications.likes': { cookie: [messageAttitudesSpec] },
-  'trends.hot': { cookie: [bandUnifiedSpec] },
-  'search.users': { cookie: [searchUsersSpec] },
-  'search.tweets': { cookie: [searchTweetsSpec] },
+  'topics.list': {
+    cookie: [stopicCatesSpec, stopicListSpec],
+  },
+  'notifications.comments': {
+    cookie: [messageCommentsSpec],
+  },
+  'notifications.likes': {
+    cookie: [messageAttitudesSpec],
+  },
+  'trends.hot': {
+    cookie: [bandUnifiedSpec],
+  },
+  'search.users': {
+    cookie: [searchUsersSpec],
+  },
+  'search.tweets': {
+    cookie: [searchTweetsSpec],
+  },
   'archive.stream': { cookie: [], composite: true },
   'archive.batch': { cookie: [], composite: true },
   'archive.user': { cookie: [], composite: true },
@@ -164,7 +231,12 @@ describe('capabilities', () => {
   })
 
   it('marks every guest-first-page capability as guest auth', () => {
-    for (const id of ['users.timeline', 'likes.list', 'followings.following', 'followings.fans']) {
+    for (const id of [
+      'users.timeline',
+      'likes.list',
+      'followings.following',
+      'followings.fans',
+    ]) {
       const capability = WEIBO_CAPABILITIES.find(item => item.id === id)
       expect(capability, id).toBeDefined()
       expect(capability?.auth, id).toBe('guest')

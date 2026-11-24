@@ -37,8 +37,11 @@ export const scenario: SdkScenario = {
       maxPages,
       onProgress: progress => log.progress('notifications', progress.processed),
     })) {
-      if (++likes <= 5)
-        log.info(`- ${item.user.name} 赞了 ${item.tweet.mblogId}${item.createdAt ? ` · ${item.createdAt}` : ''}`)
+      if (++likes <= 5) {
+        log.info(`- ${item.user.name} 赞了 ${item.tweet.mblogId}${item.createdAt
+          ? ` · ${item.createdAt}`
+          : ''}`)
+      }
     }
     log.kv('likes', likes)
     log.info('原微博已删除的条目会被 SDK 跳过（上游不返回 status）。')

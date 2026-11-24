@@ -3,8 +3,14 @@ import { z } from 'zod'
 import { defineEndpoint } from '../internal/EndpointSpec'
 import { PicInfoSchema } from './tweet'
 
-const IdSchema = z.union([z.string(), z.number()])
-const CursorSchema = z.union([z.number(), z.string()])
+const IdSchema = z.union([
+  z.string(),
+  z.number(),
+])
+const CursorSchema = z.union([
+  z.number(),
+  z.string(),
+])
 
 const HistoryUserSchema = z.object({
   id: IdSchema.optional(),

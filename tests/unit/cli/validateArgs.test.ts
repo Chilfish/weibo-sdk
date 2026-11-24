@@ -27,19 +27,37 @@ describe('assertKnownFlags', () => {
     ])).resolves.toBeUndefined()
 
     // `-f` 是 `--format` 的别名（只有声明了 outputFormatArg 的命令才有）
-    await expect(assertKnownFlags(main, ['tweet', 'comments', 'MB001', '-f', 'json']))
+    await expect(assertKnownFlags(main, [
+      'tweet',
+      'comments',
+      'MB001',
+      '-f',
+      'json',
+    ]))
       .resolves
       .toBeUndefined()
   })
 
   it('accepts --no-* variants of boolean flags', async () => {
-    await expect(assertKnownFlags(main, ['archive', 'user', '123', '--no-comments', '--no-replies']))
+    await expect(assertKnownFlags(main, [
+      'archive',
+      'user',
+      '123',
+      '--no-comments',
+      '--no-replies',
+    ]))
       .resolves
       .toBeUndefined()
   })
 
   it('rejects a misspelled flag and suggests the declared one', async () => {
-    const context = await expectInvalid(['tweet', 'comments-stream', 'MB001', '--max-item', '2'])
+    const context = await expectInvalid([
+      'tweet',
+      'comments-stream',
+      'MB001',
+      '--max-item',
+      '2',
+    ])
     expect(context.suggestion).toBe('max-items')
     expect(context.command).toBe('weibo-cli tweet comments-stream')
   })
@@ -62,13 +80,25 @@ describe('assertKnownFlags', () => {
   })
 
   it('does not treat the value of a string flag as a flag', async () => {
-    await expect(assertKnownFlags(main, ['tweet', 'reposts', 'MB001', '--page', '-1']))
+    await expect(assertKnownFlags(main, [
+      'tweet',
+      'reposts',
+      'MB001',
+      '--page',
+      '-1',
+    ]))
       .resolves
       .toBeUndefined()
   })
 
   it('ignores everything after a literal --', async () => {
-    await expect(assertKnownFlags(main, ['tweet', 'detail', 'MB001', '--', '--not-a-flag']))
+    await expect(assertKnownFlags(main, [
+      'tweet',
+      'detail',
+      'MB001',
+      '--',
+      '--not-a-flag',
+    ]))
       .resolves
       .toBeUndefined()
   })

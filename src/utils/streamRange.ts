@@ -53,12 +53,19 @@ function toUnixSeconds(value: string | number | Date | undefined): number | unde
     return undefined
   if (value instanceof Date) {
     const time = value.getTime()
-    return Number.isFinite(time) ? Math.floor(time / 1000) : undefined
+    return Number.isFinite(time)
+      ? Math.floor(time / 1000)
+      : undefined
   }
-  if (typeof value === 'number')
-    return Number.isFinite(value) ? Math.floor(value) : undefined
+  if (typeof value === 'number') {
+    return Number.isFinite(value)
+      ? Math.floor(value)
+      : undefined
+  }
   const parsed = Date.parse(value)
-  return Number.isFinite(parsed) ? Math.floor(parsed / 1000) : undefined
+  return Number.isFinite(parsed)
+    ? Math.floor(parsed / 1000)
+    : undefined
 }
 
 /**
@@ -76,7 +83,9 @@ export function createStreamRange<T>(
   const hasDateBound = options.since !== undefined || options.until !== undefined
   if (hasDateBound && getTime === undefined) {
     throw new InvalidConfigError('since/until require a timestamped stream.', {
-      field: options.since !== undefined ? 'since' : 'until',
+      field: options.since !== undefined
+        ? 'since'
+        : 'until',
     })
   }
 

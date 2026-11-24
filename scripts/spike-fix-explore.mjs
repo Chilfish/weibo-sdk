@@ -6,7 +6,11 @@ import { fileURLToPath } from 'node:url'
 import { config } from 'dotenv'
 
 const rootPath = path.dirname(fileURLToPath(import.meta.url))
-config({ path: path.join(rootPath, '..', '.env'), override: true, quiet: true })
+config({
+  path: path.join(rootPath, '..', '.env'),
+  override: true,
+  quiet: true,
+})
 const cookie = process.env.WEIBO_COOKIE || ''
 const xsrf = cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] || ''
 
@@ -33,7 +37,10 @@ const H = {
 }
 
 async function req(label, url, saveTo) {
-  const r = await fetch(url, { headers: H, signal: AbortSignal.timeout(15_000) })
+  const r = await fetch(url, {
+    headers: H,
+    signal: AbortSignal.timeout(15_000),
+  })
   const text = await r.text()
   let j = null
   try {

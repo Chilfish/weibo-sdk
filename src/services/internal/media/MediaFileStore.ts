@@ -70,7 +70,9 @@ function errorCode(error: unknown): string | undefined {
   if (!error || typeof error !== 'object')
     return undefined
   const code = (error as { code?: unknown }).code
-  return typeof code === 'string' ? code : undefined
+  return typeof code === 'string'
+    ? code
+    : undefined
 }
 
 function toStorageError(error: unknown, path: string, syscall: string): MediaStorageError {
@@ -79,7 +81,9 @@ function toStorageError(error: unknown, path: string, syscall: string): MediaSto
   const code = errorCode(error)
   if (code === 'ENOENT' && syscall === 'unlink')
     return new MediaStorageError('Media file does not exist.', { path, syscall, code })
-  return new MediaStorageError(`Media storage ${syscall} failed: ${error instanceof Error ? error.message : String(error)}`, {
+  return new MediaStorageError(`Media storage ${syscall} failed: ${error instanceof Error
+    ? error.message
+    : String(error)}`, {
     path,
     syscall,
     code,

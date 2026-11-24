@@ -26,7 +26,9 @@ export function renderUserMarkdown(user: IUser): string {
   lines.push(`- UID：${user.id}`)
 
   const verified = user.verification.isVerified
-    ? user.verification.reason ? `已认证（${user.verification.reason}）` : '已认证'
+    ? user.verification.reason
+      ? `已认证（${user.verification.reason}）`
+      : '已认证'
     : '未认证'
   lines.push(`- 认证：${verified}`)
 

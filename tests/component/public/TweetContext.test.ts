@@ -15,7 +15,13 @@ const SHOW_RESPONSE = {
   isLongText: false,
   isAd: false,
   visible: { type: 0 },
-  user: { id: '2', idstr: '2', screen_name: '作者', verified: true, verified_type: 0 },
+  user: {
+    id: '2',
+    idstr: '2',
+    screen_name: '作者',
+    verified: true,
+    verified_type: 0,
+  },
   attitudes_count: 1,
   comments_count: 1,
   reposts_count: 0,
@@ -43,7 +49,10 @@ function createService(handler: (config: AxiosRequestConfig) => unknown) {
   const authorProfile = vi.fn(async () => AUTHOR)
   const service = new TweetService(
     { cookie: 'SUB=abc' },
-    { transport, rateLimitService: new NoopRateLimitService() as any },
+    {
+      transport,
+      rateLimitService: new NoopRateLimitService() as any,
+    },
     { authorProfile },
   )
   return { service, requests, authorProfile }
@@ -91,9 +100,18 @@ describe('tweetService.context', () => {
 
   it('fetches the long text only when the raw tweet is marked isLongText', async () => {
     const { service, requests } = createService((config) => {
-      if (config.url?.endsWith('/longtext'))
-        return { ok: 1, data: { longTextContent_raw: '完整正文' } }
-      return { ...SHOW_RESPONSE, isLongText: true, text: '短', text_raw: '短' }
+      if (config.url?.endsWith('/longtext')) {
+        return {
+          ok: 1,
+          data: { longTextContent_raw: '完整正文' },
+        }
+      }
+      return {
+        ...SHOW_RESPONSE,
+        isLongText: true,
+        text: '短',
+        text_raw: '短',
+      }
     })
 
     const context = await service.context('X', { author: false })
@@ -127,13 +145,15 @@ describe('tweetService.context', () => {
       if (config.url?.endsWith('/buildComments')) {
         return {
           ok: 1,
-          data: [{
-            id: 1,
-            idstr: 'c1',
-            text_raw: '热评',
-            user: { id: '3', idstr: '3', screen_name: '路人' },
-            like_counts: 2,
-          }],
+          data: [
+            {
+              id: 1,
+              idstr: 'c1',
+              text_raw: '热评',
+              user: { id: '3', idstr: '3', screen_name: '路人' },
+              like_counts: 2,
+            },
+          ],
           total_number: 1,
           max_id: 0,
         }
@@ -170,23 +190,33 @@ describe('tweetService.context', () => {
     const { service, authorProfile } = createService(async (config) => {
       if (config.url?.endsWith('/longtext')) {
         await longTextGate
-        return { ok: 1, data: { longTextContent_raw: '完整正文' } }
+        return {
+          ok: 1,
+          data: { longTextContent_raw: '完整正文' },
+        }
       }
       if (config.url?.endsWith('/buildComments')) {
         markCommentStarted()
         return {
           ok: 1,
-          data: [{
-            id: 1,
-            idstr: 'c1',
-            text_raw: '热评',
-            user: { id: '3', idstr: '3', screen_name: '路人' },
-          }],
+          data: [
+            {
+              id: 1,
+              idstr: 'c1',
+              text_raw: '热评',
+              user: { id: '3', idstr: '3', screen_name: '路人' },
+            },
+          ],
           total_number: 1,
           max_id: 0,
         }
       }
-      return { ...SHOW_RESPONSE, isLongText: true, text: '短', text_raw: '短' }
+      return {
+        ...SHOW_RESPONSE,
+        isLongText: true,
+        text: '短',
+        text_raw: '短',
+      }
     })
 
     let markAuthorStarted!: () => void

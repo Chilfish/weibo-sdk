@@ -93,10 +93,14 @@ export function findDocMemberDrift(input: DocMemberDriftInput): string[] {
     for (const segment of extractCodeSegments(file.text)) {
       for (const match of segment.code.matchAll(MEMBER_ACCESS)) {
         const [expression, owner, , member] = match
-        const allowed = owner === 'session' ? sessionFields : sdkMembers
+        const allowed = owner === 'session'
+          ? sessionFields
+          : sdkMembers
         if (allowed.has(member))
           continue
-        const ownerName = owner === 'session' ? 'WeiboSessionContext' : 'WeiboSDK'
+        const ownerName = owner === 'session'
+          ? 'WeiboSessionContext'
+          : 'WeiboSDK'
         failures.push(
           `${file.path}:${segment.line}: \`${expression}\` 不是 ${ownerName} 的公开成员（允许：${describeAllowed([...allowed])}）`,
         )
@@ -136,7 +140,9 @@ export function readSdkMembers(file: string = SDK_FACADE): string[] {
     for (const member of statement.members) {
       if (!member.name || !ts.isIdentifier(member.name))
         continue
-      const modifiers = ts.canHaveModifiers(member) ? (ts.getModifiers(member) ?? []) : []
+      const modifiers = ts.canHaveModifiers(member)
+        ? (ts.getModifiers(member) ?? [])
+        : []
       if (modifiers.some(modifier => modifier.kind === ts.SyntaxKind.PrivateKeyword
         || modifier.kind === ts.SyntaxKind.ProtectedKeyword
         || modifier.kind === ts.SyntaxKind.StaticKeyword)) {
@@ -192,8 +198,14 @@ function checkForbiddenReferences(files: string[]): string[] {
 function main(): void {
   const websiteFiles = markdownFiles(WEBSITE)
   const docFiles: DocFile[] = [
-    ...websiteFiles.map(file => ({ path: relativeToRoot(file), text: readFileSync(file, 'utf8') })),
-    { path: relativeToRoot(README), text: readFileSync(README, 'utf8') },
+    ...websiteFiles.map(file => ({
+      path: relativeToRoot(file),
+      text: readFileSync(file, 'utf8'),
+    })),
+    {
+      path: relativeToRoot(README),
+      text: readFileSync(README, 'utf8'),
+    },
   ]
 
   const failures = [

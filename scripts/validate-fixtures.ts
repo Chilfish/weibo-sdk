@@ -237,7 +237,12 @@ export function validateFixtures(
       results.push({ file, status: 'ok', endpoint: rule.endpoint })
     }
     else {
-      results.push({ file, status: 'fail', endpoint: rule.endpoint, issues: summarizeIssues(parsed.error) })
+      results.push({
+        file,
+        status: 'fail',
+        endpoint: rule.endpoint,
+        issues: summarizeIssues(parsed.error),
+      })
     }
   }
 

@@ -33,7 +33,13 @@ export function renderFollowingUserListMarkdown(
     const relation = relationLabel(user)
     if (relation)
       meta.push(relation)
-    lines.push(`${index + 1}. **@${user.name || user.id}**${user.verified ? `（已认证${user.verifiedReason ? `：${user.verifiedReason}` : ''}）` : ''}${meta.length > 0 ? ` · ${meta.join(' · ')}` : ''}`)
+    lines.push(`${index + 1}. **@${user.name || user.id}**${user.verified
+      ? `（已认证${user.verifiedReason
+        ? `：${user.verifiedReason}`
+        : ''}）`
+      : ''}${meta.length > 0
+      ? ` · ${meta.join(' · ')}`
+      : ''}`)
     if (user.description)
       lines.push(`   ${summarizeText(user.description, maxChars)}`)
     lines.push(`   uid ${user.id} · ${user.url || `https://weibo.com/u/${user.id}`}`)

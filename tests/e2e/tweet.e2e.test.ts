@@ -6,7 +6,9 @@ const mblogId = 'QFGgEhyPA'
 
 const isE2E = process.env.WEIBO_E2E === '1' && Boolean(cookie)
 const describeE2E = isE2E ? describe : describe.skip
-const describeShow = isE2E && mblogId ? describe : describe.skip
+const describeShow = isE2E && mblogId
+  ? describe
+  : describe.skip
 
 describeE2E('e2e:tweet', () => {
   it('lists tweets by user id (shape only)', async () => {

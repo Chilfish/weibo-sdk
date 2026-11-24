@@ -27,8 +27,11 @@ function firstText(...values: unknown[]): string | undefined {
  * 无法解析时返回 `undefined`，由调用方决定是否补 0。
  */
 export function parseCompactCount(value: unknown): number | undefined {
-  if (typeof value === 'number')
-    return Number.isFinite(value) ? value : undefined
+  if (typeof value === 'number') {
+    return Number.isFinite(value)
+      ? value
+      : undefined
+  }
   if (typeof value !== 'string')
     return undefined
 
@@ -57,9 +60,13 @@ function normalizeProfileUrl(profileUrl: string | undefined, id: string): string
   if (profileUrl) {
     if (/^https?:\/\//.test(profileUrl))
       return profileUrl
-    return `https://weibo.com${profileUrl.startsWith('/') ? '' : '/'}${profileUrl}`
+    return `https://weibo.com${profileUrl.startsWith('/')
+      ? ''
+      : '/'}${profileUrl}`
   }
-  return id ? `https://weibo.com/u/${id}` : ''
+  return id
+    ? `https://weibo.com/u/${id}`
+    : ''
 }
 
 /**
@@ -68,7 +75,9 @@ function normalizeProfileUrl(profileUrl: string | undefined, id: string): string
  * 纯函数；id 缺失时返回空串，由服务层过滤。计数缺失按 0 处理，与 `IUser.stats` 一致。
  */
 export function normalizeUserBrief(raw: unknown): UserBrief {
-  const record = isRecord(raw) ? raw : {}
+  const record = isRecord(raw)
+    ? raw
+    : {}
   const id = firstText(record.idstr, record.id) ?? ''
   const user: UserBrief = {
     id,
@@ -82,7 +91,9 @@ export function normalizeUserBrief(raw: unknown): UserBrief {
       statuses: parseCompactCount(record.statuses_count) ?? 0,
     },
     verified: record.verified === true,
-    verifiedType: (typeof record.verified_type === 'number' ? record.verified_type : -1) as VerificationType,
+    verifiedType: (typeof record.verified_type === 'number'
+      ? record.verified_type
+      : -1) as VerificationType,
   }
 
   const description = firstText(record.description)
@@ -176,7 +187,9 @@ function normalizeLabelDesc(labels: RawUserDetails['label_desc']): IUserLabel[] 
     }
     out.push(item)
   }
-  return out.length > 0 ? out : undefined
+  return out.length > 0
+    ? out
+    : undefined
 }
 
 /**

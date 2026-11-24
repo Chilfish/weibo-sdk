@@ -16,11 +16,21 @@ function mkRaw(mblogid: string) {
 }
 
 function mkPage(items: MyMBlogItem[]) {
-  return { ok: 1, data: { since_id: '', list: items, total: items.length } }
+  return {
+    ok: 1,
+    data: { since_id: '', list: items, total: items.length },
+  }
 }
 
 function mkRepostPage() {
-  return { ok: 1, data: [], total_number: 0, max_page: 1, next_cursor: 0, empty_tip: '' }
+  return {
+    ok: 1,
+    data: [],
+    total_number: 0,
+    max_page: 1,
+    next_cursor: 0,
+    empty_tip: '',
+  }
 }
 
 function createDeps(sessionUid: () => Promise<string | undefined>): {
@@ -31,17 +41,33 @@ function createDeps(sessionUid: () => Promise<string | undefined>): {
   commentHistory: ReturnType<typeof vi.fn>
 } {
   const myMblog = vi.fn((_uid: string, page?: number) =>
-    Promise.resolve(page === undefined || page === 1 ? mkPage([mkRaw('A')]) : mkPage([])))
+    Promise.resolve(page === undefined || page === 1
+      ? mkPage([
+          mkRaw('A'),
+        ])
+      : mkPage([])))
   const fetchRawReposts = vi.fn(() => Promise.resolve(mkRepostPage()))
-  const fetchRawFavorites = vi.fn(() => Promise.resolve({ ok: 1, data: { status: [], total_number: 0 } }))
-  const commentHistory = vi.fn(() => Promise.resolve({ ok: 1, data: { comments: [], next_cursor: 0 } }))
+  const fetchRawFavorites = vi.fn(() => Promise.resolve({
+    ok: 1,
+    data: { status: [], total_number: 0 },
+  }))
+  const commentHistory = vi.fn(() => Promise.resolve({
+    ok: 1,
+    data: { comments: [], next_cursor: 0 },
+  }))
   const deps: ArchiveServiceDeps = {
     tweets: { fetchRawUserTimelinePage: myMblog, fetchRawReposts },
     favorites: { fetchRawFavorites },
     commentHistory: { fetchRawPage: commentHistory },
     sessionUid,
   }
-  return { deps, myMblog, fetchRawFavorites, fetchRawReposts, commentHistory }
+  return {
+    deps,
+    myMblog,
+    fetchRawFavorites,
+    fetchRawReposts,
+    commentHistory,
+  }
 }
 
 async function collect(stream: AsyncIterableIterator<any>) {
@@ -72,7 +98,10 @@ describe('archiveService account-level sources', () => {
     await expect(collect(service.streamArchive('111', {
       includeFavorites: false,
       includeCommentHistory: true,
-    }))).rejects.toMatchObject({ code: 'CONFIG_INVALID', context: { uid: '111' } })
+    }))).rejects.toMatchObject({
+      code: 'CONFIG_INVALID',
+      context: { uid: '111' },
+    })
   })
 
   it('allows account-level sources for the signed-in uid', async () => {
@@ -102,7 +131,10 @@ describe('archiveService account-level sources', () => {
 
     await expect(collect(service.streamUsersArchive(['999', '111'], { includeFavorites: true })))
       .rejects
-      .toMatchObject({ code: 'CONFIG_INVALID', context: { uid: '111', sessionUid: '999' } })
+      .toMatchObject({
+        code: 'CONFIG_INVALID',
+        context: { uid: '111', sessionUid: '999' },
+      })
     expect(myMblog).not.toHaveBeenCalled()
   })
 

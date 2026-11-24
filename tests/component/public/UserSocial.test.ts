@@ -27,15 +27,27 @@ function createService(handler: (cfg: AxiosRequestConfig) => unknown): Harness {
   })
   const service = new UserService(
     { cookie: 'SUB=abc', telemetry },
-    { transport, rateLimitService: new NoopRateLimitService() as any, telemetry },
+    {
+      transport,
+      rateLimitService: new NoopRateLimitService() as any,
+      telemetry,
+    },
   )
-  return { service, telemetry, requests, lastConfig: getLastConfig }
+  return {
+    service,
+    telemetry,
+    requests,
+    lastConfig: getLastConfig,
+  }
 }
 
 function mentionsHandler(pages: Record<string, unknown>) {
   return (cfg: AxiosRequestConfig) => {
     const key = String(cfg.params?.max_id ?? cfg.params?.page ?? 'first')
-    return pages[key] ?? { ok: 1, data: { statuses: [], next_cursor: 0, total_number: 0 } }
+    return pages[key] ?? {
+      ok: 1,
+      data: { statuses: [], next_cursor: 0, total_number: 0 },
+    }
   }
 }
 

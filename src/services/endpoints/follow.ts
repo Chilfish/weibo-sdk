@@ -2,7 +2,10 @@ import type { EndpointSpec } from '../internal/EndpointSpec'
 import { z } from 'zod'
 import { defineEndpoint } from '../internal/EndpointSpec'
 
-const IdSchema = z.union([z.string(), z.number()])
+const IdSchema = z.union([
+  z.string(),
+  z.number(),
+])
 
 export const FollowingUserSchema = z.object({
   id: IdSchema.optional(),
@@ -75,7 +78,10 @@ const FollowContentFollowsSchema = z.object({
 const FollowContentSpecialAttentionSchema = z.object({
   name: z.string().optional(),
   users: z.array(FollowingUserSchema).optional(),
-  list_id: z.union([z.string(), z.number()]).optional(),
+  list_id: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
 }).loose().nullable().optional()
 
 const FollowContentDataSchema = z.object({

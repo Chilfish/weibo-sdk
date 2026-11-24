@@ -2,7 +2,10 @@ import type { EndpointSpec } from '../internal/EndpointSpec'
 import { z } from 'zod'
 import { defineEndpoint } from '../internal/EndpointSpec'
 
-const IdSchema = z.union([z.string(), z.number()])
+const IdSchema = z.union([
+  z.string(),
+  z.number(),
+])
 
 /**
  * 点赞者条目里的用户。
@@ -33,7 +36,10 @@ const LikerItemSchema = z.object({
 
 const LikersArgsSchema = z.object({
   /** 微博 mid（数字 id 字符串，不是字母 mblogid） */
-  id: z.union([z.string(), z.number()]),
+  id: z.union([
+    z.string(),
+    z.number(),
+  ]),
   page: z.number().optional(),
 }).strict()
 
@@ -62,7 +68,10 @@ const LikersResponseSchema = z.object({
   /** 空结果响应不带 `data`；正常页 / 越界页才有。 */
   data: z.object({
     /** 当前请求页码（上游回显；仅用于诊断） */
-    max: z.union([z.number(), z.string()]).optional(),
+    max: z.union([
+      z.number(),
+      z.string(),
+    ]).optional(),
     total_number: z.number().optional(),
     /** 越界页为 null；正常页为数组 */
     data: z.array(LikerItemSchema).nullable().optional(),

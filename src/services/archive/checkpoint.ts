@@ -76,11 +76,21 @@ export function resolveEnabledPhases(
 ): ArchivePhase[] {
   return [
     'timeline',
-    ...(options.includeLikes ? ['likes' as const] : []),
-    ...(options.includeCommentHistory ? ['comments' as const] : []),
-    ...(options.includeFavorites ? ['favorites' as const] : []),
-    ...(options.includeImages ? ['images' as const] : []),
-    ...(options.includeVideos ? ['videos' as const] : []),
+    ...(options.includeLikes
+      ? ['likes' as const]
+      : []),
+    ...(options.includeCommentHistory
+      ? ['comments' as const]
+      : []),
+    ...(options.includeFavorites
+      ? ['favorites' as const]
+      : []),
+    ...(options.includeImages
+      ? ['images' as const]
+      : []),
+    ...(options.includeVideos
+      ? ['videos' as const]
+      : []),
     'done',
   ]
 }
@@ -155,7 +165,9 @@ export function applyPhaseCheckpoint(cp: ArchiveCheckpoint, state: ArchiveRunSta
 /** 推进到下一个启用阶段（原地修改 `state.phase`）。 */
 export function advancePhase(state: ArchiveRunState, enabledPhases: readonly ArchivePhase[]): void {
   const currentIndex = CANONICAL_PHASES.indexOf(state.phase)
-  const rest = currentIndex >= 0 ? CANONICAL_PHASES.slice(currentIndex + 1) : CANONICAL_PHASES
+  const rest = currentIndex >= 0
+    ? CANONICAL_PHASES.slice(currentIndex + 1)
+    : CANONICAL_PHASES
   state.phase = rest.find(candidate => enabledPhases.includes(candidate)) ?? 'done'
 }
 

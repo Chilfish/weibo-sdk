@@ -11,7 +11,10 @@ const FavoritesArgsSchema = z.object({
 }).strict()
 
 const FavoriteItemSchemaBase = z.object({
-  id: z.union([z.string(), z.number()]).optional(),
+  id: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
   idstr: z.string().optional(),
   mblogid: z.string(),
   mid: z.string().optional(),
@@ -24,7 +27,10 @@ const FavoriteItemSchemaBase = z.object({
     list_id: z.number().optional(),
   }).loose().optional(),
   user: z.object({
-    id: z.union([z.string(), z.number()]).optional(),
+    id: z.union([
+      z.string(),
+      z.number(),
+    ]).optional(),
     idstr: z.string().optional(),
     screen_name: z.string().optional(),
     avatar_hd: z.string().optional(),

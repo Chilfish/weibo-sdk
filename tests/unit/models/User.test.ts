@@ -40,9 +40,24 @@ describe('user model normalization', () => {
       links: [],
     }
 
-    expect(new User({ ...baseInfo, avatar_hd: 'hd', avatar_large: 'lg', profile_image_url: 'img' }, details).avatar).toBe('hd')
-    expect(new User({ ...baseInfo, avatar_hd: '', avatar_large: 'lg', profile_image_url: 'img' }, details).avatar).toBe('lg')
-    expect(new User({ ...baseInfo, avatar_hd: '', avatar_large: '', profile_image_url: 'img' }, details).avatar).toBe('img')
+    expect(new User({
+      ...baseInfo,
+      avatar_hd: 'hd',
+      avatar_large: 'lg',
+      profile_image_url: 'img',
+    }, details).avatar).toBe('hd')
+    expect(new User({
+      ...baseInfo,
+      avatar_hd: '',
+      avatar_large: 'lg',
+      profile_image_url: 'img',
+    }, details).avatar).toBe('lg')
+    expect(new User({
+      ...baseInfo,
+      avatar_hd: '',
+      avatar_large: '',
+      profile_image_url: 'img',
+    }, details).avatar).toBe('img')
   })
 
   it('normalizes location from ip_location (strip prefix) with fallback', () => {
@@ -120,7 +135,9 @@ describe('user model normalization', () => {
       label_desc: [],
       verified_url: '',
       friend_info: '',
-      links: [{ title: 't', url: 'u' }],
+      links: [
+        { title: 't', url: 'u' },
+      ],
       real_name: { name: '姓名：张三' },
     }
 
@@ -160,7 +177,9 @@ describe('user model normalization', () => {
       label_desc: [],
       verified_url: '',
       friend_info: '',
-      links: [{ title: 't', url: 'u' }],
+      links: [
+        { title: 't', url: 'u' },
+      ],
       real_name: { name: '姓名：张三' },
     }
 
@@ -168,7 +187,9 @@ describe('user model normalization', () => {
     expect(user.url).toBe('https://weibo.com/u/111')
     expect(user.realName).toBe('张三')
     expect(user.creditLevel).toBe('2')
-    expect(user.externalLinks).toEqual([{ title: 't', url: 'u' }])
+    expect(user.externalLinks).toEqual([
+      { title: 't', url: 'u' },
+    ])
     expect(user.stats).toEqual({ followers: 3, friends: 4, statuses: 5 })
   })
 
@@ -180,11 +201,13 @@ describe('user model normalization', () => {
 
     expect(user.svip).toBe(0)
     expect(user.mbrank).toBe(6)
-    expect(user.labelDesc).toEqual([{
-      name: '视频累计播放量4728',
-      normalMode: { wordColor: '#FFFF6200', backgroundColor: '#59FFDDCB' },
-      darkMode: { wordColor: '#FFEA8011', backgroundColor: '#FF181818' },
-    }])
+    expect(user.labelDesc).toEqual([
+      {
+        name: '视频累计播放量4728',
+        normalMode: { wordColor: '#FFFF6200', backgroundColor: '#59FFDDCB' },
+        darkMode: { wordColor: '#FFEA8011', backgroundColor: '#FF181818' },
+      },
+    ])
   })
 
   it('strips the 家乡： prefix from a real hometown fixture', () => {

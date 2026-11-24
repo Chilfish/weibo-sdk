@@ -2,16 +2,28 @@ import type { EndpointSpec } from '../internal/EndpointSpec'
 import { z } from 'zod'
 import { defineEndpoint } from '../internal/EndpointSpec'
 
-const IdSchema = z.union([z.string(), z.number()])
+const IdSchema = z.union([
+  z.string(),
+  z.number(),
+])
 
 // pic_infos 内层结构（基于真实 fixture：tests/fixtures/raw/comments.json、favorites_p1.json）
 // width/height 实际为 number | string；size.type 可为 null / '' / 'pic'
 const PicSizeSchema = z.object({
-  type: z.union([z.string(), z.null()]).optional(),
+  type: z.union([
+    z.string(),
+    z.null(),
+  ]).optional(),
   url: z.string().optional(),
   cut_type: z.number().optional(),
-  width: z.union([z.number(), z.string()]).optional(),
-  height: z.union([z.number(), z.string()]).optional(),
+  width: z.union([
+    z.number(),
+    z.string(),
+  ]).optional(),
+  height: z.union([
+    z.number(),
+    z.string(),
+  ]).optional(),
   croped: z.boolean().optional(),
 }).loose()
 
@@ -43,7 +55,10 @@ const AnnotationsSchema = z.array(z.unknown()).optional()
 
 const MyMblogArgsSchema = z.object({
   uid: z.string(),
-  since_id: z.union([z.string(), z.number()]).optional(),
+  since_id: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
   count: z.number().optional(),
   page: z.number().optional(),
   feature: z.number().optional(),
@@ -88,7 +103,10 @@ const MyMBlogItemSchemaBase = z.object({
   annotations: AnnotationsSchema,
   mix_media_info: z.record(z.string(), z.unknown()).optional(),
   page_info: z.record(z.string(), z.unknown()).optional(),
-  geo: z.union([z.record(z.string(), z.unknown()), z.string()]).nullable().optional(),
+  geo: z.union([
+    z.record(z.string(), z.unknown()),
+    z.string(),
+  ]).nullable().optional(),
   tag_struct: z.array(z.unknown()).optional(),
 }).loose()
 
@@ -105,7 +123,10 @@ const MyMblogResponseSchema = z.object({
   data: z.object({
     // 2026-10-20 实测：since_id 恢复为可用游标（等价 page），形态为 number 或带后缀的 string（如 "...kp2"）；
     // 历史样本曾恒为 ""。翻到底时缺省。两种形态都必须接受，避免 Number 强转截断大 ID。
-    since_id: z.union([z.string(), z.number()]).optional(),
+    since_id: z.union([
+      z.string(),
+      z.number(),
+    ]).optional(),
     list: z.array(MyMBlogItemSchema),
     status_visible: z.number().optional(),
     bottom_tips_visible: z.boolean().optional(),
@@ -151,7 +172,10 @@ const StatusShowResponseSchemaBase = z.object({
   annotations: AnnotationsSchema,
   mix_media_info: z.record(z.string(), z.unknown()).optional(),
   page_info: z.record(z.string(), z.unknown()).optional(),
-  geo: z.union([z.record(z.string(), z.unknown()), z.string()]).nullable().optional(),
+  geo: z.union([
+    z.record(z.string(), z.unknown()),
+    z.string(),
+  ]).nullable().optional(),
   tag_struct: z.array(z.unknown()).optional(),
 }).loose()
 
@@ -209,7 +233,10 @@ const BuildCommentsArgsSchema = z.object({
   fetch_level: z.number().optional(),
   // 二级评论（D13）：is_reply=1 + fetch_level=1，且 id=<一级评论 id>（不是 mblogid）
   is_reply: z.number().optional(),
-  rootid: z.union([z.string(), z.number()]).optional(),
+  rootid: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
   flow: z.number().optional(),
   max_id: z.number().optional(),
 }).strict()
@@ -313,11 +340,23 @@ export const buildCommentsSpec: EndpointSpec<'TWEET_COMMENTS', typeof BuildComme
 // - list_id / fid 都可用（浏览器同时带；缺省同样返回默认首页时间线）；
 // - 到底：statuses: []、max_id/since_id 均为 0。
 const FriendstimelineArgsSchema = z.object({
-  list_id: z.union([z.string(), z.number()]).optional(),
-  fid: z.union([z.string(), z.number()]).optional(), // 浏览器带 fid（= list_id），可选
+  list_id: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
+  fid: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(), // 浏览器带 fid（= list_id），可选
   refresh: z.number().optional(),
-  since_id: z.union([z.string(), z.number()]).optional(), // 增量过滤（不是翻页游标）
-  max_id: z.union([z.string(), z.number()]).optional(), // 翻旧页游标
+  since_id: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(), // 增量过滤（不是翻页游标）
+  max_id: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(), // 翻旧页游标
   count: z.number().optional(), // 实测被忽略，固定 25
 }).strict()
 
@@ -327,8 +366,14 @@ const FriendstimelineResponseSchema = z.object({
   ok: z.number(),
   statuses: z.array(MyMBlogItemSchema),
   total_number: z.number().optional(), // 实测 2000（上限值），不能当作剩余条数
-  since_id: z.union([z.string(), z.number()]).optional(),
-  max_id: z.union([z.string(), z.number()]).optional(),
+  since_id: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
+  max_id: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
   since_id_str: z.string().optional(),
   max_id_str: z.string().optional(),
 }).loose()
@@ -452,8 +497,14 @@ const SearchProfileArgsSchema = z.object({
   // 个人主页内关键词搜索（D12，与日期窗口可组合；空串等同不过滤）
   q: z.string().optional(),
   // 实测为 unix 秒（如 1790784000）；字符串由 TweetService.searchByDate 在请求前换算（上游会忽略日期字符串）。
-  starttime: z.union([z.number(), z.string()]).optional(),
-  endtime: z.union([z.number(), z.string()]).optional(),
+  starttime: z.union([
+    z.number(),
+    z.string(),
+  ]).optional(),
+  endtime: z.union([
+    z.number(),
+    z.string(),
+  ]).optional(),
   hasori: z.number().optional(),
   hasret: z.number().optional(),
   hastext: z.number().optional(),
@@ -468,7 +519,10 @@ const SearchProfileResponseSchema = z.object({
   ok: z.number(),
   data: z.object({
     list: z.array(MyMBlogItemSchema),
-    total: z.union([z.number(), z.string()]), // 真实 API 返回 string（如 "185"）
+    total: z.union([
+      z.number(),
+      z.string(),
+    ]), // 真实 API 返回 string（如 "185"）
     absstr: z.string().optional(),
   }),
 })

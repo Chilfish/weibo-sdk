@@ -70,7 +70,9 @@ function getErrorStatus(error: unknown): number | undefined {
   if (!(error instanceof WeiboSDKError))
     return undefined
   const status = error.context?.status
-  return typeof status === 'number' ? status : undefined
+  return typeof status === 'number'
+    ? status
+    : undefined
 }
 
 /** 从结构化错误里读取鉴权失败原因（用于 guest token 刷新决策）。 */
@@ -438,8 +440,12 @@ export class FetcherService {
       method: resource.method,
       url: resource.url,
       headers,
-      query: resource.method === 'GET' ? args : undefined,
-      body: resource.method === 'POST' ? args : undefined,
+      query: resource.method === 'GET'
+        ? args
+        : undefined,
+      body: resource.method === 'POST'
+        ? args
+        : undefined,
       endpoint,
       resourceType,
       attempt,
@@ -459,8 +465,12 @@ export class FetcherService {
       body: requestContext.body,
       timeoutMs: this.config.timeout || 30000,
       // guest 模式自己处理重定向，才能区分「登录页 / visitor 入口」与普通跳转
-      redirect: this.auth.mode === 'guest' ? 'manual' : 'follow',
-      ...(proxy === undefined ? {} : { proxy }),
+      redirect: this.auth.mode === 'guest'
+        ? 'manual'
+        : 'follow',
+      ...(proxy === undefined
+        ? {}
+        : { proxy }),
       meta: {
         endpoint,
         resourceType,
@@ -531,7 +541,9 @@ export class FetcherService {
       this.clock.now(),
     )
     const message = getMessage(response.data)
-      ?? (typeof response.data === 'string' ? response.data : undefined)
+      ?? (typeof response.data === 'string'
+        ? response.data
+        : undefined)
 
     if (status === RATE_LIMIT_STATUS || status === 429) {
       return new RateLimitError(
@@ -539,9 +551,15 @@ export class FetcherService {
         {
           status,
           attempt,
-          ...(retryAfterMs === undefined ? {} : { retryAfterMs }),
-          ...(message === undefined ? {} : { message }),
-          ...(credential.id === '' ? {} : { credential_id: credential.id }),
+          ...(retryAfterMs === undefined
+            ? {}
+            : { retryAfterMs }),
+          ...(message === undefined
+            ? {}
+            : { message }),
+          ...(credential.id === ''
+            ? {}
+            : { credential_id: credential.id }),
         },
       )
     }
@@ -564,10 +582,14 @@ export class FetcherService {
     if (status >= 400 && status < 500) {
       return new UpstreamRejectedError(`Weibo API rejected the request (HTTP ${status}).`, {
         status,
-        ...(message === undefined ? {} : { message }),
+        ...(message === undefined
+          ? {}
+          : { message }),
         data: response.data,
         endpoint,
-        ...(retryAfterMs === undefined ? {} : { retryAfterMs }),
+        ...(retryAfterMs === undefined
+          ? {}
+          : { retryAfterMs }),
         credential_id: credential.id,
         hint: '上游拒绝了这次请求，重试同一个请求不会变好',
         next: '按 context.status 排查：400 / 422 检查参数，401 / 403 检查登录态与权限，404 检查 id',
@@ -578,8 +600,12 @@ export class FetcherService {
       status,
       data: response.data,
       endpoint,
-      ...(retryAfterMs === undefined ? {} : { retryAfterMs }),
-      ...(attempt > 1 ? { attempt } : {}),
+      ...(retryAfterMs === undefined
+        ? {}
+        : { retryAfterMs }),
+      ...(attempt > 1
+        ? { attempt }
+        : {}),
       credential_id: credential.id,
     })
   }
@@ -784,7 +810,9 @@ export class FetcherService {
           args: argsRecord,
           auth_mode: this.auth.mode,
           credential_id: credential.id,
-          ...(okNumber === -100 ? { authFailureReason: 'ok_minus_100' satisfies AuthFailureReason } : {}),
+          ...(okNumber === -100
+            ? { authFailureReason: 'ok_minus_100' satisfies AuthFailureReason }
+            : {}),
         }
 
         let error: unknown = spec.okPolicy.notOkError?.({
@@ -843,7 +871,9 @@ export class FetcherService {
     const parsed = spec.schema.safeParse(raw)
     if (!parsed.success) {
       const isNonJson = !isRecord(raw)
-      const rawText = typeof raw === 'string' ? raw : ''
+      const rawText = typeof raw === 'string'
+        ? raw
+        : ''
       const looksLikeLoginPage = isNonJson
         && /<html/i.test(rawText)
         && /登录|login|passport/i.test(rawText)
@@ -854,8 +884,12 @@ export class FetcherService {
         {
           endpoint: spec.endpoint,
           args: argsRecord,
-          raw: isNonJson && typeof raw === 'string' ? raw.slice(0, 200) : raw,
-          zodIssues: isNonJson ? [] : parsed.error.issues,
+          raw: isNonJson && typeof raw === 'string'
+            ? raw.slice(0, 200)
+            : raw,
+          zodIssues: isNonJson
+            ? []
+            : parsed.error.issues,
           auth_mode: this.auth.mode,
           credential_id: credential.id,
           ...(isNonJson && looksLikeLoginPage
@@ -1006,9 +1040,15 @@ export class FetcherService {
     return {
       method: resource.method,
       url: resource.url,
-      headers: { ...(resource.headers ?? {}) },
-      query: resource.method === 'GET' ? args : undefined,
-      body: resource.method === 'POST' ? args : undefined,
+      headers: {
+        ...(resource.headers ?? {}),
+      },
+      query: resource.method === 'GET'
+        ? args
+        : undefined,
+      body: resource.method === 'POST'
+        ? args
+        : undefined,
       endpoint,
       resourceType,
       attempt,
@@ -1021,16 +1061,22 @@ export class FetcherService {
   private mapError(error: unknown | Error, attempt = 1): unknown {
     if (error instanceof TransportFailure) {
       const cause = error.cause as { code?: unknown } | undefined
-      const code = typeof cause?.code === 'string' ? { code: cause.code } : {}
+      const code = typeof cause?.code === 'string'
+        ? { code: cause.code }
+        : {}
       if (error.kind === 'timeout') {
         return new ConnectionTimeoutError(error.message, {
           ...code,
-          ...(attempt > 1 ? { attempt } : {}),
+          ...(attempt > 1
+            ? { attempt }
+            : {}),
         })
       }
       return new NetworkRequestError(error.message, {
         ...code,
-        ...(attempt > 1 ? { attempt } : {}),
+        ...(attempt > 1
+          ? { attempt }
+          : {}),
       })
     }
     return error

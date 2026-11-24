@@ -26,7 +26,9 @@ function isRecord(value: unknown): value is UnknownRecord {
 
 /** 微博/评论共用的简版用户归一化。 */
 function normalizeUser(raw: unknown): TweetUser {
-  const user = isRecord(raw) ? raw : {}
+  const user = isRecord(raw)
+    ? raw
+    : {}
   return {
     id: String(user.idstr || user.id || ''),
     name: String(user.screen_name || ''),
@@ -46,14 +48,21 @@ export function normalizeTweetUser(raw: unknown): TweetUser {
 }
 
 function getNumber(value: unknown): number | undefined {
-  const num = typeof value === 'number' ? value : Number(value)
-  return Number.isFinite(num) ? num : undefined
+  const num = typeof value === 'number'
+    ? value
+    : Number(value)
+  return Number.isFinite(num)
+    ? num
+    : undefined
 }
 
 /** 取第一个非空字符串（`number` 转字符串）；空串 / 非法值返回 undefined。 */
 function getString(value: unknown): string | undefined {
-  if (typeof value === 'string')
-    return value.trim().length > 0 ? value : undefined
+  if (typeof value === 'string') {
+    return value.trim().length > 0
+      ? value
+      : undefined
+  }
   if (typeof value === 'number' && Number.isFinite(value))
     return String(value)
   return undefined
@@ -137,7 +146,9 @@ function getGeoAddress(raw: RawTweet): string | undefined {
         return false
       return t.otype === 'place'
     })
-    const name = isRecord(place) ? place.tag_name : undefined
+    const name = isRecord(place)
+      ? place.tag_name
+      : undefined
     if (typeof name === 'string' && name.length > 0)
       return name
   }
@@ -151,7 +162,9 @@ function getGeoAddress(raw: RawTweet): string | undefined {
     return undefined
 
   const title = detail.title
-  return typeof title === 'string' ? title : undefined
+  return typeof title === 'string'
+    ? title
+    : undefined
 }
 
 function extractGeo(raw: RawTweet): TweetGeo | undefined {
@@ -182,21 +195,35 @@ function extractMediaFromMixMediaInfo(rawRecord: UnknownRecord): TweetMedia[] {
     if (!isRecord(item))
       continue
 
-    const data = isRecord(item.data) ? item.data : undefined
-    const type = typeof item.type === 'string' ? item.type : undefined
-    const id = String(item.id || (data && (typeof data.pic_id === 'string' ? data.pic_id : data.object_id)) || '')
+    const data = isRecord(item.data)
+      ? item.data
+      : undefined
+    const type = typeof item.type === 'string'
+      ? item.type
+      : undefined
+    const id = String(item.id || (data && (typeof data.pic_id === 'string'
+      ? data.pic_id
+      : data.object_id)) || '')
     if (!id)
       continue
 
     if (type === 'pic') {
-      const best = data && isRecord(data.largest) ? data.largest
-        : data && isRecord(data.original) ? data.original
-          : data && isRecord(data.mw2000) ? data.mw2000
-            : data && isRecord(data.large) ? data.large
-              : data && isRecord(data.bmiddle) ? data.bmiddle
-                : data && isRecord(data.thumbnail) ? data.thumbnail
+      const best = data && isRecord(data.largest)
+        ? data.largest
+        : data && isRecord(data.original)
+          ? data.original
+          : data && isRecord(data.mw2000)
+            ? data.mw2000
+            : data && isRecord(data.large)
+              ? data.large
+              : data && isRecord(data.bmiddle)
+                ? data.bmiddle
+                : data && isRecord(data.thumbnail)
+                  ? data.thumbnail
                   : undefined
-      const url = best && typeof best.url === 'string' ? best.url : undefined
+      const url = best && typeof best.url === 'string'
+        ? best.url
+        : undefined
       if (!url)
         continue
 
@@ -211,12 +238,20 @@ function extractMediaFromMixMediaInfo(rawRecord: UnknownRecord): TweetMedia[] {
     }
 
     if (type === 'video') {
-      const mediaInfo = data && isRecord(data.media_info) ? data.media_info : undefined
-      const bigPic = mediaInfo && isRecord(mediaInfo.big_pic_info) && isRecord(mediaInfo.big_pic_info.pic_big) ? mediaInfo.big_pic_info.pic_big : undefined
-      const cover = data && isRecord(data.largecover) ? data.largecover
-        : data && isRecord(data.largest) ? data.largest
+      const mediaInfo = data && isRecord(data.media_info)
+        ? data.media_info
+        : undefined
+      const bigPic = mediaInfo && isRecord(mediaInfo.big_pic_info) && isRecord(mediaInfo.big_pic_info.pic_big)
+        ? mediaInfo.big_pic_info.pic_big
+        : undefined
+      const cover = data && isRecord(data.largecover)
+        ? data.largecover
+        : data && isRecord(data.largest)
+          ? data.largest
           : bigPic
-      const coverUrl = cover && typeof cover.url === 'string' ? cover.url : undefined
+      const coverUrl = cover && typeof cover.url === 'string'
+        ? cover.url
+        : undefined
       const videoUrl = mediaInfo && typeof mediaInfo.mp4_hd_url === 'string' && mediaInfo.mp4_hd_url
         ? mediaInfo.mp4_hd_url
         : mediaInfo && typeof mediaInfo.mp4_sd_url === 'string' && mediaInfo.mp4_sd_url
@@ -234,7 +269,9 @@ function extractMediaFromMixMediaInfo(rawRecord: UnknownRecord): TweetMedia[] {
         type: MediaType.VIDEO,
         imageUrl: coverUrl,
         videoUrl,
-        duration: mediaInfo ? getNumber(mediaInfo.duration) : undefined,
+        duration: mediaInfo
+          ? getNumber(mediaInfo.duration)
+          : undefined,
         width: getNumber(cover?.width) ?? 0,
         height: getNumber(cover?.height) ?? 0,
       })
@@ -246,7 +283,15 @@ function extractMediaFromMixMediaInfo(rawRecord: UnknownRecord): TweetMedia[] {
 
 /** 从 `pic_infos[<pid>]` 选最大尺寸（`largest` → `original` → `mw2000` → `large` → …）。 */
 function pickPicSize(info: UnknownRecord): UnknownRecord | undefined {
-  for (const key of ['largest', 'original', 'mw2000', 'large', 'woriginal', 'bmiddle', 'thumbnail']) {
+  for (const key of [
+    'largest',
+    'original',
+    'mw2000',
+    'large',
+    'woriginal',
+    'bmiddle',
+    'thumbnail',
+  ]) {
     const size = info[key]
     if (isRecord(size))
       return size
@@ -257,7 +302,9 @@ function pickPicSize(info: UnknownRecord): UnknownRecord | undefined {
 /** 单张图片（`pic_infos` 内层）→ `TweetMedia`；缺 URL 时返回 `undefined`。 */
 function mediaFromPicInfo(picId: string, info: UnknownRecord): TweetMedia | undefined {
   const best = pickPicSize(info)
-  const url = best ? getString(best.url) : undefined
+  const url = best
+    ? getString(best.url)
+    : undefined
   if (!url)
     return undefined
 
@@ -265,7 +312,11 @@ function mediaFromPicInfo(picId: string, info: UnknownRecord): TweetMedia | unde
   const videoUrl = getString(info.video)
   return {
     id: getString(info.pic_id) ?? picId,
-    type: videoUrl ? MediaType.LIVEPHOTO : type === 'gif' ? MediaType.GIF : MediaType.PIC,
+    type: videoUrl
+      ? MediaType.LIVEPHOTO
+      : type === 'gif'
+        ? MediaType.GIF
+        : MediaType.PIC,
     // `url_struct` 的 reppic 直链是 http；统一升级为 https（同一资源，避免混合内容）
     imageUrl: url.replace(/^http:\/\//i, 'https://'),
     videoUrl,
@@ -302,7 +353,9 @@ function extractMediaFromPageInfo(rawRecord: UnknownRecord): TweetMedia[] {
   if (!isRecord(page))
     return []
 
-  const mediaInfo = isRecord(page.media_info) ? page.media_info : undefined
+  const mediaInfo = isRecord(page.media_info)
+    ? page.media_info
+    : undefined
   if (!mediaInfo)
     return []
 
@@ -314,7 +367,9 @@ function extractMediaFromPageInfo(rawRecord: UnknownRecord): TweetMedia[] {
     return []
 
   // m 站的 mp4 变体在 page_info.urls，不在 media_info.urls
-  const urls = isRecord(page.urls) ? page.urls : undefined
+  const urls = isRecord(page.urls)
+    ? page.urls
+    : undefined
   const bigPic = isRecord(mediaInfo.big_pic_info) && isRecord(mediaInfo.big_pic_info.pic_big)
     ? mediaInfo.big_pic_info.pic_big
     : undefined
@@ -335,16 +390,20 @@ function extractMediaFromPageInfo(rawRecord: UnknownRecord): TweetMedia[] {
   if (!id)
     return []
 
-  const pagePic = isRecord(page.page_pic) ? page.page_pic : undefined
-  return [{
-    id,
-    type: MediaType.VIDEO,
-    imageUrl: coverUrl,
-    videoUrl,
-    duration: getNumber(mediaInfo.duration),
-    width: getNumber(pagePic?.width) ?? getNumber(bigPic?.width) ?? 0,
-    height: getNumber(pagePic?.height) ?? getNumber(bigPic?.height) ?? 0,
-  }]
+  const pagePic = isRecord(page.page_pic)
+    ? page.page_pic
+    : undefined
+  return [
+    {
+      id,
+      type: MediaType.VIDEO,
+      imageUrl: coverUrl,
+      videoUrl,
+      duration: getNumber(mediaInfo.duration),
+      width: getNumber(pagePic?.width) ?? getNumber(bigPic?.width) ?? 0,
+      height: getNumber(pagePic?.height) ?? getNumber(bigPic?.height) ?? 0,
+    },
+  ]
 }
 
 function extractMedia(raw: RawTweet, rawRecord: UnknownRecord): TweetMedia[] {
@@ -380,7 +439,9 @@ function extractFocusPoints(rawRecord: UnknownRecord): Map<string, TweetFocusPoi
       continue
     out.set(id, { left, top, width, height })
   }
-  return out.size > 0 ? out : undefined
+  return out.size > 0
+    ? out
+    : undefined
 }
 
 function attachFocusPoints(media: TweetMedia[], rawRecord: UnknownRecord): TweetMedia[] {
@@ -390,7 +451,9 @@ function attachFocusPoints(media: TweetMedia[], rawRecord: UnknownRecord): Tweet
 
   return media.map((item) => {
     const focusPoint = points.get(item.id)
-    return focusPoint ? { ...item, focusPoint } : item
+    return focusPoint
+      ? { ...item, focusPoint }
+      : item
   })
 }
 
@@ -408,7 +471,9 @@ function extractTopics(rawRecord: UnknownRecord): string[] | undefined {
     if (title && !out.includes(title))
       out.push(title)
   }
-  return out.length > 0 ? out : undefined
+  return out.length > 0
+    ? out
+    : undefined
 }
 
 /** 链接 / 超话卡片：`url_struct[]` → `TweetLinkCard[]`（标题与 URL 都缺失时跳过）。 */
@@ -459,7 +524,9 @@ function extractLinkCards(rawRecord: UnknownRecord): TweetLinkCard[] | undefined
     }
     out.push(card)
   }
-  return out.length > 0 ? out : undefined
+  return out.length > 0
+    ? out
+    : undefined
 }
 
 /** 正文里的图片短链（`http://t.cn/XXXX`）。 */
@@ -503,7 +570,9 @@ function parseRepostText(rawText: string): ParsedRepostLevel[] {
 
     const shortUrls = body.match(SHORT_URL_RE) ?? []
     levels.push({
-      ...(authorName ? { authorName } : {}),
+      ...(authorName
+        ? { authorName }
+        : {}),
       text: body.replace(SHORT_URL_RE, '').replace(/\u200B/g, '').trim(),
       shortUrls,
     })
@@ -537,8 +606,13 @@ function extractRepostChain(rawRecord: UnknownRecord): TweetRepostEntry[] | unde
       text: level.text,
       media: [],
     }
-    if (index === 0 ? user.name.length > 0 : level.authorName !== undefined)
-      entry.authorName = index === 0 ? user.name : level.authorName
+    if (index === 0
+      ? user.name.length > 0
+      : level.authorName !== undefined) {
+      entry.authorName = index === 0
+        ? user.name
+        : level.authorName
+    }
     return entry
   })
 
@@ -551,7 +625,9 @@ function extractRepostChain(rawRecord: UnknownRecord): TweetRepostEntry[] | unde
       if (!isRecord(item))
         continue
 
-      const picInfos = isRecord(item.pic_infos) ? item.pic_infos : undefined
+      const picInfos = isRecord(item.pic_infos)
+        ? item.pic_infos
+        : undefined
       const picIds = Array.isArray(item.pic_ids)
         ? item.pic_ids
         : picInfos
@@ -604,19 +680,31 @@ function extractTitle(rawRecord: UnknownRecord): string | undefined {
 
 /** 视频永久播放页：优先 `page_info.media_info.h5_url`，其次 `mix_media_info.items[].data.media_info.h5_url`。 */
 function extractPermanentVideoUrl(rawRecord: UnknownRecord): string | undefined {
-  const page = isRecord(rawRecord.page_info) ? rawRecord.page_info : undefined
-  const pageMedia = page && isRecord(page.media_info) ? page.media_info : undefined
-  const fromPage = pageMedia ? getString(pageMedia.h5_url) : undefined
+  const page = isRecord(rawRecord.page_info)
+    ? rawRecord.page_info
+    : undefined
+  const pageMedia = page && isRecord(page.media_info)
+    ? page.media_info
+    : undefined
+  const fromPage = pageMedia
+    ? getString(pageMedia.h5_url)
+    : undefined
   if (fromPage)
     return fromPage
 
-  const mix = isRecord(rawRecord.mix_media_info) ? rawRecord.mix_media_info : undefined
+  const mix = isRecord(rawRecord.mix_media_info)
+    ? rawRecord.mix_media_info
+    : undefined
   if (mix && Array.isArray(mix.items)) {
     for (const item of mix.items) {
       if (!isRecord(item) || !isRecord(item.data))
         continue
-      const media = isRecord(item.data.media_info) ? item.data.media_info : undefined
-      const h5 = media ? getString(media.h5_url) : undefined
+      const media = isRecord(item.data.media_info)
+        ? item.data.media_info
+        : undefined
+      const h5 = media
+        ? getString(media.h5_url)
+        : undefined
       if (h5)
         return h5
     }
@@ -679,16 +767,23 @@ function extractAtUsers(rawRecord: UnknownRecord): TweetAtUser[] | undefined {
     const item: TweetAtUser = { name: name || username }
     if (username)
       item.username = username
-    if (href.startsWith('//'))
+    if (href.startsWith('//')) {
       item.url = `https:${href}`
-    else if (/^https?:/i.test(href))
+    }
+    else if (/^https?:/i.test(href)) {
       item.url = href
-    else
-      item.url = `https://weibo.com${href.startsWith('/') ? href : `/${href}`}`
+    }
+    else {
+      item.url = `https://weibo.com${href.startsWith('/')
+        ? href
+        : `/${href}`}`
+    }
     out.push(item)
   }
 
-  return out.length > 0 ? out : undefined
+  return out.length > 0
+    ? out
+    : undefined
 }
 
 /** 视频播放数：只认 `online_users` 明确为「N次观看」的历史播放量，直播在线人数不映射。 */
@@ -700,19 +795,31 @@ function extractPlayCount(rawRecord: UnknownRecord): number | undefined {
     return getNumber(media.online_users_number)
   }
 
-  const page = isRecord(rawRecord.page_info) ? rawRecord.page_info : undefined
-  const pageMedia = page && isRecord(page.media_info) ? page.media_info : undefined
-  const fromPage = pageMedia ? fromMedia(pageMedia) : undefined
+  const page = isRecord(rawRecord.page_info)
+    ? rawRecord.page_info
+    : undefined
+  const pageMedia = page && isRecord(page.media_info)
+    ? page.media_info
+    : undefined
+  const fromPage = pageMedia
+    ? fromMedia(pageMedia)
+    : undefined
   if (fromPage !== undefined)
     return fromPage
 
-  const mix = isRecord(rawRecord.mix_media_info) ? rawRecord.mix_media_info : undefined
+  const mix = isRecord(rawRecord.mix_media_info)
+    ? rawRecord.mix_media_info
+    : undefined
   if (mix && Array.isArray(mix.items)) {
     for (const item of mix.items) {
       if (!isRecord(item) || !isRecord(item.data))
         continue
-      const media = isRecord(item.data.media_info) ? item.data.media_info : undefined
-      const count = media ? fromMedia(media) : undefined
+      const media = isRecord(item.data.media_info)
+        ? item.data.media_info
+        : undefined
+      const count = media
+        ? fromMedia(media)
+        : undefined
       if (count !== undefined)
         return count
     }
@@ -724,7 +831,9 @@ function extractPlayCount(rawRecord: UnknownRecord): number | undefined {
 /** 置顶标记：`isTop === 1/true` 或 `top === 1/true`；非置顶返回 undefined。 */
 function extractIsTop(rawRecord: UnknownRecord): boolean | undefined {
   const value = rawRecord.isTop ?? rawRecord.top
-  return value === 1 || value === true ? true : undefined
+  return value === 1 || value === true
+    ? true
+    : undefined
 }
 
 function isTruthyFlag(value: unknown): boolean {
@@ -743,7 +852,9 @@ function extractFlags(rawRecord: UnknownRecord, original: boolean): TweetFlags {
     flags.ad = true
   if (isTruthyFlag(rawRecord.is_paid))
     flags.paid = true
-  const editConfig = isRecord(rawRecord.edit_config) ? rawRecord.edit_config : undefined
+  const editConfig = isRecord(rawRecord.edit_config)
+    ? rawRecord.edit_config
+    : undefined
   if (editConfig && isTruthyFlag(editConfig.edited))
     flags.edited = true
   if (isTruthyFlag(rawRecord.can_edit))
@@ -772,7 +883,10 @@ function extractTags(rawRecord: UnknownRecord): TweetTag[] | undefined {
       continue
     seen.add(key)
 
-    const tag: TweetTag = { name, hidden: isTruthyFlag(entry.tag_hidden) }
+    const tag: TweetTag = {
+      name,
+      hidden: isTruthyFlag(entry.tag_hidden),
+    }
     const type = getNumber(entry.tag_type)
     if (type !== undefined)
       tag.type = type
@@ -787,7 +901,9 @@ function extractTags(rawRecord: UnknownRecord): TweetTag[] | undefined {
     out.push(tag)
   }
 
-  return out.length > 0 ? out : undefined
+  return out.length > 0
+    ? out
+    : undefined
 }
 
 /** 来源超话：`title_source`（PC / m 站同构）。 */
@@ -826,7 +942,9 @@ function extractContentNotices(rawRecord: UnknownRecord): string[] | undefined {
     seen.add(text)
     out.push(text)
   }
-  return out.length > 0 ? out : undefined
+  return out.length > 0
+    ? out
+    : undefined
 }
 
 /** 单条音频归一化（`page_info` / `mix_media_info.items[].data` 同构）。 */
@@ -855,11 +973,17 @@ function normalizeAudio(page: UnknownRecord, media: UnknownRecord): TweetAudio |
   const pageUrl = getString(media.h5_url)
   if (pageUrl)
     audio.pageUrl = pageUrl
-  const author = isRecord(media.author_info) ? media.author_info : undefined
-  const authorName = author ? getString(author.screen_name) : undefined
+  const author = isRecord(media.author_info)
+    ? media.author_info
+    : undefined
+  const authorName = author
+    ? getString(author.screen_name)
+    : undefined
   if (authorName)
     audio.authorName = authorName
-  const authorId = author ? getString(author.idstr) ?? getString(author.id) : undefined
+  const authorId = author
+    ? getString(author.idstr) ?? getString(author.id)
+    : undefined
   if (authorId)
     audio.authorId = authorId
 
@@ -871,8 +995,12 @@ function extractAudio(rawRecord: UnknownRecord): TweetAudio[] | undefined {
   const out: TweetAudio[] = []
   const seen = new Set<string>()
 
-  const page = isRecord(rawRecord.page_info) ? rawRecord.page_info : undefined
-  const pageMedia = page && isRecord(page.media_info) ? page.media_info : undefined
+  const page = isRecord(rawRecord.page_info)
+    ? rawRecord.page_info
+    : undefined
+  const pageMedia = page && isRecord(page.media_info)
+    ? page.media_info
+    : undefined
   if (page && pageMedia) {
     const audio = normalizeAudio(page, pageMedia)
     if (audio && !seen.has(audio.id || audio.url)) {
@@ -881,12 +1009,16 @@ function extractAudio(rawRecord: UnknownRecord): TweetAudio[] | undefined {
     }
   }
 
-  const mix = isRecord(rawRecord.mix_media_info) ? rawRecord.mix_media_info : undefined
+  const mix = isRecord(rawRecord.mix_media_info)
+    ? rawRecord.mix_media_info
+    : undefined
   if (mix && Array.isArray(mix.items)) {
     for (const item of mix.items) {
       if (!isRecord(item) || !isRecord(item.data))
         continue
-      const media = isRecord(item.data.media_info) ? item.data.media_info : undefined
+      const media = isRecord(item.data.media_info)
+        ? item.data.media_info
+        : undefined
       if (!media)
         continue
       const audio = normalizeAudio(item.data, media)
@@ -897,7 +1029,9 @@ function extractAudio(rawRecord: UnknownRecord): TweetAudio[] | undefined {
     }
   }
 
-  return out.length > 0 ? out : undefined
+  return out.length > 0
+    ? out
+    : undefined
 }
 
 /** 微博网页永久链接：`https://weibo.com/<uid>/<mblogid>`。 */
@@ -919,7 +1053,9 @@ export function normalizeTweet(raw: RawTweet): ITweet {
   const user = normalizeUser(raw.user)
 
   const retweeted = rawRecord.retweeted_status
-  const retweetedStatus = retweeted ? normalizeTweet(retweeted as unknown as RawTweet) : undefined
+  const retweetedStatus = retweeted
+    ? normalizeTweet(retweeted as unknown as RawTweet)
+    : undefined
   const attachments = extractAttachments(rawRecord)
 
   const stats: ITweet['stats'] = {
@@ -950,11 +1086,15 @@ export function normalizeTweet(raw: RawTweet): ITweet {
     source: String(raw.source || ''),
     user,
     stats,
-    visible: isTweetVisible(visibleType) ? visibleType : TweetVisible.PUBLIC,
+    visible: isTweetVisible(visibleType)
+      ? visibleType
+      : TweetVisible.PUBLIC,
     flags: extractFlags(rawRecord, retweetedStatus === undefined),
     media: extractMedia(raw, rawRecord),
     pageInfo: extractPageInfo(rawRecord),
-    ...(attachments.length > 0 ? { attachments } : {}),
+    ...(attachments.length > 0
+      ? { attachments }
+      : {}),
     geo: extractGeo(raw),
     retweetedStatus,
     repostChain: extractRepostChain(rawRecord),
@@ -979,8 +1119,11 @@ export function normalizeTweet(raw: RawTweet): ITweet {
  * 一律视为「未下发」（`rootid: 0` 是「没有根评论」的哨兵值，不是有效 id）。
  */
 function toIdString(value: unknown): string | undefined {
-  if (typeof value === 'string')
-    return value.length > 0 ? value : undefined
+  if (typeof value === 'string') {
+    return value.length > 0
+      ? value
+      : undefined
+  }
   if (typeof value === 'number' && Number.isFinite(value) && value !== 0)
     return String(value)
   return undefined
@@ -988,11 +1131,16 @@ function toIdString(value: unknown): string | undefined {
 
 /** 解析「非负整数」型 raw 字段（`floor_number` / `total_number`）；非法值视为未下发。 */
 function parseNonNegativeInt(value: unknown): number | undefined {
-  if (typeof value === 'number')
-    return Number.isInteger(value) && value >= 0 ? value : undefined
+  if (typeof value === 'number') {
+    return Number.isInteger(value) && value >= 0
+      ? value
+      : undefined
+  }
   if (typeof value === 'string' && value.trim() !== '') {
     const parsed = Number(value)
-    return Number.isInteger(parsed) && parsed >= 0 ? parsed : undefined
+    return Number.isInteger(parsed) && parsed >= 0
+      ? parsed
+      : undefined
   }
   return undefined
 }
@@ -1003,11 +1151,21 @@ function getParentMblogId(rawRecord: UnknownRecord): string | undefined {
   if (!isRecord(status))
     return undefined
   const mblogid = status.mblogid
-  return typeof mblogid === 'string' && mblogid.length > 0 ? mblogid : undefined
+  return typeof mblogid === 'string' && mblogid.length > 0
+    ? mblogid
+    : undefined
 }
 
 /** 评论配图的尺寸优先级：原图优先，`thumbnail` 兜底。 */
-const COMMENT_PIC_SIZE_KEYS = ['largest', 'original', 'woriginal', 'mw2000', 'large', 'bmiddle', 'thumbnail'] as const
+const COMMENT_PIC_SIZE_KEYS = [
+  'largest',
+  'original',
+  'woriginal',
+  'mw2000',
+  'large',
+  'bmiddle',
+  'thumbnail',
+] as const
 
 /**
  * 图片评论配图：上游把图片放在 `url_struct[].pic_infos` 的「查看图片」卡片里。
@@ -1053,7 +1211,11 @@ function extractCommentPics(record: UnknownRecord): TweetCommentPic[] | undefine
     }
   }
 
-  return pics.size > 0 ? [...pics.values()] : undefined
+  return pics.size > 0
+    ? [
+        ...pics.values(),
+      ]
+    : undefined
 }
 
 /**
@@ -1065,7 +1227,9 @@ function extractCommentPics(record: UnknownRecord): TweetCommentPic[] | undefine
  *   被回复评论里若残留 `comments` 不应被误读成「谁回复了它」。
  */
 function normalizeCommentNode(raw: unknown, includeReplies: boolean): ITweetComment {
-  const record = isRecord(raw) ? raw : {}
+  const record = isRecord(raw)
+    ? raw
+    : {}
 
   const comment: ITweetComment = {
     id: String(record.idstr || record.id || ''),
@@ -1135,8 +1299,12 @@ export function normalizeComment(raw: unknown): ITweetComment {
  * 纯函数；缺失用户字段时按 `normalizeUser` 的默认值处理（空串 / false）。
  */
 export function normalizeLiker(raw: unknown): TweetLiker {
-  const record = isRecord(raw) ? raw : {}
-  const liker: TweetLiker = { ...normalizeUser(record.user) }
+  const record = isRecord(raw)
+    ? raw
+    : {}
+  const liker: TweetLiker = {
+    ...normalizeUser(record.user),
+  }
   if (typeof record.created_at === 'string' && record.created_at.length > 0)
     liker.likedAt = record.created_at
   if (typeof record.source === 'string' && record.source.length > 0)

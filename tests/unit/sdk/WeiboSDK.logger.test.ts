@@ -36,7 +36,10 @@ describe('weiboSDK logger', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
-    const sdk = new WeiboSDK({ cookie: 'SUB=offline-test', selfCheck: { mode: 'none' } })
+    const sdk = new WeiboSDK({
+      cookie: 'SUB=offline-test',
+      selfCheck: { mode: 'none' },
+    })
     void sdk
     await new Promise(resolve => setTimeout(resolve, 0))
 
@@ -72,7 +75,9 @@ describe('weiboSDK logger', () => {
 
   it('fans out request events to telemetry and logger without double-emitting', async () => {
     const { logger, records } = createLogger()
-    const telemetry = { emit: vi.fn() }
+    const telemetry = {
+      emit: vi.fn(),
+    }
     const sdk = createFailingSdk(logger, telemetry)
 
     await expect(sdk.users.getById('1234567890')).rejects.toMatchObject({

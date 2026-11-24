@@ -25,7 +25,9 @@ const RESOURCE: IRequestResource = { method: 'GET', url: 'https://weibo.com/ajax
 
 const USER_OK = {
   ok: 1,
-  data: { user: { id: 1, idstr: '1', screen_name: 'target' } },
+  data: {
+    user: { id: 1, idstr: '1', screen_name: 'target' },
+  },
 }
 
 interface FakeAxiosResponse {
@@ -43,8 +45,14 @@ function createStatusAxios(handler: (config: AxiosRequestConfig) => FakeAxiosRes
 
   const client = {
     interceptors: {
-      request: { use() { return 0 } },
-      response: { use() { return 0 }, eject() {}, clear() {} },
+      request: {
+        use() { return 0 },
+      },
+      response: {
+        use() { return 0 },
+        eject() {},
+        clear() {},
+      },
     },
     async request(config: AxiosRequestConfig) {
       calls += 1
@@ -112,7 +120,9 @@ describe('fetcherService plugins: wiring', () => {
 
     const { transport, getLastConfig } = createFakeAxios(async () => ({ ok: 1 }))
     // 不传 deps.pipeline：必须由 config.plugins 自动编译
-    const { fetcher } = createFetcher({ plugins: [auto] }, transport)
+    const { fetcher } = createFetcher({
+      plugins: [auto],
+    }, transport)
 
     await fetcher.get(RESOURCE, { uid: '1' })
 
@@ -146,7 +156,9 @@ describe('fetcherService plugins: hooks', () => {
     }
 
     const { transport, getLastConfig } = createFakeAxios(async () => ({ ok: 1 }))
-    const { fetcher } = createFetcher({ plugins: [mutate] }, transport)
+    const { fetcher } = createFetcher({
+      plugins: [mutate],
+    }, transport)
 
     await fetcher.get(RESOURCE, { uid: '1' })
 
@@ -163,7 +175,11 @@ describe('fetcherService plugins: hooks', () => {
       transport: () => ({
         async send(request) {
           expect(request.meta.attempt).toBe(1)
-          return { status: 200, headers: {}, data: { ok: 1, mocked: true } }
+          return {
+            status: 200,
+            headers: {},
+            data: { ok: 1, mocked: true },
+          }
         },
       }),
     }
@@ -172,7 +188,9 @@ describe('fetcherService plugins: hooks', () => {
       axiosCalls += 1
       return { ok: 1 }
     })
-    const { fetcher } = createFetcher({ plugins: [mock] }, transport)
+    const { fetcher } = createFetcher({
+      plugins: [mock],
+    }, transport)
 
     await expect(fetcher.get(RESOURCE)).resolves.toEqual({ ok: 1, mocked: true })
     expect(axiosCalls).toBe(0)
@@ -194,7 +212,9 @@ describe('fetcherService plugins: hooks', () => {
       axiosCalls += 1
       return { ok: 1 }
     })
-    const { fetcher } = createFetcher({ plugins: [fatal] }, transport)
+    const { fetcher } = createFetcher({
+      plugins: [fatal],
+    }, transport)
 
     await expect(fetcher.get(RESOURCE)).rejects.toThrow('plugin rejected the request')
     expect(axiosCalls).toBe(0)
@@ -217,7 +237,10 @@ describe('fetcherService plugins: hooks', () => {
       headers: { 'X-Rate-Left': '42', 'Content-Type': 'application/json' },
       data: { ok: 0, message: 'not ok' },
     }))
-    const { fetcher } = createFetcher({ plugins: [inspector], retry: { retries: 0 } }, axiosTransport({ client }))
+    const { fetcher } = createFetcher({
+      plugins: [inspector],
+      retry: { retries: 0 },
+    }, axiosTransport({ client }))
 
     // okPolicy 判定失败，但 afterResponse 已经拿到完整响应
     await expect(fetcher.callUser('1')).rejects.toBeInstanceOf(WeiboAPINotOkError)
@@ -250,7 +273,10 @@ describe('fetcherService plugins: hooks', () => {
     const { transport } = createFakeAxios(async () => {
       throw fakeAxiosError(432)
     })
-    const { fetcher } = createFetcher({ plugins: [inspector], retry: { retries: 0 } }, transport)
+    const { fetcher } = createFetcher({
+      plugins: [inspector],
+      retry: { retries: 0 },
+    }, transport)
 
     await expect(fetcher.callUser('1')).rejects.toBeInstanceOf(RateLimitError)
     expect(statuses).toEqual([432])
@@ -270,15 +296,26 @@ describe('fetcherService plugins: hooks', () => {
       },
     }
 
-    const { client } = createStatusAxios(() => ({ status: 500, data: { ok: 0 } }))
-    const { fetcher } = createFetcher({ plugins: [replacer], retry: { retries: 0 } }, axiosTransport({ client }))
+    const { client } = createStatusAxios(() => ({
+      status: 500,
+      data: { ok: 0 },
+    }))
+    const { fetcher } = createFetcher({
+      plugins: [replacer],
+      retry: { retries: 0 },
+    }, axiosTransport({ client }))
 
     await expect(fetcher.get(RESOURCE)).rejects.toBe(replacement)
     expect(phase).toBe('request')
 
     // 未安装插件时同一响应仍映射为 NetworkRequestError（证明是插件替换了错误）
-    const { client: plainClient } = createStatusAxios(() => ({ status: 500, data: { ok: 0 } }))
-    const plain = createFetcher({ retry: { retries: 0 } }, axiosTransport({ client: plainClient }))
+    const { client: plainClient } = createStatusAxios(() => ({
+      status: 500,
+      data: { ok: 0 },
+    }))
+    const plain = createFetcher({
+      retry: { retries: 0 },
+    }, axiosTransport({ client: plainClient }))
     await expect(plain.fetcher.get(RESOURCE)).rejects.toBeInstanceOf(NetworkRequestError)
   })
 
@@ -358,7 +395,9 @@ describe('fetcherService plugins: hooks', () => {
     }
 
     const { transport } = createFakeAxios(async () => USER_OK)
-    const { fetcher } = createFetcher({ plugins: [boom, recorder] }, transport)
+    const { fetcher } = createFetcher({
+      plugins: [boom, recorder],
+    }, transport)
 
     await expect(fetcher.callUser('1')).resolves.toEqual(USER_OK)
     expect(events).toEqual(['request_start', 'request_success'])

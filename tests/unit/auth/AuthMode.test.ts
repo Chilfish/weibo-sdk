@@ -20,7 +20,9 @@ function fakeResponse(init: FakeResponseInit = {}): GuestFetchResponse {
     status,
     ok: status >= 200 && status < 300,
     headers: {
-      get: (name: string) => (name.toLowerCase() === 'set-cookie' ? setCookies[0] ?? null : null),
+      get: (name: string) => (name.toLowerCase() === 'set-cookie'
+        ? setCookies[0] ?? null
+        : null),
       getSetCookie: () => setCookies,
     },
     text: async () => init.body ?? '',
@@ -136,7 +138,10 @@ describe('createAuthContext: guest mode', () => {
     expect(headers.Cookie).toContain('SUB=')
     expect(headers.Cookie).toContain('SUBP=')
     expect(headers.Cookie).toContain('WEIBOCN_FROM=1110003030')
-    expect(stub.calls).toEqual([GEN_VISITOR_URL, expect.stringContaining('a=incarnate')])
+    expect(stub.calls).toEqual([
+      GEN_VISITOR_URL,
+      expect.stringContaining('a=incarnate'),
+    ])
   })
 
   it('returns no headers and issues no token for none endpoints', async () => {

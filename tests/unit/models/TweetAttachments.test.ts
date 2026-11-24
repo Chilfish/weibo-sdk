@@ -72,7 +72,11 @@ describe('extractAttachments – PC page_info', () => {
         source_type: 'article',
         page_url: 'sinaweibo://articlebrowser?object_id=1022%3A2309404901234567890123&url=https%3A%2F%2Fweibo.com%2Fttarticle%2Fp%2Fshow%3Fid%3D2309404901234567890123',
         user: { id: '1740358225', screen_name: '测试作者' },
-        transition_pics: [{ pic_big: { url: 'http://wx1.sinaimg.cn/large/transition.jpg' } }],
+        transition_pics: [
+          {
+            pic_big: { url: 'http://wx1.sinaimg.cn/large/transition.jpg' },
+          },
+        ],
       },
     }, 'article')
 
@@ -236,25 +240,27 @@ describe('extractAttachments – PC page_info', () => {
 describe('extractAttachments – m-site url_objects', () => {
   it('normalizes an m-site article object (display_name / summary / author / ispay / url)', () => {
     const article = onlyAttachment({
-      url_objects: [{
-        info: { type: 39, url_long: 'https://weibo.com/ttarticle/p/show?id=2309404901234567890124' },
-        object: {
-          object_type: 'article',
+      url_objects: [
+        {
+          info: { type: 39, url_long: 'https://weibo.com/ttarticle/p/show?id=2309404901234567890124' },
           object: {
-            id: '1022:2309404901234567890124',
             object_type: 'article',
-            display_name: 'm 站文章标题',
-            article_summary: 'm 站文章摘要',
-            summary: '',
-            ispay: true,
-            is_article_free: false,
-            author: { id: '1740358225', display_name: '测试作者' },
-            url: 'https://weibo.com/ttarticle/p/show?id=2309404901234567890124',
-            target_url: 'https://media.weibo.cn/article?id=2309404901234567890124',
-            image: { url: 'http://wx1.sinaimg.cn/large/m_article.jpg', width: 120, height: 120 },
+            object: {
+              id: '1022:2309404901234567890124',
+              object_type: 'article',
+              display_name: 'm 站文章标题',
+              article_summary: 'm 站文章摘要',
+              summary: '',
+              ispay: true,
+              is_article_free: false,
+              author: { id: '1740358225', display_name: '测试作者' },
+              url: 'https://weibo.com/ttarticle/p/show?id=2309404901234567890124',
+              target_url: 'https://media.weibo.cn/article?id=2309404901234567890124',
+              image: { url: 'http://wx1.sinaimg.cn/large/m_article.jpg', width: 120, height: 120 },
+            },
           },
         },
-      }],
+      ],
     }, 'article')
 
     expect(article.id).toBe('2309404901234567890124')
@@ -270,23 +276,29 @@ describe('extractAttachments – m-site url_objects', () => {
 
   it('falls back to vote_dynamic.object_id when vote_object has no id', () => {
     const vote = onlyAttachment({
-      url_objects: [{
-        object: {
-          object_type: 'hudongvote',
+      url_objects: [
+        {
           object: {
             object_type: 'hudongvote',
-            vote_object: {
-              content: '没有 id 的投票',
-              vote_list: [{ id: '1', content: 'A' }],
+            object: {
+              object_type: 'hudongvote',
+              vote_object: {
+                content: '没有 id 的投票',
+                vote_list: [
+                  { id: '1', content: 'A' },
+                ],
+              },
             },
           },
+          vote_dynamic: JSON.stringify({
+            object_id: '1022:2317162026_5120999999',
+            part_info: 1,
+            vote_list: [
+              { id: '1', part_num: 1, part_ratio: '1.00' },
+            ],
+          }),
         },
-        vote_dynamic: JSON.stringify({
-          object_id: '1022:2317162026_5120999999',
-          part_info: 1,
-          vote_list: [{ id: '1', part_num: 1, part_ratio: '1.00' }],
-        }),
-      }],
+      ],
     }, 'vote')
 
     expect(vote.id).toBe('2317162026_5120999999')
@@ -295,42 +307,64 @@ describe('extractAttachments – m-site url_objects', () => {
 
   it('prefers vote_dynamic over stale vote_object counters on m-site votes', () => {
     const vote = onlyAttachment({
-      url_objects: [{
-        isActionType: true,
-        object: {
-          object_type: 'hudongvote',
+      url_objects: [
+        {
+          isActionType: true,
           object: {
             object_type: 'hudongvote',
-            vote_object: {
+            object: {
+              object_type: 'hudongvote',
+              vote_object: {
               // 真实 m 站载荷带 id / object_id（fixtures/raw/mobile_status_vote.json 同形）
-              id: '2026_5120123456',
-              object_id: '1022:2317162026_5120123456',
-              content: 'm 站投票问题',
-              expire_date: 1794724203,
-              is_multi_select: 0,
-              minimum: 1,
-              maximum: 1,
-              state: 1,
-              // 上游 stale 快照：总票数与每个选项都是 0
-              part_info: 0,
-              target_url: 'https://vote.weibo.com/h5/index/index?vote_id=2026_5120123456',
-              vote_list: [
-                { id: '26253083', content: '选项 A', part_num: 0, part_ratio: 0 },
-                { id: '26253084', content: '选项 B', part_num: 0, part_ratio: 0 },
-              ],
+                id: '2026_5120123456',
+                object_id: '1022:2317162026_5120123456',
+                content: 'm 站投票问题',
+                expire_date: 1794724203,
+                is_multi_select: 0,
+                minimum: 1,
+                maximum: 1,
+                state: 1,
+                // 上游 stale 快照：总票数与每个选项都是 0
+                part_info: 0,
+                target_url: 'https://vote.weibo.com/h5/index/index?vote_id=2026_5120123456',
+                vote_list: [
+                  {
+                    id: '26253083',
+                    content: '选项 A',
+                    part_num: 0,
+                    part_ratio: 0,
+                  },
+                  {
+                    id: '26253084',
+                    content: '选项 B',
+                    part_num: 0,
+                    part_ratio: 0,
+                  },
+                ],
+              },
             },
           },
+          // JSON 字符串：当前票数都在这里
+          vote_dynamic: JSON.stringify({
+            object_id: '1022:2317162026_5120123456',
+            part_info: 313,
+            vote_list: [
+              {
+                id: '26253083',
+                part_num: 34,
+                part_ratio: '0.11',
+                selected: 1,
+              },
+              {
+                id: '26253084',
+                part_num: 279,
+                part_ratio: '0.89',
+                selected: 0,
+              },
+            ],
+          }),
         },
-        // JSON 字符串：当前票数都在这里
-        vote_dynamic: JSON.stringify({
-          object_id: '1022:2317162026_5120123456',
-          part_info: 313,
-          vote_list: [
-            { id: '26253083', part_num: 34, part_ratio: '0.11', selected: 1 },
-            { id: '26253084', part_num: 279, part_ratio: '0.89', selected: 0 },
-          ],
-        }),
-      }],
+      ],
     }, 'vote')
 
     // id 取 vote.object_id 去掉 `1022:` 前缀（与真实 m 站载荷一致）
@@ -345,38 +379,52 @@ describe('extractAttachments – m-site url_objects', () => {
     // 动态值覆盖 vote_object 的 0
     expect(vote.totalVotes).toBe(313)
     expect(vote.options).toHaveLength(2)
-    expect(vote.options[0]).toMatchObject({ id: '26253083', text: '选项 A', votes: 34, ratio: 0.11, selected: true })
-    expect(vote.options[1]).toMatchObject({ id: '26253084', text: '选项 B', votes: 279, ratio: 0.89, selected: false })
+    expect(vote.options[0]).toMatchObject({
+      id: '26253083',
+      text: '选项 A',
+      votes: 34,
+      ratio: 0.11,
+      selected: true,
+    })
+    expect(vote.options[1]).toMatchObject({
+      id: '26253084',
+      text: '选项 B',
+      votes: 279,
+      ratio: 0.89,
+      selected: false,
+    })
   })
 
   it('normalizes an m-site live object (stime parsed as +0800 unix seconds)', () => {
     const live = onlyAttachment({
-      url_objects: [{
-        object: {
-          object_type: 'live',
+      url_objects: [
+        {
           object: {
             object_type: 'live',
-            id: '1022:2321325211334455',
-            display_name: '测试作者的微博直播',
-            status: 3,
-            real_status: 3,
-            stime: '2026-10-22 10:03:10',
-            etime: '2026-10-22 11:21:24',
-            duration: 4543,
-            watch_limit: 0,
-            author: { id: '1740358225', display_name: '测试作者', avatar: 'http://wx1.sinaimg.cn/large/avatar.jpg' },
-            image: { url: 'http://wx1.sinaimg.cn/large/m_live.jpg', width: 996, height: 996 },
-            stream: { format: 'm3u8', url: 'https://live.example.com/stream.flv', hd_url: 'https://live.example.com/stream_hd.flv' },
-            urls: {
-              live_hd: 'https://live.example.com/live_hd.m3u8',
-              live_ld: 'https://live.example.com/live_ld.m3u8',
-              replay_hd: 'https://live.example.com/replay_hd.m3u8',
-              replay_ld: 'https://live.example.com/replay_ld.m3u8',
+            object: {
+              object_type: 'live',
+              id: '1022:2321325211334455',
+              display_name: '测试作者的微博直播',
+              status: 3,
+              real_status: 3,
+              stime: '2026-10-22 10:03:10',
+              etime: '2026-10-22 11:21:24',
+              duration: 4543,
+              watch_limit: 0,
+              author: { id: '1740358225', display_name: '测试作者', avatar: 'http://wx1.sinaimg.cn/large/avatar.jpg' },
+              image: { url: 'http://wx1.sinaimg.cn/large/m_live.jpg', width: 996, height: 996 },
+              stream: { format: 'm3u8', url: 'https://live.example.com/stream.flv', hd_url: 'https://live.example.com/stream_hd.flv' },
+              urls: {
+                live_hd: 'https://live.example.com/live_hd.m3u8',
+                live_ld: 'https://live.example.com/live_ld.m3u8',
+                replay_hd: 'https://live.example.com/replay_hd.m3u8',
+                replay_ld: 'https://live.example.com/replay_ld.m3u8',
+              },
+              url: 'https://weibo.com/l/wblive/p/show/1022:2321325211334455',
             },
-            url: 'https://weibo.com/l/wblive/p/show/1022:2321325211334455',
           },
         },
-      }],
+      ],
     }, 'live')
 
     expect(live.id).toBe('2321325211334455')
@@ -430,7 +478,9 @@ describe('extractAttachments – lottery url_struct', () => {
 
   it('falls back to the URL mid (and default title) when the card has no page_id', () => {
     const lottery = onlyAttachment({
-      url_struct: [{ h5_target_url: 'https://lottery.media.weibo.com/lottery/h5/history/list?mid=456' }],
+      url_struct: [
+        { h5_target_url: 'https://lottery.media.weibo.com/lottery/h5/history/list?mid=456' },
+      ],
     }, 'lottery')
 
     expect(lottery.id).toBe('456')
@@ -443,9 +493,14 @@ describe('extractAttachments – unknown formats, dedupe, robustness', () => {
   it('ignores unknown page_info / url_objects object types', () => {
     expect(extractAttachments({
       page_info: { object_type: 'cardlist', page_id: '2317162026_1', page_title: '活动日历' },
-      url_objects: [{
-        object: { object_type: 'webpage', object: { object_type: 'webpage', display_name: '活动页' } },
-      }],
+      url_objects: [
+        {
+          object: {
+            object_type: 'webpage',
+            object: { object_type: 'webpage', display_name: '活动页' },
+          },
+        },
+      ],
     })).toEqual([])
   })
 
@@ -459,7 +514,9 @@ describe('extractAttachments – unknown formats, dedupe, robustness', () => {
     expect(extractAttachments(undefined)).toEqual([])
     expect(extractAttachments(null)).toEqual([])
     expect(extractAttachments([])).toEqual([])
-    expect(extractAttachments({ page_info: { object_type: 'hudongvote', page_id: '2317162026_1' } })).toEqual([])
+    expect(extractAttachments({
+      page_info: { object_type: 'hudongvote', page_id: '2317162026_1' },
+    })).toEqual([])
   })
 
   it('dedupes the same article delivered on page_info and url_objects (kind:id)', () => {
@@ -472,16 +529,18 @@ describe('extractAttachments – unknown formats, dedupe, robustness', () => {
         content1: 'PC 标题',
         content3: '测试作者',
       },
-      url_objects: [{
-        object: {
-          object_type: 'article',
+      url_objects: [
+        {
           object: {
-            id: '1022:2309404901234567890123',
             object_type: 'article',
-            display_name: 'm 标题',
+            object: {
+              id: '1022:2309404901234567890123',
+              object_type: 'article',
+              display_name: 'm 标题',
+            },
           },
         },
-      }],
+      ],
     })
 
     expect(list).toHaveLength(1)

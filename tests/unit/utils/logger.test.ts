@@ -39,7 +39,9 @@ function createCollector(): { lines: string[], logger: WeiboLogger } {
   const lines: string[] = []
   const logger = createConsoleLogger({
     level: 'debug',
-    stream: { write: chunk => lines.push(chunk) },
+    stream: {
+      write: chunk => lines.push(chunk),
+    },
   })
   return { lines, logger }
 }
@@ -147,7 +149,9 @@ describe('createConsoleLogger', () => {
     const logger = createConsoleLogger({
       level: 'debug',
       now: () => 42,
-      stream: { write: chunk => lines.push(chunk) },
+      stream: {
+        write: chunk => lines.push(chunk),
+      },
     })
 
     logger.log({ level: 'info', event_name: 'custom', endpoint: 'X' })
@@ -175,7 +179,9 @@ describe('createConsoleLogger', () => {
     const lines: string[] = []
     const logger = createConsoleLogger({
       level: 'debug',
-      stream: { write: chunk => lines.push(chunk) },
+      stream: {
+        write: chunk => lines.push(chunk),
+      },
     })
 
     logger.log({ level: 'error', event_name: 'request_error', cookie: 'SUB=secret' })
@@ -185,7 +191,9 @@ describe('createConsoleLogger', () => {
     const rawLogger = createConsoleLogger({
       level: 'debug',
       redact: false,
-      stream: { write: chunk => rawLines.push(chunk) },
+      stream: {
+        write: chunk => rawLines.push(chunk),
+      },
     })
     rawLogger.log({ level: 'error', event_name: 'request_error', cookie: 'SUB=secret' })
     expect(JSON.parse(rawLines[0]).cookie).toBe('SUB=secret')
@@ -197,10 +205,17 @@ describe('createConsoleLogger', () => {
       level: 'debug',
       format: 'pretty',
       now: () => Date.UTC(2024, 0, 1),
-      stream: { write: chunk => lines.push(chunk) },
+      stream: {
+        write: chunk => lines.push(chunk),
+      },
     })
 
-    logger.log({ level: 'warn', event_name: 'request_retry', endpoint: 'X', message: 'two words' })
+    logger.log({
+      level: 'warn',
+      event_name: 'request_retry',
+      endpoint: 'X',
+      message: 'two words',
+    })
 
     expect(lines[0]).toContain('2024-01-01T00:00:00.000Z')
     expect(lines[0]).toContain('WARN')
@@ -252,7 +267,10 @@ describe('createJsonlLogger', () => {
       },
     })
 
-    await logger.log({ ...toLogRecord(requestStart as never), level: 'info' })
+    await logger.log({
+      ...toLogRecord(requestStart as never),
+      level: 'info',
+    })
     expect(logger.dropped).toBe(1)
     expect(logger.written).toBe(0)
 
@@ -336,7 +354,9 @@ describe('createLoggerBridge', () => {
 
 describe('combineTelemetry', () => {
   it('returns the existing sink when one side is missing', () => {
-    const sink = { emit: vi.fn() }
+    const sink = {
+      emit: vi.fn(),
+    }
     expect(combineTelemetry(sink)).toBe(sink)
     expect(combineTelemetry(undefined, sink)).toBe(sink)
     expect(combineTelemetry()).toBeUndefined()

@@ -17,7 +17,9 @@ if (!tag) {
 const version = JSON.parse(
   readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
 ).version
-const tagVersion = tag.startsWith('v') ? tag.slice(1) : tag
+const tagVersion = tag.startsWith('v')
+  ? tag.slice(1)
+  : tag
 
 if (tagVersion !== version) {
   process.stderr.write(`✖ tag ${tag} 与 package.json 版本 ${version} 不一致\n`)

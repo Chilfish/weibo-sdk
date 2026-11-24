@@ -20,7 +20,9 @@ function createTransport(
         return {
           status: response.status,
           headers: response.headers ?? {},
-          data: response.data ?? { async* [Symbol.asyncIterator]() {} },
+          data: response.data ?? {
+            async* [Symbol.asyncIterator]() {},
+          },
         }
       },
     },
@@ -36,7 +38,10 @@ const baseRequest = {
 
 describe('mediaHttpClient', () => {
   it('sends no cookies and uses streaming config', async () => {
-    const { calls, transport } = createTransport(() => ({ status: 200, headers: { 'content-type': 'image/jpeg; charset=x', 'content-length': '3' } }))
+    const { calls, transport } = createTransport(() => ({
+      status: 200,
+      headers: { 'content-type': 'image/jpeg; charset=x', 'content-length': '3' },
+    }))
     const client = createAxiosMediaHttpClient({ transport })
 
     const response = await client.open(baseRequest)
@@ -53,16 +58,26 @@ describe('mediaHttpClient', () => {
 
   it('follows same-host redirects but rejects unknown hosts', async () => {
     const { calls, transport } = createTransport((config): { status: number, headers?: Record<string, string> } => {
-      if (config.url === baseRequest.url)
-        return { status: 302, headers: { location: '/large/next.jpg' } }
-      return { status: 200, headers: { 'content-type': 'image/jpeg' } }
+      if (config.url === baseRequest.url) {
+        return {
+          status: 302,
+          headers: { location: '/large/next.jpg' },
+        }
+      }
+      return {
+        status: 200,
+        headers: { 'content-type': 'image/jpeg' },
+      }
     })
     const client = createAxiosMediaHttpClient({ transport })
     const response = await client.open(baseRequest)
     expect(response.finalUrl).toBe('https://wx1.sinaimg.cn/large/next.jpg')
     expect(calls).toHaveLength(2)
 
-    const evil = createTransport(() => ({ status: 302, headers: { location: 'https://evil.com/a.jpg' } }))
+    const evil = createTransport(() => ({
+      status: 302,
+      headers: { location: 'https://evil.com/a.jpg' },
+    }))
     const evilClient = createAxiosMediaHttpClient({ transport: evil.transport })
     await expect(evilClient.open(baseRequest)).rejects.toBeInstanceOf(MediaInvalidResponseError)
   })
@@ -76,7 +91,10 @@ describe('mediaHttpClient', () => {
       expect(error.context?.reason).toBe('expired')
     }
 
-    const { transport } = createTransport(() => ({ status: 429, headers: { 'retry-after': '2' } }))
+    const { transport } = createTransport(() => ({
+      status: 429,
+      headers: { 'retry-after': '2' },
+    }))
     const client = createAxiosMediaHttpClient({ transport })
     const error = await client.open(baseRequest).catch(value => value)
     expect(error).toBeInstanceOf(MediaDownloadError)

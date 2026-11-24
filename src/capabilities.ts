@@ -516,7 +516,13 @@ export const WEIBO_CAPABILITIES: readonly WeiboCapability[] = [
   {
     id: 'sdk.session',
     service: 'sdk',
-    methods: ['selfCheck', 'getSession', 'checkSession', 'getGuestTokenStatus', 'capabilities'],
+    methods: [
+      'selfCheck',
+      'getSession',
+      'checkSession',
+      'getGuestTokenStatus',
+      'capabilities',
+    ],
     sdk: 'sdk.getSession()',
     description: '会话自检、鉴权模式与能力发现（不额外发请求）',
     auth: 'guest',

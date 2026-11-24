@@ -15,13 +15,19 @@ export function printTweet(tweet: ITweet, log: PlaygroundLog): void {
 
 /** 评论摘要：带图片 / 楼中楼数量。 */
 export function printComment(comment: ITweetComment, log: PlaygroundLog): void {
-  const pics = comment.pics?.length ? ` pics=${comment.pics.length}` : ''
-  const replies = comment.totalReplies !== undefined ? ` replies=${comment.totalReplies}` : ''
+  const pics = comment.pics?.length
+    ? ` pics=${comment.pics.length}`
+    : ''
+  const replies = comment.totalReplies !== undefined
+    ? ` replies=${comment.totalReplies}`
+    : ''
   log.info(`- ${comment.id} · ${comment.user.name}${pics}${replies} · ${excerpt(comment.text, 80)}`)
 }
 
 /** 媒体资产摘要：类型 / 时长 / 临时 URL。 */
 export function printAsset(asset: IUserMediaAsset, log: PlaygroundLog): void {
-  const duration = asset.duration === undefined ? '' : ` ${asset.duration}s`
+  const duration = asset.duration === undefined
+    ? ''
+    : ` ${asset.duration}s`
   log.info(`- ${asset.type} ${asset.id}${duration} · ${excerpt(asset.url, 100)}`)
 }

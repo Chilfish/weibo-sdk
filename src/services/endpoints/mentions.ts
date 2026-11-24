@@ -3,7 +3,10 @@ import { z } from 'zod'
 import { defineEndpoint } from '../internal/EndpointSpec'
 import { MyMBlogItemSchema } from './tweet'
 
-const CursorSchema = z.union([z.number(), z.string()])
+const CursorSchema = z.union([
+  z.number(),
+  z.string(),
+])
 
 /**
  * `@我的微博` 分页参数。

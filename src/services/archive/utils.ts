@@ -31,7 +31,9 @@ export function sleep(ms: number): Promise<void> {
 }
 
 export function isRetryableError(error: unknown): boolean {
-  return error instanceof WeiboSDKError ? error.retryable : false
+  return error instanceof WeiboSDKError
+    ? error.retryable
+    : false
 }
 
 export function toErrorTelemetryFields(error: unknown): {
@@ -81,27 +83,39 @@ export function parseCreatedAt(value: unknown): number | undefined {
   if (typeof value !== 'string' || value === '')
     return undefined
   const ms = Date.parse(value)
-  return Number.isFinite(ms) ? Math.floor(ms / 1000) : undefined
+  return Number.isFinite(ms)
+    ? Math.floor(ms / 1000)
+    : undefined
 }
 
 /** `searchProfile.data.total` 实测为 number | string；统一解析为数字。 */
 export function parseTotal(value: unknown): number | undefined {
-  if (typeof value === 'number')
-    return Number.isFinite(value) ? value : undefined
+  if (typeof value === 'number') {
+    return Number.isFinite(value)
+      ? value
+      : undefined
+  }
   if (typeof value === 'string' && value.trim() !== '') {
     const parsed = Number(value)
-    return Number.isFinite(parsed) ? parsed : undefined
+    return Number.isFinite(parsed)
+      ? parsed
+      : undefined
   }
   return undefined
 }
 
 /** 游标解析：`next_cursor` 实测为 number | string；非法值按 `0`（到底）处理。 */
 export function parseCursor(value: unknown): number {
-  if (typeof value === 'number')
-    return Number.isFinite(value) ? value : 0
+  if (typeof value === 'number') {
+    return Number.isFinite(value)
+      ? value
+      : 0
+  }
   if (typeof value === 'string' && value.trim() !== '') {
     const parsed = Number(value)
-    return Number.isFinite(parsed) ? parsed : 0
+    return Number.isFinite(parsed)
+      ? parsed
+      : 0
   }
   return 0
 }

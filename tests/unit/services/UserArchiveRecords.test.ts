@@ -101,7 +101,10 @@ describe('userArchiveRecords', () => {
         const start = request.cursor === undefined
           ? 0
           : pool.findIndex(entry => entry.mblogId === request.cursor?.mblogId) + 1
-        return { records: pool.slice(start, start + 1), hasMore: start < pool.length - 1 }
+        return {
+          records: pool.slice(start, start + 1),
+          hasMore: start < pool.length - 1,
+        }
       },
     )
 
@@ -113,7 +116,10 @@ describe('userArchiveRecords', () => {
   })
 
   it('iterate_fallsBackToLoadRecordsWhenPagingIsMissing', async () => {
-    const pool = [makeRecord('A', '2025-01-15T00:00:00.000Z'), makeRecord('B', '2025-01-14T00:00:00.000Z')]
+    const pool = [
+      makeRecord('A', '2025-01-15T00:00:00.000Z'),
+      makeRecord('B', '2025-01-14T00:00:00.000Z'),
+    ]
     const calls: Array<string | undefined> = []
 
     const store = createStoreStub(async (slice) => {
@@ -132,7 +138,10 @@ describe('userArchiveRecords', () => {
     const store = withPage(createStoreStub(async () => [record]), async (request) => {
       requests.push(request)
       // 死循环诱饵：始终返回同一条并且声称还有更多。
-      return { records: [record], hasMore: true }
+      return {
+        records: [record],
+        hasMore: true,
+      }
     })
 
     expect(await collect(iterateUserArchiveRecords(store))).toEqual(['A', 'A'])
@@ -149,10 +158,18 @@ describe('userArchiveRecords', () => {
     const issue = { stage: 'comments' as const, code: 'UNKNOWN', message: 'boom' }
 
     index.add(makeRecord('A', '2025-01-15T00:00:00.000Z', {
-      comments: [makeArchiveComment('c1', { replies: [makeArchiveComment('r1')] })],
+      comments: [
+        makeArchiveComment('c1', {
+          replies: [
+            makeArchiveComment('r1'),
+          ],
+        }),
+      ],
     }))
     // 同一条重试后更差：不应该覆盖已经完整的一份。
-    index.add(makeRecord('A', '2025-01-15T00:00:00.000Z', { issues: [issue] }))
+    index.add(makeRecord('A', '2025-01-15T00:00:00.000Z', {
+      issues: [issue],
+    }))
 
     expect(index.stats()).toEqual({ tweets: 1, comments: 1, replies: 1 })
     expect([...index.completed]).toEqual(['A'])
@@ -163,7 +180,9 @@ describe('userArchiveRecords', () => {
   it('recordIndex_tracksStaleRecordsForRetry', async () => {
     const index = createUserArchiveRecordIndex()
     const issue = { stage: 'detail' as const, code: 'NET_TIMEOUT', message: 'timeout' }
-    const stale = makeRecord('B', '2025-01-14T00:00:00.000Z', { issues: [issue] })
+    const stale = makeRecord('B', '2025-01-14T00:00:00.000Z', {
+      issues: [issue],
+    })
 
     index.add(stale)
     index.add(makeRecord('C', '2025-01-13T00:00:00.000Z'))
@@ -174,7 +193,11 @@ describe('userArchiveRecords', () => {
     expect(index.stats()).toEqual({ tweets: 2, comments: 0, replies: 0 })
 
     // 重试成功：正文从重试队列移除，计数沿用本次结果。
-    index.add(makeRecord('B', '2025-01-14T00:00:00.000Z', { comments: [makeArchiveComment('c1')] }))
+    index.add(makeRecord('B', '2025-01-14T00:00:00.000Z', {
+      comments: [
+        makeArchiveComment('c1'),
+      ],
+    }))
     expect(index.retryTargets.size).toBe(0)
     expect([...index.completed].sort()).toEqual(['B', 'C'])
     expect(index.stats()).toEqual({ tweets: 2, comments: 1, replies: 0 })
@@ -214,7 +237,9 @@ describe('userArchiveRecords', () => {
   it('memoryStore_keepsOneRowPerMblogIdWhenARecordIsRewritten', async () => {
     const store = createMemoryUserArchiveStore()
     const issue = { stage: 'detail' as const, code: 'NET_TIMEOUT', message: 'timeout' }
-    await store.appendRecord(makeRecord('A', '2025-01-15T00:00:00.000Z', { issues: [issue] }))
+    await store.appendRecord(makeRecord('A', '2025-01-15T00:00:00.000Z', {
+      issues: [issue],
+    }))
     await store.appendRecord(makeRecord('A', '2025-01-15T00:00:00.000Z'))
 
     expect(await store.loadRecords()).toHaveLength(2)

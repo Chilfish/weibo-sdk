@@ -71,8 +71,12 @@ export async function capture(options: CaptureOptions, deps: CaptureDeps = {}): 
   if (!cookieStr)
     throw new Error(`WEIBO_COOKIE 缺失：请在 ${cookieSource} 配置或传 --cookie`)
   // 注入 spawnChrome 时（测试）不需要真实的 Chrome 路径；只有走默认启动器才解析。
-  const chromePath = options.chromePath ?? (deps.spawnChrome ? 'chrome' : resolveChromePath())
-  const targetUrl = options.url ?? (options.uid ? `https://weibo.com/u/${options.uid}` : 'https://weibo.com/')
+  const chromePath = options.chromePath ?? (deps.spawnChrome
+    ? 'chrome'
+    : resolveChromePath())
+  const targetUrl = options.url ?? (options.uid
+    ? `https://weibo.com/u/${options.uid}`
+    : 'https://weibo.com/')
 
   const port = await findPort(options.port ?? 9222)
   const profileDir = join(process.cwd(), '.tmp', `cdp-profile-${port}`)
@@ -85,13 +89,21 @@ export async function capture(options: CaptureOptions, deps: CaptureDeps = {}): 
     const { cdp } = conn
     await cdp.send('Page.enable')
     await cdp.send('Network.enable')
-    await cdp.send('Network.setCookies', { cookies: parseCookies(cookieStr, `.${host}`) })
+    await cdp.send('Network.setCookies', {
+      cookies: parseCookies(cookieStr, `.${host}`),
+    })
 
     const matched: Array<{ requestId: string, url: string, status: number, mime: string }> = []
     cdp.on('Network.responseReceived', (method, params) => {
       const response = params.response as { url?: string, status?: number, mimeType?: string } | undefined
-      if (response?.url && filter(response.url))
-        matched.push({ requestId: params.requestId, url: response.url, status: response.status ?? 0, mime: response.mimeType ?? '' })
+      if (response?.url && filter(response.url)) {
+        matched.push({
+          requestId: params.requestId,
+          url: response.url,
+          status: response.status ?? 0,
+          mime: response.mimeType ?? '',
+        })
+      }
     })
 
     await cdp.send('Page.navigate', { url: targetUrl })
@@ -103,7 +115,9 @@ export async function capture(options: CaptureOptions, deps: CaptureDeps = {}): 
       let body: string
       try {
         const r = await cdp.send('Network.getResponseBody', { requestId: m.requestId })
-        body = r.base64Encoded ? Buffer.from(r.body, 'base64').toString('utf8') : r.body
+        body = r.base64Encoded
+          ? Buffer.from(r.body, 'base64').toString('utf8')
+          : r.body
       }
       catch {
         continue // body 已丢失（大文件/已卸载）
@@ -126,11 +140,26 @@ export async function capture(options: CaptureOptions, deps: CaptureDeps = {}): 
         await writeFn(join(options.outDir, `${name}.json`), body)
         file = `${name}.json`
       }
-      items.push({ url: m.url, status: m.status, mime: m.mime, ok: ok as CaptureItem['ok'], body, json, file })
+      items.push({
+        url: m.url,
+        status: m.status,
+        mime: m.mime,
+        ok: ok as CaptureItem['ok'],
+        body,
+        json,
+        file,
+      })
     }
 
     if (options.outDir && items.length) {
-      const meta = items.map(it => ({ file: it.file, status: it.status, ok: it.ok, url: it.url, mime: it.mime, bytes: it.body.length }))
+      const meta = items.map(it => ({
+        file: it.file,
+        status: it.status,
+        ok: it.ok,
+        url: it.url,
+        mime: it.mime,
+        bytes: it.body.length,
+      }))
       await writeFn(join(options.outDir, '_index.json'), JSON.stringify(meta, null, 2))
     }
     return items

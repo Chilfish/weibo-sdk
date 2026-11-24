@@ -77,7 +77,9 @@ function normalizeMaxId(maxId?: number | string): number | undefined {
     : typeof maxId === 'string' && maxId.trim() !== ''
       ? Number(maxId)
       : Number.NaN
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined
+  return Number.isFinite(parsed) && parsed > 0
+    ? parsed
+    : undefined
 }
 
 /** 页码归一化：只接受 >= 1 的有限数；其余按「未指定」处理。 */
@@ -85,7 +87,9 @@ function normalizePage(page?: number): number | undefined {
   if (page === undefined || !Number.isFinite(page))
     return undefined
   const normalized = Math.floor(page)
-  return normalized >= 1 ? normalized : undefined
+  return normalized >= 1
+    ? normalized
+    : undefined
 }
 
 /** 翻页上限归一化：缺省 / 非有限数 = 不限；其余取非负整数。 */
@@ -102,7 +106,9 @@ function parseCursor(value: unknown): number {
     : typeof value === 'string' && value.trim() !== ''
       ? Number(value)
       : Number.NaN
-  return Number.isFinite(parsed) ? parsed : 0
+  return Number.isFinite(parsed)
+    ? parsed
+    : 0
 }
 
 /** `total_number` 实测可能缺失或为异常值；只接受有限的非负数。 */
@@ -112,7 +118,9 @@ function parseTotal(value: unknown): number | undefined {
     : typeof value === 'string' && value.trim() !== ''
       ? Number(value)
       : undefined
-  return parsed !== undefined && Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined
+  return parsed !== undefined && Number.isFinite(parsed) && parsed >= 0
+    ? parsed
+    : undefined
 }
 
 /** 组装上游参数：`max_id` 优先，其次 `page`，都不给则首屏。 */
@@ -121,7 +129,9 @@ function buildArgs(options: NotificationListOptions): MessageArgs {
   if (maxId !== undefined)
     return { max_id: maxId }
   const page = normalizePage(options.page)
-  return page !== undefined ? { page } : {}
+  return page !== undefined
+    ? { page }
+    : {}
 }
 
 interface RawPage<T> {

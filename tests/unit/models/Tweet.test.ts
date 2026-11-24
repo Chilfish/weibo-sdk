@@ -370,13 +370,18 @@ describe('tweet model normalization (mymblog)', () => {
 describe('isRawTweet guard (E2 contract hygiene)', () => {
   it('accepts objects with a string mblogid', () => {
     expect(isRawTweet({ mblogid: 'QqsYymYOS', text: 'hi' })).toBe(true)
-    expect(isRawTweet({ mblogid: 'x', retweeted_status: { mblogid: 'y' } })).toBe(true)
+    expect(isRawTweet({
+      mblogid: 'x',
+      retweeted_status: { mblogid: 'y' },
+    })).toBe(true)
   })
 
   it('rejects null, arrays, primitives and objects without string mblogid', () => {
     expect(isRawTweet(null)).toBe(false)
     expect(isRawTweet(undefined)).toBe(false)
-    expect(isRawTweet([{ mblogid: 'x' }])).toBe(false)
+    expect(isRawTweet([
+      { mblogid: 'x' },
+    ])).toBe(false)
     expect(isRawTweet('mblogid')).toBe(false)
     expect(isRawTweet(42)).toBe(false)
     expect(isRawTweet({})).toBe(false)

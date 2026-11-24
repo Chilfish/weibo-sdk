@@ -17,7 +17,10 @@ const MBLOG_ID = 'OgHLUyXYP'
 const MID = '5039815108333719'
 
 function createGuestSdk(): WeiboSDK {
-  return new WeiboSDK({ auth: 'guest', selfCheck: { mode: 'lazy' } })
+  return new WeiboSDK({
+    auth: 'guest',
+    selfCheck: { mode: 'lazy' },
+  })
 }
 
 /** 432 / 429 是上游限流，不是功能失败：记为 skip。 */

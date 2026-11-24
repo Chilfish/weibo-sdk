@@ -44,7 +44,9 @@ function parseProxyUrl(value: string): AxiosProxyConfig {
     protocol: parsed.protocol.replace(':', ''),
     host: parsed.hostname,
     port: parsed.port === ''
-      ? (parsed.protocol === 'https:' ? 443 : 80)
+      ? (parsed.protocol === 'https:'
+          ? 443
+          : 80)
       : Number.parseInt(parsed.port),
     ...(parsed.username === '' && parsed.password === ''
       ? {}
@@ -105,14 +107,22 @@ export function axiosTransport(options: AxiosTransportOptions = {}): WeiboTransp
         url: request.url,
         headers: { ...request.headers },
         params: request.query,
-        data: request.method === 'POST' ? request.body : undefined,
+        data: request.method === 'POST'
+          ? request.body
+          : undefined,
         timeout: request.timeoutMs,
         signal: request.signal,
         validateStatus: () => true,
-        ...(request.redirect === 'manual' ? { maxRedirects: 0 } : {}),
+        ...(request.redirect === 'manual'
+          ? { maxRedirects: 0 }
+          : {}),
         ...(request.proxy === undefined
           ? {}
-          : { proxy: request.proxy === false ? false : parseProxyUrl(request.proxy) }),
+          : {
+              proxy: request.proxy === false
+                ? false
+                : parseProxyUrl(request.proxy),
+            }),
       }
 
       try {
@@ -134,14 +144,18 @@ export function axiosTransport(options: AxiosTransportOptions = {}): WeiboTransp
             }
           }
           throw new TransportFailure(
-            isTimeoutError(error) ? 'timeout' : 'network',
+            isTimeoutError(error)
+              ? 'timeout'
+              : 'network',
             error.message,
             { cause: error },
           )
         }
         throw new TransportFailure(
           'network',
-          error instanceof Error ? error.message : String(error),
+          error instanceof Error
+            ? error.message
+            : String(error),
           { cause: error },
         )
       }

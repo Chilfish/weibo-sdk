@@ -14,7 +14,9 @@ import { capture } from '../capture/src/index'
 
 function flag(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`)
-  return index >= 0 ? process.argv[index + 1] : undefined
+  return index >= 0
+    ? process.argv[index + 1]
+    : undefined
 }
 
 function booleanFlag(name: string): boolean {
@@ -72,7 +74,11 @@ try {
   )
   execFileSync(
     process.execPath,
-    [join(process.cwd(), 'scripts', 'sanitize-raw.mjs'), rawFile, out],
+    [
+      join(process.cwd(), 'scripts', 'sanitize-raw.mjs'),
+      rawFile,
+      out,
+    ],
     { stdio: 'inherit' },
   )
 

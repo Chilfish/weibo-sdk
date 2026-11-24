@@ -4,8 +4,14 @@ import { defineEndpoint } from '../internal/EndpointSpec'
 import { MyCommentItemSchema } from './commentHistory'
 import { MyMBlogItemSchema } from './tweet'
 
-const IdSchema = z.union([z.string(), z.number()])
-const CursorSchema = z.union([z.number(), z.string()])
+const IdSchema = z.union([
+  z.string(),
+  z.number(),
+])
+const CursorSchema = z.union([
+  z.number(),
+  z.string(),
+])
 
 const NotificationUserSchema = z.object({
   id: IdSchema.optional(),

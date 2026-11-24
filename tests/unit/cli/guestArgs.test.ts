@@ -8,7 +8,9 @@ import { createSDK } from '~/cli/shared'
  *
  * 这里只构造 SDK（`selfCheck: 'lazy'`），不会发起任何网络请求。
  */
-const envFileSpy = vi.hoisted(() => ({ readEnvValue: vi.fn() }))
+const envFileSpy = vi.hoisted(() => ({
+  readEnvValue: vi.fn(),
+}))
 
 vi.mock('~/utils/envFile', () => ({
   readEnvValue: envFileSpy.readEnvValue,

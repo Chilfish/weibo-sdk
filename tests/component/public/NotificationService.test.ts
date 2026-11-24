@@ -26,9 +26,18 @@ function createService(handler: (cfg: AxiosRequestConfig) => unknown): Harness {
   })
   const service = new NotificationService(
     { cookie: 'SUB=abc', telemetry },
-    { transport, rateLimitService: new NoopRateLimitService() as any, telemetry },
+    {
+      transport,
+      rateLimitService: new NoopRateLimitService() as any,
+      telemetry,
+    },
   )
-  return { service, telemetry, requests, lastConfig: getLastConfig }
+  return {
+    service,
+    telemetry,
+    requests,
+    lastConfig: getLastConfig,
+  }
 }
 
 function byCursor(pages: Record<string, unknown>, empty: unknown) {
@@ -38,8 +47,14 @@ function byCursor(pages: Record<string, unknown>, empty: unknown) {
   }
 }
 
-const EMPTY_COMMENTS = { ok: 1, data: { comments: [], next_cursor: 0, total_number: 0 } }
-const EMPTY_ATTITUDES = { ok: 1, data: { attitudes: [], next_cursor: 0, total_number: 0 } }
+const EMPTY_COMMENTS = {
+  ok: 1,
+  data: { comments: [], next_cursor: 0, total_number: 0 },
+}
+const EMPTY_ATTITUDES = {
+  ok: 1,
+  data: { attitudes: [], next_cursor: 0, total_number: 0 },
+}
 
 describe('notification fixtures (D10)', () => {
   it.each(['message_cmt_p1.json', 'message_cmt_p2.json', 'message_cmt_end.json'])(

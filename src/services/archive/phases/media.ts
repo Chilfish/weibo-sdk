@@ -17,7 +17,9 @@ export async function* streamImages(runtime: ArchiveRuntime): AsyncGenerator<Arc
 
   while (pages < maxPages) {
     const raw = await runtime.runWithPolicy(
-      () => imagePageDep(uid, cursor === undefined ? {} : { sinceId: cursor }),
+      () => imagePageDep(uid, cursor === undefined
+        ? {}
+        : { sinceId: cursor }),
       { stage: 'images', source: 'image', page: pages + 1 },
       runtime.imagesErrorPolicy,
     )
@@ -36,7 +38,12 @@ export async function* streamImages(runtime: ArchiveRuntime): AsyncGenerator<Arc
       seen.add(asset.id)
 
       const mblogId = asset.sourceMblogId ?? asset.sourceTweetId ?? asset.id
-      await options.onRaw?.(rawItem, { uid, source: 'image', mblogId, page: pages + 1 })
+      await options.onRaw?.(rawItem, {
+        uid,
+        source: 'image',
+        mblogId,
+        page: pages + 1,
+      })
 
       cp.phase = 'images'
       cp.page = undefined
@@ -81,7 +88,9 @@ export async function* streamVideos(runtime: ArchiveRuntime): AsyncGenerator<Arc
 
   while (pages < maxPages) {
     const raw = await runtime.runWithPolicy(
-      () => videoPageDep(uid, cursor === undefined ? {} : { cursor }),
+      () => videoPageDep(uid, cursor === undefined
+        ? {}
+        : { cursor }),
       { stage: 'videos', source: 'video', page: pages + 1 },
       runtime.videosErrorPolicy,
     )
@@ -100,7 +109,12 @@ export async function* streamVideos(runtime: ArchiveRuntime): AsyncGenerator<Arc
       seen.add(asset.id)
 
       const mblogId = rawItem.mblogid
-      await options.onRaw?.(rawItem, { uid, source: 'video', mblogId, page: pages + 1 })
+      await options.onRaw?.(rawItem, {
+        uid,
+        source: 'video',
+        mblogId,
+        page: pages + 1,
+      })
 
       cp.phase = 'videos'
       cp.page = undefined

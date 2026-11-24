@@ -26,13 +26,25 @@ function createService(responses: Record<number, unknown>): Harness {
   const { transport, getLastConfig } = createFakeAxios(async (cfg) => {
     const page = Number(cfg.params?.page ?? 1)
     requested.push(page)
-    return responses[page] ?? { ok: 1, data: { max: page, total_number: 0, data: null } }
+    return responses[page] ?? {
+      ok: 1,
+      data: { max: page, total_number: 0, data: null },
+    }
   })
   const service = new TweetService(
     { cookie: 'SUB=abc', telemetry },
-    { transport, rateLimitService: new NoopRateLimitService() as any, telemetry },
+    {
+      transport,
+      rateLimitService: new NoopRateLimitService() as any,
+      telemetry,
+    },
   )
-  return { service, telemetry, requested, lastConfig: getLastConfig }
+  return {
+    service,
+    telemetry,
+    requested,
+    lastConfig: getLastConfig,
+  }
 }
 
 describe('likers fixture (D8)', () => {

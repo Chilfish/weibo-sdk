@@ -18,7 +18,12 @@ interface Candidate {
 }
 
 function invalid(message: string, field: string, value?: unknown): InvalidConfigError {
-  return new InvalidConfigError(message, { field, ...(value === undefined ? {} : { value }) })
+  return new InvalidConfigError(message, {
+    field,
+    ...(value === undefined
+      ? {}
+      : { value }),
+  })
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -27,18 +32,24 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function generatedAtOf(file: ArchiveFile): number {
   const parsed = Date.parse(file.generatedAt ?? '')
-  return Number.isFinite(parsed) ? parsed : 0
+  return Number.isFinite(parsed)
+    ? parsed
+    : 0
 }
 
 function uidOf(file: ArchiveFile): string {
   const uid = file.query?.uid ?? file.user?.id
-  return uid === undefined || uid === null ? '' : String(uid)
+  return uid === undefined || uid === null
+    ? ''
+    : String(uid)
 }
 
 /** 归档记录的稳定主键；旧文件可能只在 tweet 上带 id。 */
 function recordId(record: ArchivedTweet): string {
   const id = record.mblogId || record.tweet?.mblogId || record.tweet?.id
-  return id === undefined ? '' : String(id)
+  return id === undefined
+    ? ''
+    : String(id)
 }
 
 function mediaCount(record: ArchivedTweet): number {
@@ -60,7 +71,9 @@ function compareCandidates(a: Candidate, b: Candidate): number {
   if (text !== 0)
     return text
   const generated = generatedAtOf(b.input) - generatedAtOf(a.input)
-  return generated !== 0 ? generated : a.order - b.order
+  return generated !== 0
+    ? generated
+    : a.order - b.order
 }
 
 /** 按 id 并集：保序、重复项递归合并楼中楼。没有 id 的项原样追加。 */
@@ -85,7 +98,10 @@ function mergeComments(groups: ITweetComment[][]): ITweetComment[] {
     }
   }
 
-  return [...order.map(id => byId.get(id)!), ...idless]
+  return [
+    ...order.map(id => byId.get(id)!),
+    ...idless,
+  ]
 }
 
 function mergeReplies(
@@ -102,14 +118,20 @@ function mergeComment(a: ITweetComment, b: ITweetComment): ITweetComment {
   const totalReplies = Math.max(a.totalReplies ?? 0, b.totalReplies ?? 0)
   return {
     ...a,
-    ...(replies === undefined ? {} : { replies }),
-    ...(totalReplies > 0 ? { totalReplies } : {}),
+    ...(replies === undefined
+      ? {}
+      : { replies }),
+    ...(totalReplies > 0
+      ? { totalReplies }
+      : {}),
   }
 }
 
 function compareReposts(a: ITweet, b: ITweet): number {
   const media = (b.media?.length ?? 0) - (a.media?.length ?? 0)
-  return media !== 0 ? media : (b.text?.length ?? 0) - (a.text?.length ?? 0)
+  return media !== 0
+    ? media
+    : (b.text?.length ?? 0) - (a.text?.length ?? 0)
 }
 
 function mergeReposts(groups: ITweet[][]): ITweet[] {
@@ -135,12 +157,18 @@ function mergeReposts(groups: ITweet[][]): ITweet[] {
     }
   }
 
-  return [...order.map(id => byId.get(id)!), ...idless]
+  return [
+    ...order.map(id => byId.get(id)!),
+    ...idless,
+  ]
 }
 
 function mergeRecord(candidates: Candidate[]): ArchivedTweet {
   const base = [...candidates].sort(compareCandidates)[0]
-  const ordered = [base, ...candidates.filter(candidate => candidate !== base)]
+  const ordered = [
+    base,
+    ...candidates.filter(candidate => candidate !== base),
+  ]
   const id = recordId(base.record)
 
   const comments = mergeComments(ordered.map(candidate => candidate.record.comments ?? []))
@@ -154,7 +182,11 @@ function mergeRecord(candidates: Candidate[]): ArchivedTweet {
     source: base.record.source ?? 'timeline',
     tweet: base.record.tweet,
     comments,
-    ...(reposts.length === 0 ? {} : { reposts: mergeReposts(reposts) }),
+    ...(reposts.length === 0
+      ? {}
+      : {
+          reposts: mergeReposts(reposts),
+        }),
   }
 }
 
@@ -200,7 +232,10 @@ function mergeRange(files: ArchiveFile[]): ArchiveRange {
       until = range.until
   }
 
-  return { since: { ...since }, until: { ...until } }
+  return {
+    since: { ...since },
+    until: { ...until },
+  }
 }
 
 function assertArchiveFile(value: unknown, index: number): asserts value is ArchiveFile {
@@ -242,7 +277,11 @@ function upgradeArchiveFile(file: ArchiveFile): ArchiveFile {
     tweets: file.tweets.map(record => ({
       ...record,
       tweet: migrateTweet(record.tweet),
-      ...(record.reposts === undefined ? {} : { reposts: record.reposts.map(migrateTweet) }),
+      ...(record.reposts === undefined
+        ? {}
+        : {
+            reposts: record.reposts.map(migrateTweet),
+          }),
     })),
   }
 }
@@ -276,7 +315,9 @@ export function mergeArchiveFiles(
     throw invalid('Cannot merge archives without a uid.', 'uid')
 
   const latest = archives.reduce((current, file) =>
-    generatedAtOf(file) >= generatedAtOf(current) ? file : current)
+    generatedAtOf(file) >= generatedAtOf(current)
+      ? file
+      : current)
   const user = latest.user ?? archives.find(file => file.user)?.user
   if (!user)
     throw invalid('Cannot merge archives without user information.', 'user')
@@ -310,8 +351,13 @@ export function mergeArchiveFiles(
     }
   })
 
-  const tweets = [...groups.entries()]
-    .map(([id, candidates]) => ({ id, record: mergeRecord(candidates) }))
+  const tweets = [
+    ...groups.entries(),
+  ]
+    .map(([id, candidates]) => ({
+      id,
+      record: mergeRecord(candidates),
+    }))
     .sort((a, b) => {
       const timeA = parseArchiveCreatedAt(a.record.tweet?.createdAt ?? '') ?? 0
       const timeB = parseArchiveCreatedAt(b.record.tweet?.createdAt ?? '') ?? 0
@@ -334,7 +380,9 @@ export function mergeArchiveFiles(
       includeComments: archives.every(item => item.query?.includeComments !== false),
       includeReplies: archives.every(item => item.query?.includeReplies !== false),
       includeReposts: archives.every(item => item.query?.includeReposts !== false),
-      commentOrder: latest.query?.commentOrder === 'hot' ? 'hot' : 'time',
+      commentOrder: latest.query?.commentOrder === 'hot'
+        ? 'hot'
+        : 'time',
     },
     user,
     stats: {

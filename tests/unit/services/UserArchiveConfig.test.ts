@@ -165,7 +165,10 @@ describe('validateUserArchiveResume', () => {
       validateUserArchiveResume(metaFrom(config), other)
     }
     catch (error) {
-      expect(error).toMatchObject({ code: 'RESUME_MISMATCH', context: { field: 'resume', mismatch: 'until' } })
+      expect(error).toMatchObject({
+        code: 'RESUME_MISMATCH',
+        context: { field: 'resume', mismatch: 'until' },
+      })
     }
   })
 
@@ -178,13 +181,25 @@ describe('validateUserArchiveResume', () => {
   it('differentSlicePlan_throws', () => {
     const config = buildUserArchiveConfig(UID, { ...BASE })
     const meta = metaFrom(config)
-    meta.slices = [{ index: 0, key: 'other', since: 1, until: 2 }]
+    meta.slices = [
+      {
+        index: 0,
+        key: 'other',
+        since: 1,
+        until: 2,
+      },
+    ]
     expect(() => validateUserArchiveResume(meta, config)).toThrow(/slice plan/)
   })
 
   it('mergeOnlyChecksUid', () => {
     const config = buildUserArchiveConfig(UID, { ...BASE })
-    const other = buildUserArchiveConfig(UID, { since: '2025-02-01', until: '2025-02-28', sliceDays: 0, includeReposts: true })
+    const other = buildUserArchiveConfig(UID, {
+      since: '2025-02-01',
+      until: '2025-02-28',
+      sliceDays: 0,
+      includeReposts: true,
+    })
     expect(() => validateUserArchiveResume(metaFrom(config), other, 'merge')).not.toThrow()
 
     const foreign = buildUserArchiveConfig('999', { ...BASE })

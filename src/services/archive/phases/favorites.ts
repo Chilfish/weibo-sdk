@@ -26,7 +26,12 @@ export async function* streamFavorites(runtime: ArchiveRuntime): AsyncGenerator<
       break
 
     for (const item of list) {
-      await options.onRaw?.(item, { uid, source: 'favorite', mblogId: item.mblogid, page: currentPage })
+      await options.onRaw?.(item, {
+        uid,
+        source: 'favorite',
+        mblogId: item.mblogid,
+        page: currentPage,
+      })
 
       cp.phase = 'favorites'
       cp.page = undefined

@@ -27,7 +27,12 @@ function setup(
   const { transport, getLastConfig } = createFakeAxios(handler)
   const fetcher = new TestFetcherService(
     { cookie: 'SUB=abc', ...config },
-    { transport, rateLimitService: { acquire: async () => {} } as any },
+    {
+      transport,
+      rateLimitService: {
+        acquire: async () => {},
+      } as any,
+    },
   )
   return { fetcher, getLastConfig }
 }
@@ -35,7 +40,11 @@ function setup(
 function fakeAxiosError(status: number): Error {
   const error = new Error(`HTTP ${status}`) as Error & Record<string, unknown>
   error.isAxiosError = true
-  error.response = { status, data: { ok: 0 }, headers: {} }
+  error.response = {
+    status,
+    data: { ok: 0 },
+    headers: {},
+  }
   return error
 }
 
@@ -56,7 +65,10 @@ describe('fetcherService proxy', () => {
     const getProxy = vi.fn(async (context: { attempt: number }) => `http://proxy${context.attempt}.local:8080`)
     let calls = 0
     const { fetcher } = setup(
-      { proxy: { getProxy }, retry: { retries: 1, baseDelayMs: 0 } },
+      {
+        proxy: { getProxy },
+        retry: { retries: 1, baseDelayMs: 0 },
+      },
       async () => {
         calls += 1
         if (calls === 1)

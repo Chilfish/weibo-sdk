@@ -36,7 +36,14 @@ const SHAPE_RULES: Array<[ApiShape, RegExp]> = [
   ['utility', /^(?:build|format|normalize|parse|mid|diff|migrate|render|is)/],
 ]
 
-const SHAPE_ORDER: ApiShape[] = ['options', 'progress', 'runtime', 'extension', 'utility', 'model']
+const SHAPE_ORDER: ApiShape[] = [
+  'options',
+  'progress',
+  'runtime',
+  'extension',
+  'utility',
+  'model',
+]
 
 const SHAPE_LABELS: Record<ApiShape, string> = {
   options: '选项类型（Options）',
@@ -122,7 +129,9 @@ export function validateMethodTiers(methods: PublicMethod[], evolving: string[])
 }
 
 function kindOf(checker: ts.TypeChecker, symbol: ts.Symbol): string {
-  const resolved = (symbol.getFlags() & ts.SymbolFlags.Alias) ? checker.getAliasedSymbol(symbol) : symbol
+  const resolved = (symbol.getFlags() & ts.SymbolFlags.Alias)
+    ? checker.getAliasedSymbol(symbol)
+    : symbol
   const flags = resolved.getFlags()
   for (const [flag, name] of KIND_NAMES) {
     if (flags & flag)
@@ -138,7 +147,10 @@ function loadProgram(): { program: ts.Program, checker: ts.TypeChecker } {
   const config = ts.readConfigFile(configPath, ts.sys.readFile)
   const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, ROOT)
   const program = ts.createProgram([ENTRY], parsed.options)
-  return { program, checker: program.getTypeChecker() }
+  return {
+    program,
+    checker: program.getTypeChecker(),
+  }
 }
 
 function collectExports(): ExportInfo[] {
@@ -157,7 +169,11 @@ function collectExports(): ExportInfo[] {
       const file = declaration
         ? path.relative(ROOT, declaration.getSourceFile().fileName).replaceAll('\\', '/')
         : ''
-      return { name: symbol.getName(), kind: kindOf(checker, symbol), file }
+      return {
+        name: symbol.getName(),
+        kind: kindOf(checker, symbol),
+        file,
+      }
     })
     .sort((a, b) => a.name.localeCompare(b.name))
 }
@@ -171,7 +187,9 @@ function listMode(exports: ExportInfo[]): void {
     groups.set(group, list)
   }
 
-  for (const [group, items] of [...groups.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+  for (const [group, items] of [
+    ...groups.entries(),
+  ].sort(([a], [b]) => a.localeCompare(b))) {
     console.log(`\n## ${group} (${items.length})`)
     for (const item of items)
       console.log(`${item.name}\t${item.kind}`)
@@ -226,7 +244,9 @@ function classMembers(file: string, className: string, methodsOnly = false): str
         continue
       if (methodsOnly && !ts.isMethodDeclaration(member))
         continue
-      const modifiers = ts.canHaveModifiers(member) ? (ts.getModifiers(member) ?? []) : []
+      const modifiers = ts.canHaveModifiers(member)
+        ? (ts.getModifiers(member) ?? [])
+        : []
       if (modifiers.some(modifier => modifier.kind === ts.SyntaxKind.PrivateKeyword || modifier.kind === ts.SyntaxKind.ProtectedKeyword || modifier.kind === ts.SyntaxKind.StaticKeyword))
         continue
 
@@ -379,8 +399,13 @@ function main(): void {
       .sort()
     const next: ApiSurfaceConfig = {
       schemaVersion: 2,
-      tiers: { stable, evolving: [...evolving].sort() },
-      allowStablePatternExceptions: [...(config.allowStablePatternExceptions ?? [])].sort(),
+      tiers: {
+        stable,
+        evolving: [...evolving].sort(),
+      },
+      allowStablePatternExceptions: [
+        ...(config.allowStablePatternExceptions ?? []),
+      ].sort(),
       methodTiers: { evolving: evolvingMethods },
       serviceDocs: config.serviceDocs,
     }

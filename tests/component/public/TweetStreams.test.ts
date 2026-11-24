@@ -29,7 +29,10 @@ function createService(handler: Parameters<typeof createFakeAxios>[0]) {
   const { transport, getLastConfig } = createFakeAxios(handler)
   const service = new TweetService(
     { cookie: 'SUB=abc' },
-    { transport, rateLimitService: new NoopRateLimitService() as any },
+    {
+      transport,
+      rateLimitService: new NoopRateLimitService() as any,
+    },
   )
   return { service, getLastConfig }
 }
@@ -40,10 +43,26 @@ describe('tweet streams', () => {
     const { service, getLastConfig } = createService(async (config) => {
       expect(config.url).toBe('https://weibo.com/ajax/statuses/buildComments')
       if (config.params.max_id === undefined) {
-        return { ok: 1, data: [mkComment('C1'), mkComment('C2')], total_number: 3, max_id: 111 }
+        return {
+          ok: 1,
+          data: [
+            mkComment('C1'),
+            mkComment('C2'),
+          ],
+          total_number: 3,
+          max_id: 111,
+        }
       }
       expect(config.params.max_id).toBe(111)
-      return { ok: 1, data: [mkComment('C2'), mkComment('C3')], total_number: 3, max_id: 0 }
+      return {
+        ok: 1,
+        data: [
+          mkComment('C2'),
+          mkComment('C3'),
+        ],
+        total_number: 3,
+        max_id: 0,
+      }
     })
 
     const out: string[] = []
@@ -55,7 +74,12 @@ describe('tweet streams', () => {
 
     expect(out).toEqual(['C1', 'C2', 'C3'])
     expect(progress).toHaveLength(2)
-    expect(progress[0]).toMatchObject({ mblogId: 'M1', page: 1, processed: 2, total: 3 })
+    expect(progress[0]).toMatchObject({
+      mblogId: 'M1',
+      page: 1,
+      processed: 2,
+      total: 3,
+    })
     expect(getLastConfig()?.params.max_id).toBe(111)
   })
 
@@ -63,13 +87,36 @@ describe('tweet streams', () => {
     let calls = 0
     const { service } = createService(async () => {
       calls += 1
-      if (calls === 1)
-        return { ok: 1, data: Array.from({ length: 20 }, (_, i) => mkComment(`A${i}`)), total_number: 115, max_id: 111 }
-      if (calls === 2)
-        return { ok: 1, data: Array.from({ length: 19 }, (_, i) => mkComment(`B${i}`)), total_number: 115, max_id: 222 }
-      if (calls === 3)
-        return { ok: 1, data: Array.from({ length: 12 }, (_, i) => mkComment(`C${i}`)), total_number: 115, max_id: 333 }
-      return { ok: 1, data: [], total_number: 115, max_id: 444 }
+      if (calls === 1) {
+        return {
+          ok: 1,
+          data: Array.from({ length: 20 }, (_, i) => mkComment(`A${i}`)),
+          total_number: 115,
+          max_id: 111,
+        }
+      }
+      if (calls === 2) {
+        return {
+          ok: 1,
+          data: Array.from({ length: 19 }, (_, i) => mkComment(`B${i}`)),
+          total_number: 115,
+          max_id: 222,
+        }
+      }
+      if (calls === 3) {
+        return {
+          ok: 1,
+          data: Array.from({ length: 12 }, (_, i) => mkComment(`C${i}`)),
+          total_number: 115,
+          max_id: 333,
+        }
+      }
+      return {
+        ok: 1,
+        data: [],
+        total_number: 115,
+        max_id: 444,
+      }
     })
 
     const out: string[] = []
@@ -94,9 +141,24 @@ describe('tweet streams', () => {
           user: { id: 2, idstr: '2', screen_name: 'u' },
         }
       }
-      if (config.params.max_id === undefined)
-        return { ok: 1, data: [mkComment('C1')], total_number: 2, max_id: 111 }
-      return { ok: 1, data: [mkComment('C2')], total_number: 2, max_id: 0 }
+      if (config.params.max_id === undefined) {
+        return {
+          ok: 1,
+          data: [
+            mkComment('C1'),
+          ],
+          total_number: 2,
+          max_id: 111,
+        }
+      }
+      return {
+        ok: 1,
+        data: [
+          mkComment('C2'),
+        ],
+        total_number: 2,
+        max_id: 0,
+      }
     })
 
     const out: string[] = []
@@ -112,7 +174,14 @@ describe('tweet streams', () => {
     let calls = 0
     const { service } = createService(async () => {
       calls += 1
-      return { ok: 1, data: [mkComment(`C${calls}`)], total_number: 99, max_id: 777 }
+      return {
+        ok: 1,
+        data: [
+          mkComment(`C${calls}`),
+        ],
+        total_number: 99,
+        max_id: 777,
+      }
     })
 
     const out: string[] = []
@@ -127,9 +196,23 @@ describe('tweet streams', () => {
     const progress: any[] = []
     const { service } = createService(async (config) => {
       expect(config.url).toBe('https://weibo.com/ajax/statuses/repostTimeline')
-      if (config.params.page === 1)
-        return { ok: 1, data: [mkTweet('R1'), mkTweet('R2')], total_number: 3 }
-      return { ok: 1, data: [mkTweet('R3')], total_number: 3 }
+      if (config.params.page === 1) {
+        return {
+          ok: 1,
+          data: [
+            mkTweet('R1'),
+            mkTweet('R2'),
+          ],
+          total_number: 3,
+        }
+      }
+      return {
+        ok: 1,
+        data: [
+          mkTweet('R3'),
+        ],
+        total_number: 3,
+      }
     })
 
     const out: string[] = []
@@ -141,14 +224,25 @@ describe('tweet streams', () => {
 
     expect(out).toEqual(['R1', 'R2', 'R3'])
     expect(progress).toHaveLength(2)
-    expect(progress[1]).toMatchObject({ mblogId: 'M1', page: 2, processed: 3, total: 3 })
+    expect(progress[1]).toMatchObject({
+      mblogId: 'M1',
+      page: 2,
+      processed: 3,
+      total: 3,
+    })
   })
 
   it('streamReposts stops when upstream repeats the same page', async () => {
     let calls = 0
     const { service } = createService(async () => {
       calls += 1
-      return { ok: 1, data: [mkTweet('R1')], total_number: 100 }
+      return {
+        ok: 1,
+        data: [
+          mkTweet('R1'),
+        ],
+        total_number: 100,
+      }
     })
 
     const out: string[] = []
@@ -162,7 +256,10 @@ describe('tweet streams', () => {
   it('replies sends id=<root comment>/is_reply/fetch_level and streams second-level comments (D13)', async () => {
     const { service, getLastConfig } = createService(async () => ({
       ok: 1,
-      data: [mkComment('C1'), mkComment('C2')],
+      data: [
+        mkComment('C1'),
+        mkComment('C2'),
+      ],
       total_number: 2,
       max_id: 0,
     }))
@@ -184,10 +281,23 @@ describe('tweet streams', () => {
 
   it('streamReplies follows response max_id and stops at 0', async () => {
     const { service } = createService(async (config) => {
-      if (config.params.max_id === undefined)
-        return { ok: 1, data: Array.from({ length: 20 }, (_, i) => mkComment(`P1-${i}`)), total_number: 22, max_id: 111 }
+      if (config.params.max_id === undefined) {
+        return {
+          ok: 1,
+          data: Array.from({ length: 20 }, (_, i) => mkComment(`P1-${i}`)),
+          total_number: 22,
+          max_id: 111,
+        }
+      }
       expect(config.params.max_id).toBe(111)
-      return { ok: 1, data: [mkComment('P2-0')], total_number: 22, max_id: 0 }
+      return {
+        ok: 1,
+        data: [
+          mkComment('P2-0'),
+        ],
+        total_number: 22,
+        max_id: 0,
+      }
     })
 
     const out: string[] = []

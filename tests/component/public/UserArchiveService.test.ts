@@ -30,7 +30,9 @@ interface FakeOptions {
 }
 
 function createFakeDeps(overrides: FakeOptions = {}) {
-  const tweets = (overrides.tweets ?? [makeArchiveTweet('A')]).map(tweet => ({
+  const tweets = (overrides.tweets ?? [
+    makeArchiveTweet('A'),
+  ]).map(tweet => ({
     ...tweet,
     stats: {
       ...tweet.stats,
@@ -106,12 +108,26 @@ describe('userArchiveService', () => {
     const inlineReply = makeArchiveComment('r1')
     const fetchedReply = makeArchiveComment('r2')
     const { deps, calls } = createFakeDeps({
-      tweets: [makeArchiveTweet('A'), makeArchiveTweet('B')],
+      tweets: [
+        makeArchiveTweet('A'),
+        makeArchiveTweet('B'),
+      ],
       comments: {
-        A: [makeArchiveComment('c1', { replies: [inlineReply], totalReplies: 2 })],
+        A: [
+          makeArchiveComment('c1', {
+            replies: [inlineReply],
+            totalReplies: 2,
+          }),
+        ],
       },
-      replies: { c1: [inlineReply, fetchedReply] },
-      reposts: { A: [makeArchiveTweet('R')] },
+      replies: {
+        c1: [inlineReply, fetchedReply],
+      },
+      reposts: {
+        A: [
+          makeArchiveTweet('R'),
+        ],
+      },
     })
 
     const service = new UserArchiveService(deps)
@@ -121,7 +137,12 @@ describe('userArchiveService', () => {
     expect(result.file.tweets).toHaveLength(2)
     expect(result.file.tweets[0].comments[0].replies?.map(reply => reply.id)).toEqual(['r1', 'r2'])
     expect(result.file.tweets[0].reposts?.map(repost => repost.mblogId)).toEqual(['R'])
-    expect(result.summary).toMatchObject({ tweets: 2, comments: 1, replies: 2, errors: 0 })
+    expect(result.summary).toMatchObject({
+      tweets: 2,
+      comments: 1,
+      replies: 2,
+      errors: 0,
+    })
     expect(calls.enrich).toEqual(['A', 'B'])
     expect(calls.replies).toEqual(['c1'])
     expect(calls.reposts).toEqual(['A'])
@@ -129,7 +150,10 @@ describe('userArchiveService', () => {
 
   it('run_reportsEstimatedTotalAndCoverage', async () => {
     const { deps } = createFakeDeps({
-      tweets: [makeArchiveTweet('A'), makeArchiveTweet('B')],
+      tweets: [
+        makeArchiveTweet('A'),
+        makeArchiveTweet('B'),
+      ],
       total: 10,
     })
     const progress: UserArchiveProgress[] = []
@@ -145,7 +169,11 @@ describe('userArchiveService', () => {
 
   it('run_skipsCommentsWhenDisabled', async () => {
     const { deps, calls } = createFakeDeps({
-      comments: { A: [makeArchiveComment('c1')] },
+      comments: {
+        A: [
+          makeArchiveComment('c1'),
+        ],
+      },
     })
 
     const result = await new UserArchiveService(deps).run(UID, {
@@ -162,9 +190,20 @@ describe('userArchiveService', () => {
   it('run_doesNotExpandRepliesWhenDisabled', async () => {
     const { deps, calls } = createFakeDeps({
       comments: {
-        A: [makeArchiveComment('c1', { replies: [makeArchiveComment('r1')], totalReplies: 1 })],
+        A: [
+          makeArchiveComment('c1', {
+            replies: [
+              makeArchiveComment('r1'),
+            ],
+            totalReplies: 1,
+          }),
+        ],
       },
-      replies: { c1: [makeArchiveComment('r2')] },
+      replies: {
+        c1: [
+          makeArchiveComment('r2'),
+        ],
+      },
     })
 
     const result = await new UserArchiveService(deps).run(UID, {
@@ -177,13 +216,20 @@ describe('userArchiveService', () => {
   })
 
   it('run_recordsDetailFailureAsIssue', async () => {
-    const { deps } = createFakeDeps({ enrichError: new Error('boom') })
+    const { deps } = createFakeDeps({
+      enrichError: new Error('boom'),
+    })
 
     const result = await new UserArchiveService(deps).run(UID, OPTIONS)
 
     expect(result.complete).toBe(false)
     expect(result.file.errors).toHaveLength(1)
-    expect(result.file.errors[0]).toMatchObject({ stage: 'detail', code: 'UNKNOWN', message: 'boom', mblogId: 'A' })
+    expect(result.file.errors[0]).toMatchObject({
+      stage: 'detail',
+      code: 'UNKNOWN',
+      message: 'boom',
+      mblogId: 'A',
+    })
     // 详情失败时仍保留时间线里的简版微博。
     expect(result.file.tweets).toHaveLength(1)
   })
@@ -208,7 +254,9 @@ describe('userArchiveService', () => {
     expect(firstResult.complete).toBe(true)
     expect(first.calls.stream).toHaveLength(1)
 
-    const second = createFakeDeps({ streamError: new Error('should not be called') })
+    const second = createFakeDeps({
+      streamError: new Error('should not be called'),
+    })
     const secondResult = await new UserArchiveService(second.deps).run(UID, { ...OPTIONS, store })
 
     expect(secondResult.complete).toBe(true)
@@ -219,7 +267,15 @@ describe('userArchiveService', () => {
   it('stream_resumeReadsExistingRecordsByPage', async () => {
     const store = createMemoryUserArchiveStore()
     const first = createFakeDeps({
-      comments: { A: [makeArchiveComment('c1', { replies: [makeArchiveComment('r1')] })] },
+      comments: {
+        A: [
+          makeArchiveComment('c1', {
+            replies: [
+              makeArchiveComment('r1'),
+            ],
+          }),
+        ],
+      },
     })
     await new UserArchiveService(first.deps).run(UID, { ...OPTIONS, store })
 
@@ -231,7 +287,9 @@ describe('userArchiveService', () => {
       },
     }
 
-    const second = createFakeDeps({ streamError: new Error('should not be called') })
+    const second = createFakeDeps({
+      streamError: new Error('should not be called'),
+    })
     const events: string[] = []
     let summary: UserArchiveSummary | undefined
 
@@ -243,13 +301,26 @@ describe('userArchiveService', () => {
         summary = event.summary
     }
 
-    expect(events).toEqual(['meta', 'slice-start', 'slice-done', 'done'])
-    expect(summary).toMatchObject({ tweets: 1, comments: 1, replies: 1, errors: 0, complete: true })
+    expect(events).toEqual([
+      'meta',
+      'slice-start',
+      'slice-done',
+      'done',
+    ])
+    expect(summary).toMatchObject({
+      tweets: 1,
+      comments: 1,
+      replies: 1,
+      errors: 0,
+      complete: true,
+    })
   })
 
   it('stream_resumeRetriesStaleRecordsFromPages', async () => {
     const store = createMemoryUserArchiveStore()
-    const first = createFakeDeps({ enrichError: new Error('boom') })
+    const first = createFakeDeps({
+      enrichError: new Error('boom'),
+    })
     const firstResult = await new UserArchiveService(first.deps).run(UID, { ...OPTIONS, store })
     expect(firstResult.complete).toBe(false)
 
@@ -278,7 +349,9 @@ describe('userArchiveService', () => {
       store,
     })
 
-    const second = createFakeDeps({ streamError: new Error('should not be called') })
+    const second = createFakeDeps({
+      streamError: new Error('should not be called'),
+    })
     const result = await new UserArchiveService(second.deps).run(UID, { store })
 
     expect(result.complete).toBe(true)
@@ -300,16 +373,27 @@ describe('userArchiveService', () => {
       until: '2025-02-28',
       sliceDays: 0,
       store,
-    })).rejects.toMatchObject({ code: 'RESUME_MISMATCH', context: { field: 'resume', mismatch: 'until' } })
+    })).rejects.toMatchObject({
+      code: 'RESUME_MISMATCH',
+      context: { field: 'resume', mismatch: 'until' },
+    })
   })
 
   it('run_mergeResumeKeepsRecordsAndReplansRange', async () => {
     const store = createMemoryUserArchiveStore()
-    const first = createFakeDeps({ tweets: [makeArchiveTweet('A', '2025-01-15T00:00:00.000Z')] })
+    const first = createFakeDeps({
+      tweets: [
+        makeArchiveTweet('A', '2025-01-15T00:00:00.000Z'),
+      ],
+    })
     const firstResult = await new UserArchiveService(first.deps).run(UID, { ...OPTIONS, store })
     expect(firstResult.complete).toBe(true)
 
-    const second = createFakeDeps({ tweets: [makeArchiveTweet('B', '2025-02-15T00:00:00.000Z')] })
+    const second = createFakeDeps({
+      tweets: [
+        makeArchiveTweet('B', '2025-02-15T00:00:00.000Z'),
+      ],
+    })
     const result = await new UserArchiveService(second.deps).run(UID, {
       since: '2025-02-01',
       until: '2025-02-28',
@@ -336,7 +420,10 @@ describe('userArchiveService', () => {
 
     await expect(new UserArchiveService(deps).run('999', { resume: 'merge', store }))
       .rejects
-      .toMatchObject({ code: 'RESUME_MISMATCH', context: { mismatch: 'uid' } })
+      .toMatchObject({
+        code: 'RESUME_MISMATCH',
+        context: { mismatch: 'uid' },
+      })
   })
 
   it('run_guestModeThrowsConfigInvalid', async () => {
@@ -372,7 +459,13 @@ describe('userArchiveService', () => {
         expect(event.summary.complete).toBe(true)
     }
 
-    expect(events).toEqual(['meta', 'slice-start', 'record', 'slice-done', 'done'])
+    expect(events).toEqual([
+      'meta',
+      'slice-start',
+      'record',
+      'slice-done',
+      'done',
+    ])
     expect(slices).toHaveLength(1)
     expect(slices[0]).toMatch(/^s000-/)
   })

@@ -42,7 +42,9 @@ function sanitize(node, parentKey) {
         else out[k] = sanitizeString(v)
       }
       else if (typeof v === 'number' && lk === 'id' && v >= 1e12) {
-        out[k] = keepIds ? v : -1 // 长 ID number → -1（避免真实 ID 泄漏，与既有 fixture 一致）
+        out[k] = keepIds
+          ? v
+          : -1 // 长 ID number → -1（避免真实 ID 泄漏，与既有 fixture 一致）
       }
       else {
         out[k] = sanitize(v, k)

@@ -17,11 +17,17 @@ function mkRaw(mblogid: string, createdAt = 'now') {
 }
 
 function mkPage(items: unknown[], total = items.length) {
-  return { ok: 1, data: { since_id: '', list: items, total } }
+  return {
+    ok: 1,
+    data: { since_id: '', list: items, total },
+  }
 }
 
 function mkSearchPage(items: unknown[], total: number | string = items.length) {
-  return { ok: 1, data: { list: items, total } }
+  return {
+    ok: 1,
+    data: { list: items, total },
+  }
 }
 
 function ts(value: string): number {
@@ -47,7 +53,14 @@ function mkComment(id: string, opts: { text?: string, likes?: number, replies?: 
     text_raw: text,
     source: '来自 北京',
     like_counts: opts.likes ?? 3,
-    user: { id: 9, idstr: '9', screen_name: 'commenter', avatar_hd: '', verified: false, verified_type: 0 },
+    user: {
+      id: 9,
+      idstr: '9',
+      screen_name: 'commenter',
+      avatar_hd: '',
+      verified: false,
+      verified_type: 0,
+    },
     comments: opts.replies,
   }
 }
@@ -66,11 +79,23 @@ function createDeps(overrides?: Partial<ArchiveServiceDeps>): {
   const fetchRawSearchByDate = vi.fn()
   const fetchRawComments = vi.fn()
   const deps: ArchiveServiceDeps = {
-    tweets: { fetchRawUserTimelinePage: myMblog, fetchRawReposts, fetchRawSearchByDate, fetchRawComments },
+    tweets: {
+      fetchRawUserTimelinePage: myMblog,
+      fetchRawReposts,
+      fetchRawSearchByDate,
+      fetchRawComments,
+    },
     favorites: { fetchRawFavorites },
     ...overrides,
   }
-  return { deps, myMblog, fetchRawReposts, fetchRawFavorites, fetchRawSearchByDate, fetchRawComments }
+  return {
+    deps,
+    myMblog,
+    fetchRawReposts,
+    fetchRawFavorites,
+    fetchRawSearchByDate,
+    fetchRawComments,
+  }
 }
 
 async function collect(stream: AsyncIterableIterator<any>) {
@@ -83,15 +108,41 @@ async function collect(stream: AsyncIterableIterator<any>) {
 describe('archiveService', () => {
   it('chains timeline with inline reposts -> favorites and keeps checkpoint constant-size', async () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites } = createDeps()
-    mockTimelinePages(myMblog, [mkRaw('A'), mkRaw('B')])
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [mkRaw('R1')], total_number: 1, max_page: 1, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [mkRaw('F1')], total_number: 1 } })
+    mockTimelinePages(myMblog, [
+      mkRaw('A'),
+      mkRaw('B'),
+    ])
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [
+        mkRaw('R1'),
+      ],
+      total_number: 1,
+      max_page: 1,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: {
+        status: [
+          mkRaw('F1'),
+        ],
+        total_number: 1,
+      },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111') as any)
 
     // P1-2：转发紧跟所属 timeline item，不再有独立的 reposts 阶段
-    expect(items.map(i => i.source)).toEqual(['timeline', 'repost', 'timeline', 'repost', 'favorite'])
+    expect(items.map(i => i.source)).toEqual([
+      'timeline',
+      'repost',
+      'timeline',
+      'repost',
+      'favorite',
+    ])
     expect(items.map(i => i.mblogId)).toEqual(['A', 'R1', 'B', 'R1', 'F1'])
     // 每条归档 item 自带契约版本（K1 / P0-1 信封层，磁盘条目自描述）
     expect(items.map(i => i.schemaVersion)).toEqual([3, 3, 3, 3, 3])
@@ -129,7 +180,15 @@ describe('archiveService', () => {
       favoritesPage: 2,
     }
     myMblog.mockResolvedValue(mkPage([]))
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [mkRaw('F2')], total_number: 1 } })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: {
+        status: [
+          mkRaw('F2'),
+        ],
+        total_number: 1,
+      },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111', { checkpoint }) as any)
@@ -143,9 +202,22 @@ describe('archiveService', () => {
 
   it('resumes mid-timeline using lastTimelineMblogId', async () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites } = createDeps()
-    mockTimelinePages(myMblog, [mkRaw('A'), mkRaw('B')])
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    mockTimelinePages(myMblog, [
+      mkRaw('A'),
+      mkRaw('B'),
+    ])
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const checkpoint: ArchiveCheckpoint = {
       uid: '111',
@@ -164,9 +236,23 @@ describe('archiveService', () => {
 
   it('dedupes duplicate ids within a page', async () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites } = createDeps()
-    mockTimelinePages(myMblog, [mkRaw('A'), mkRaw('A'), mkRaw('B')])
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    mockTimelinePages(myMblog, [
+      mkRaw('A'),
+      mkRaw('A'),
+      mkRaw('B'),
+    ])
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111') as any)
@@ -177,9 +263,21 @@ describe('archiveService', () => {
   it('stops when upstream repeats the same page (page ignored)', async () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites } = createDeps()
     // 无论 page 多少都返回同一页 → 必须在第 2 次请求后停止
-    myMblog.mockResolvedValue(mkPage([mkRaw('A')]))
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    myMblog.mockResolvedValue(mkPage([
+      mkRaw('A'),
+    ]))
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111', { maxPagesPerPhase: 5 }) as any)
@@ -190,9 +288,21 @@ describe('archiveService', () => {
 
   it('produces schemaDigest structure snapshot for drift detection (A7)', async () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites } = createDeps()
-    mockTimelinePages(myMblog, [mkRaw('A')])
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    mockTimelinePages(myMblog, [
+      mkRaw('A'),
+    ])
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111') as any)
@@ -209,9 +319,29 @@ describe('archiveService', () => {
 
   it('delivers raw items via onRaw without adding raw to ArchiveItem (P1-9)', async () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites } = createDeps()
-    mockTimelinePages(myMblog, [mkRaw('A'), mkRaw('B')])
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [mkRaw('R1')], total_number: 1, max_page: 1, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [mkRaw('F1')], total_number: 1 } })
+    mockTimelinePages(myMblog, [
+      mkRaw('A'),
+      mkRaw('B'),
+    ])
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [
+        mkRaw('R1'),
+      ],
+      total_number: 1,
+      max_page: 1,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: {
+        status: [
+          mkRaw('F1'),
+        ],
+        total_number: 1,
+      },
+    })
 
     const calls: Array<{ raw: any, meta: any }> = []
     const service = new ArchiveService(deps)
@@ -221,12 +351,45 @@ describe('archiveService', () => {
       },
     }) as any)
 
-    expect(calls.map(c => c.meta.source)).toEqual(['timeline', 'repost', 'timeline', 'repost', 'favorite'])
-    expect(calls[0].meta).toEqual({ uid: '111', source: 'timeline', mblogId: 'A', page: 1 })
-    expect(calls[1].meta).toEqual({ uid: '111', source: 'repost', mblogId: 'R1', page: 1, parentMblogId: 'A' })
-    expect(calls[2].meta).toEqual({ uid: '111', source: 'timeline', mblogId: 'B', page: 1 })
-    expect(calls[3].meta).toEqual({ uid: '111', source: 'repost', mblogId: 'R1', page: 1, parentMblogId: 'B' })
-    expect(calls[4].meta).toEqual({ uid: '111', source: 'favorite', mblogId: 'F1', page: 1 })
+    expect(calls.map(c => c.meta.source)).toEqual([
+      'timeline',
+      'repost',
+      'timeline',
+      'repost',
+      'favorite',
+    ])
+    expect(calls[0].meta).toEqual({
+      uid: '111',
+      source: 'timeline',
+      mblogId: 'A',
+      page: 1,
+    })
+    expect(calls[1].meta).toEqual({
+      uid: '111',
+      source: 'repost',
+      mblogId: 'R1',
+      page: 1,
+      parentMblogId: 'A',
+    })
+    expect(calls[2].meta).toEqual({
+      uid: '111',
+      source: 'timeline',
+      mblogId: 'B',
+      page: 1,
+    })
+    expect(calls[3].meta).toEqual({
+      uid: '111',
+      source: 'repost',
+      mblogId: 'R1',
+      page: 1,
+      parentMblogId: 'B',
+    })
+    expect(calls[4].meta).toEqual({
+      uid: '111',
+      source: 'favorite',
+      mblogId: 'F1',
+      page: 1,
+    })
     expect(calls[1].raw.mblogid).toBe('R1')
 
     // 契约 §4.1：归档信封不新增 raw 字段
@@ -235,9 +398,21 @@ describe('archiveService', () => {
 
   it('surfaces onRaw errors instead of silently dropping raw', async () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites } = createDeps()
-    mockTimelinePages(myMblog, [mkRaw('A')])
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    mockTimelinePages(myMblog, [
+      mkRaw('A'),
+    ])
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const service = new ArchiveService(deps)
 
@@ -251,8 +426,13 @@ describe('archiveService', () => {
   it('honors includeReposts=false to skip inline reposts', async () => {
     const { deps, fetchRawReposts, fetchRawFavorites } = createDeps()
     const { fetchRawUserTimelinePage: myMblog } = deps.tweets as any
-    mockTimelinePages(myMblog, [mkRaw('A')])
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    mockTimelinePages(myMblog, [
+      mkRaw('A'),
+    ])
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111', { includeReposts: false }) as any)
@@ -268,14 +448,30 @@ describe('archiveService', () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites } = createDeps()
     // page=1 → [A]；page=2 → [B]；page=3 → 空（到底）
     myMblog.mockImplementation((_uid, page) => {
-      if (page === 1)
-        return Promise.resolve(mkPage([mkRaw('A')]))
-      if (page === 2)
-        return Promise.resolve(mkPage([mkRaw('B')]))
+      if (page === 1) {
+        return Promise.resolve(mkPage([
+          mkRaw('A'),
+        ]))
+      }
+      if (page === 2) {
+        return Promise.resolve(mkPage([
+          mkRaw('B'),
+        ]))
+      }
       return Promise.resolve(mkPage([]))
     })
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111', { maxPagesPerPhase: 3 }) as any)
@@ -295,29 +491,65 @@ describe('archiveService', () => {
 
     // mymblog 只翻到 2 条，但 total=5 → 必须继续日期切片
     myMblog.mockImplementation((_uid, page) => {
-      if (page === 1)
-        return Promise.resolve(mkPage([mkRaw('A', '2026-10-19T00:00:00+08:00'), mkRaw('B', '2026-10-18T00:00:00+08:00')], 5))
+      if (page === 1) {
+        return Promise.resolve(mkPage([
+          mkRaw('A', '2026-10-19T00:00:00+08:00'),
+          mkRaw('B', '2026-10-18T00:00:00+08:00'),
+        ], 5))
+      }
       return Promise.resolve(mkPage([], 5))
     })
     fetchRawSearchByDate.mockImplementation((_uid, options) => {
       expect(options.starttime).toBe(since)
       expect(options.endtime).toBe(B - 1)
-      if (options.page === 1)
-        return Promise.resolve(mkSearchPage([mkRaw('C', '2026-10-17T00:00:00+08:00'), mkRaw('D', '2026-10-16T00:00:00+08:00')], '3'))
-      return Promise.resolve(mkSearchPage([mkRaw('E', '2026-10-15T00:00:00+08:00')], 3))
+      if (options.page === 1) {
+        return Promise.resolve(mkSearchPage([
+          mkRaw('C', '2026-10-17T00:00:00+08:00'),
+          mkRaw('D', '2026-10-16T00:00:00+08:00'),
+        ], '3'))
+      }
+      return Promise.resolve(mkSearchPage([
+        mkRaw('E', '2026-10-15T00:00:00+08:00'),
+      ], 3))
     })
     fetchRawReposts.mockImplementation((id: string) =>
       id === 'C'
-        ? Promise.resolve({ ok: 1, data: [mkRaw('RC')], total_number: 1, max_page: 1, next_cursor: 0, empty_tip: '' })
-        : Promise.resolve({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' }),
+        ? Promise.resolve({
+            ok: 1,
+            data: [
+              mkRaw('RC'),
+            ],
+            total_number: 1,
+            max_page: 1,
+            next_cursor: 0,
+            empty_tip: '',
+          })
+        : Promise.resolve({
+            ok: 1,
+            data: [],
+            total_number: 0,
+            max_page: 0,
+            next_cursor: 0,
+            empty_tip: '',
+          }),
     )
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111', { since }) as any)
 
     expect(items.map(i => i.mblogId)).toEqual(['A', 'B', 'C', 'RC', 'D', 'E'])
-    expect(items.map(i => i.source)).toEqual(['timeline', 'timeline', 'timeline', 'repost', 'timeline', 'timeline'])
+    expect(items.map(i => i.source)).toEqual([
+      'timeline',
+      'timeline',
+      'timeline',
+      'repost',
+      'timeline',
+      'timeline',
+    ])
 
     // 切片内沿用同一套 page 翻页；checkpoint 记录 slice 游标
     expect(fetchRawSearchByDate.mock.calls.map(c => c[1].page)).toEqual([1, 2])
@@ -333,12 +565,26 @@ describe('archiveService', () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites, fetchRawSearchByDate } = createDeps()
     const since = ts('2026-10-01T00:00:00+08:00')
     myMblog.mockImplementation((_uid, page) => {
-      if (page === 1)
-        return Promise.resolve(mkPage([mkRaw('A', '2026-10-19T00:00:00+08:00'), mkRaw('B', '2026-10-18T00:00:00+08:00')], 2))
+      if (page === 1) {
+        return Promise.resolve(mkPage([
+          mkRaw('A', '2026-10-19T00:00:00+08:00'),
+          mkRaw('B', '2026-10-18T00:00:00+08:00'),
+        ], 2))
+      }
       return Promise.resolve(mkPage([], 2))
     })
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111', { since }) as any)
@@ -352,8 +598,12 @@ describe('archiveService', () => {
     const B = ts('2026-10-18T00:00:00+08:00')
     const since = ts('2026-01-01T00:00:00+08:00')
     myMblog.mockImplementation((_uid, page) => {
-      if (page === 1)
-        return Promise.resolve(mkPage([mkRaw('A', '2026-10-19T00:00:00+08:00'), mkRaw('B', '2026-10-18T00:00:00+08:00')], 5))
+      if (page === 1) {
+        return Promise.resolve(mkPage([
+          mkRaw('A', '2026-10-19T00:00:00+08:00'),
+          mkRaw('B', '2026-10-18T00:00:00+08:00'),
+        ], 5))
+      }
       return Promise.resolve(mkPage([], 5))
     })
 
@@ -364,21 +614,35 @@ describe('archiveService', () => {
         // 30 天窗口太密 → 触发对半缩小
         expect(options.endtime).toBe(B - 1)
         expect(options.starttime).toBe(B - 30 * 24 * 60 * 60)
-        return Promise.resolve(mkSearchPage([mkRaw('C', '2026-10-10T00:00:00+08:00')], 1000))
+        return Promise.resolve(mkSearchPage([
+          mkRaw('C', '2026-10-10T00:00:00+08:00'),
+        ], 1000))
       }
       if (call === 2) {
         // 缩小到 15 天后处理同一区间
         expect(options.endtime).toBe(B - 1)
         expect(options.starttime).toBe(B - 15 * 24 * 60 * 60)
-        return Promise.resolve(mkSearchPage([mkRaw('C', '2026-10-10T00:00:00+08:00')], 100))
+        return Promise.resolve(mkSearchPage([
+          mkRaw('C', '2026-10-10T00:00:00+08:00'),
+        ], 100))
       }
       if (call === 3)
         return Promise.resolve(mkSearchPage([], 100))
       // 更早的区间为空 → 直接跨过（adaptive window 会放大）
       return Promise.resolve(mkSearchPage([], 0))
     })
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111', { since }) as any)
@@ -403,14 +667,35 @@ describe('archiveService', () => {
       lastTimelineMblogId: 'C',
     }
     fetchRawSearchByDate.mockImplementation((_uid, options) => {
-      if (options.page === 1)
-        return Promise.resolve(mkSearchPage([mkRaw('A'), mkRaw('B'), mkRaw('C'), mkRaw('D')], 4))
-      if (options.page === 2)
-        return Promise.resolve(mkSearchPage([mkRaw('C'), mkRaw('D'), mkRaw('E')], 4))
+      if (options.page === 1) {
+        return Promise.resolve(mkSearchPage([
+          mkRaw('A'),
+          mkRaw('B'),
+          mkRaw('C'),
+          mkRaw('D'),
+        ], 4))
+      }
+      if (options.page === 2) {
+        return Promise.resolve(mkSearchPage([
+          mkRaw('C'),
+          mkRaw('D'),
+          mkRaw('E'),
+        ], 4))
+      }
       return Promise.resolve(mkSearchPage([], 4))
     })
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111', { checkpoint, since }) as any)
@@ -426,21 +711,44 @@ describe('archiveService', () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites, fetchRawSearchByDate } = createDeps()
     const since = ts('2026-10-01T00:00:00+08:00')
     myMblog.mockImplementation((_uid, page) => {
-      if (page === 1)
-        return Promise.resolve(mkPage([mkRaw('A', '2026-10-19T00:00:00+08:00'), mkRaw('B', '2026-10-18T00:00:00+08:00')], 5))
+      if (page === 1) {
+        return Promise.resolve(mkPage([
+          mkRaw('A', '2026-10-19T00:00:00+08:00'),
+          mkRaw('B', '2026-10-18T00:00:00+08:00'),
+        ], 5))
+      }
       return Promise.resolve(mkPage([], 5))
     })
     fetchRawSearchByDate.mockImplementation((_uid, options) => {
-      if (options.page === 1)
-        return Promise.resolve(mkSearchPage([mkRaw('C', '2026-10-17T00:00:00+08:00')], 100))
-      if (options.page === 2)
-        return Promise.resolve(mkSearchPage([mkRaw('D', '2026-10-16T00:00:00+08:00')], 100))
-      if (options.page === 3)
-        return Promise.resolve(mkSearchPage([mkRaw('E', '2026-10-18T00:00:00+08:00')], 100))
+      if (options.page === 1) {
+        return Promise.resolve(mkSearchPage([
+          mkRaw('C', '2026-10-17T00:00:00+08:00'),
+        ], 100))
+      }
+      if (options.page === 2) {
+        return Promise.resolve(mkSearchPage([
+          mkRaw('D', '2026-10-16T00:00:00+08:00'),
+        ], 100))
+      }
+      if (options.page === 3) {
+        return Promise.resolve(mkSearchPage([
+          mkRaw('E', '2026-10-18T00:00:00+08:00'),
+        ], 100))
+      }
       return Promise.resolve(mkSearchPage([], 100))
     })
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111', { since }) as any)
@@ -456,16 +764,34 @@ describe('archiveService', () => {
 
     let page2Calls = 0
     fetchRawSearchByDate.mockImplementation((_uid, options) => {
-      if (options.page === 1)
-        return Promise.resolve(mkSearchPage([mkRaw('B', '2026-10-17T00:00:00+08:00')], 2))
+      if (options.page === 1) {
+        return Promise.resolve(mkSearchPage([
+          mkRaw('B', '2026-10-17T00:00:00+08:00'),
+        ], 2))
+      }
       page2Calls += 1
       // 第一次 page=2 被另一个窗口的查询覆盖：日期与 total 都不属于当前切片。
-      if (page2Calls === 1)
-        return Promise.resolve(mkSearchPage([mkRaw('X', '2026-10-25T00:00:00+08:00')], 5))
-      return Promise.resolve(mkSearchPage([mkRaw('C', '2026-10-16T00:00:00+08:00')], 2))
+      if (page2Calls === 1) {
+        return Promise.resolve(mkSearchPage([
+          mkRaw('X', '2026-10-25T00:00:00+08:00'),
+        ], 5))
+      }
+      return Promise.resolve(mkSearchPage([
+        mkRaw('C', '2026-10-16T00:00:00+08:00'),
+      ], 2))
     })
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111', {
@@ -487,15 +813,30 @@ describe('archiveService', () => {
 
     let page2Calls = 0
     fetchRawSearchByDate.mockImplementation((_uid, options) => {
-      if (options.page === 1)
-        return Promise.resolve(mkSearchPage([mkRaw('B', '2026-10-17T00:00:00+08:00')], 2))
+      if (options.page === 1) {
+        return Promise.resolve(mkSearchPage([
+          mkRaw('B', '2026-10-17T00:00:00+08:00'),
+        ], 2))
+      }
       page2Calls += 1
       if (page2Calls === 1)
         return Promise.resolve(mkSearchPage([], 0))
-      return Promise.resolve(mkSearchPage([mkRaw('C', '2026-10-16T00:00:00+08:00')], 2))
+      return Promise.resolve(mkSearchPage([
+        mkRaw('C', '2026-10-16T00:00:00+08:00'),
+      ], 2))
     })
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111', {
@@ -513,12 +854,27 @@ describe('archiveService', () => {
     const since = ts('2026-10-01T00:00:00+08:00')
 
     fetchRawSearchByDate.mockImplementation((_uid, options) => {
-      if (options.page === 1)
-        return Promise.resolve(mkSearchPage([mkRaw('B', '2026-10-17T00:00:00+08:00')], 2))
-      return Promise.resolve(mkSearchPage([mkRaw('X', '2026-10-25T00:00:00+08:00')], 5))
+      if (options.page === 1) {
+        return Promise.resolve(mkSearchPage([
+          mkRaw('B', '2026-10-17T00:00:00+08:00'),
+        ], 2))
+      }
+      return Promise.resolve(mkSearchPage([
+        mkRaw('X', '2026-10-25T00:00:00+08:00'),
+      ], 5))
     })
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const service = new ArchiveService(deps)
     const error = await collect(service.streamArchive('111', {
@@ -539,10 +895,22 @@ describe('archiveService', () => {
     fetchRawSearchByDate.mockImplementation((_uid, options) => {
       expect(options.endtime).toBe(until)
       expect(options.starttime).toBe(since)
-      return Promise.resolve(mkSearchPage([mkRaw('C', '2026-10-17T00:00:00+08:00')], 1))
+      return Promise.resolve(mkSearchPage([
+        mkRaw('C', '2026-10-17T00:00:00+08:00'),
+      ], 1))
     })
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111', {
@@ -557,8 +925,13 @@ describe('archiveService', () => {
 
   it('throws when timelineSource=search but fetchRawSearchByDate is unavailable', async () => {
     const { deps } = createDeps({
-      tweets: { fetchRawUserTimelinePage: vi.fn(), fetchRawReposts: vi.fn() },
-      favorites: { fetchRawFavorites: vi.fn() },
+      tweets: {
+        fetchRawUserTimelinePage: vi.fn(),
+        fetchRawReposts: vi.fn(),
+      },
+      favorites: {
+        fetchRawFavorites: vi.fn(),
+      },
     })
     const service = new ArchiveService(deps)
     await expect(collect(service.streamArchive('111', { timelineSource: 'search' }) as any))
@@ -574,9 +947,22 @@ describe('archiveService', () => {
         events.push(event)
       }),
     }
-    mockTimelinePages(myMblog, [mkRaw('A'), mkRaw('B')])
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    mockTimelinePages(myMblog, [
+      mkRaw('A'),
+      mkRaw('B'),
+    ])
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const progress: any[] = []
     const service = new ArchiveService(deps)
@@ -609,13 +995,28 @@ describe('archiveService', () => {
 
   it('skips a failed repost page and keeps archiving the rest (P1-4)', async () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites } = createDeps()
-    mockTimelinePages(myMblog, [mkRaw('A'), mkRaw('B')])
+    mockTimelinePages(myMblog, [
+      mkRaw('A'),
+      mkRaw('B'),
+    ])
     fetchRawReposts.mockImplementation((id: string) => {
       if (id === 'A')
         return Promise.reject(new NetworkRequestError('repost page down'))
-      return Promise.resolve({ ok: 1, data: [mkRaw('RB')], total_number: 1, max_page: 1, next_cursor: 0, empty_tip: '' })
+      return Promise.resolve({
+        ok: 1,
+        data: [
+          mkRaw('RB'),
+        ],
+        total_number: 1,
+        max_page: 1,
+        next_cursor: 0,
+        empty_tip: '',
+      })
     })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const errors: any[] = []
     const service = new ArchiveService(deps)
@@ -637,16 +1038,30 @@ describe('archiveService', () => {
 
   it('retries a retryable repost failure when onItemError returns retry (P1-4)', async () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites } = createDeps()
-    mockTimelinePages(myMblog, [mkRaw('A')])
+    mockTimelinePages(myMblog, [
+      mkRaw('A'),
+    ])
     let first = true
     fetchRawReposts.mockImplementation(() => {
       if (first) {
         first = false
         return Promise.reject(new NetworkRequestError('temporary'))
       }
-      return Promise.resolve({ ok: 1, data: [mkRaw('R')], total_number: 1, max_page: 1, next_cursor: 0, empty_tip: '' })
+      return Promise.resolve({
+        ok: 1,
+        data: [
+          mkRaw('R'),
+        ],
+        total_number: 1,
+        max_page: 1,
+        next_cursor: 0,
+        empty_tip: '',
+      })
     })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const onItemError = vi.fn(() => 'retry' as const)
     const service = new ArchiveService(deps)
@@ -659,9 +1074,14 @@ describe('archiveService', () => {
 
   it('aborts on repost failure when policy is abort (P1-4)', async () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites } = createDeps()
-    mockTimelinePages(myMblog, [mkRaw('A')])
+    mockTimelinePages(myMblog, [
+      mkRaw('A'),
+    ])
     fetchRawReposts.mockRejectedValue(new NetworkRequestError('down'))
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const service = new ArchiveService(deps)
     await expect(collect(service.streamArchive('111', { repostErrorPolicy: 'abort' }) as any))
@@ -671,16 +1091,37 @@ describe('archiveService', () => {
 
   it('fetches and normalizes comments into tweet.comments (P1-6)', async () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites, fetchRawComments } = createDeps()
-    mockTimelinePages(myMblog, [mkRaw('A')])
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [mkRaw('F')], total_number: 1 } })
+    mockTimelinePages(myMblog, [
+      mkRaw('A'),
+    ])
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: {
+        status: [
+          mkRaw('F'),
+        ],
+        total_number: 1,
+      },
+    })
     fetchRawComments.mockImplementation((_id: string, options: { maxId?: number }) => {
       if (options.maxId === undefined) {
         return Promise.resolve({
           ok: 1,
           data: [
             mkComment('c1', { text: 'hello', likes: 7 }),
-            mkComment('c2', { replies: [mkComment('r1')] }),
+            mkComment('c2', {
+              replies: [
+                mkComment('r1'),
+              ],
+            }),
           ],
           total_number: 3,
           max_id: 111,
@@ -688,7 +1129,9 @@ describe('archiveService', () => {
       }
       return Promise.resolve({
         ok: 1,
-        data: [mkComment('c3')],
+        data: [
+          mkComment('c3'),
+        ],
         total_number: 3,
         max_id: 0,
       })
@@ -716,9 +1159,23 @@ describe('archiveService', () => {
 
   it('prefetches per-item requests within a page without reordering output', async () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites, fetchRawComments } = createDeps()
-    mockTimelinePages(myMblog, [mkRaw('A'), mkRaw('B'), mkRaw('C')])
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    mockTimelinePages(myMblog, [
+      mkRaw('A'),
+      mkRaw('B'),
+      mkRaw('C'),
+    ])
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const started: string[] = []
     const releases = new Map<string, () => void>()
@@ -727,7 +1184,9 @@ describe('archiveService', () => {
       return new Promise((resolve) => {
         releases.set(id, () => resolve({
           ok: 1,
-          data: [mkComment(`c-${id}`)],
+          data: [
+            mkComment(`c-${id}`),
+          ],
           total_number: 1,
           max_id: 0,
         }))
@@ -766,9 +1225,22 @@ describe('archiveService', () => {
 
   it('does not look ahead when concurrency is 1', async () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites, fetchRawComments } = createDeps()
-    mockTimelinePages(myMblog, [mkRaw('A'), mkRaw('B')])
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    mockTimelinePages(myMblog, [
+      mkRaw('A'),
+      mkRaw('B'),
+    ])
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     const started: string[] = []
     const releases = new Map<string, () => void>()
@@ -777,7 +1249,9 @@ describe('archiveService', () => {
       return new Promise((resolve) => {
         releases.set(id, () => resolve({
           ok: 1,
-          data: [mkComment(`c-${id}`)],
+          data: [
+            mkComment(`c-${id}`),
+          ],
           total_number: 1,
           max_id: 0,
         }))
@@ -807,14 +1281,33 @@ describe('archiveService', () => {
 
   it('starts the first repost page together with the parent comments', async () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites, fetchRawComments } = createDeps()
-    mockTimelinePages(myMblog, [mkRaw('A')])
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    mockTimelinePages(myMblog, [
+      mkRaw('A'),
+    ])
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     let releaseComments!: () => void
     fetchRawComments.mockImplementation(() => new Promise((resolve) => {
-      releaseComments = () => resolve({ ok: 1, data: [mkComment('c1')], total_number: 1, max_id: 0 })
+      releaseComments = () => resolve({
+        ok: 1,
+        data: [
+          mkComment('c1'),
+        ],
+        total_number: 1,
+        max_id: 0,
+      })
     }))
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
 
     const service = new ArchiveService(deps)
     const iterator = service.streamArchive('111', { includeComments: true })[Symbol.asyncIterator]()
@@ -832,9 +1325,21 @@ describe('archiveService', () => {
 
   it('continues without comments when comment fetch fails (P1-6/P1-4)', async () => {
     const { deps, myMblog, fetchRawReposts, fetchRawFavorites, fetchRawComments } = createDeps()
-    mockTimelinePages(myMblog, [mkRaw('A')])
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    mockTimelinePages(myMblog, [
+      mkRaw('A'),
+    ])
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
     fetchRawComments.mockRejectedValue(new NetworkRequestError('comments down'))
 
     const errors: any[] = []
@@ -853,8 +1358,13 @@ describe('archiveService', () => {
 
   it('throws when includeComments=true but comments dependency is missing', async () => {
     const { deps } = createDeps({
-      tweets: { fetchRawUserTimelinePage: vi.fn(), fetchRawReposts: vi.fn() },
-      favorites: { fetchRawFavorites: vi.fn() },
+      tweets: {
+        fetchRawUserTimelinePage: vi.fn(),
+        fetchRawReposts: vi.fn(),
+      },
+      favorites: {
+        fetchRawFavorites: vi.fn(),
+      },
     })
     const service = new ArchiveService(deps)
     await expect(collect(service.streamArchive('111', { includeComments: true }) as any))
@@ -875,8 +1385,18 @@ describe('archiveService', () => {
         mkRaw(`M${(page - 1) * perPage + index}`, '2026-10-19T00:00:00+08:00'))
       return Promise.resolve(mkPage(items, total))
     })
-    fetchRawReposts.mockResolvedValue({ ok: 1, data: [], total_number: 0, max_page: 0, next_cursor: 0, empty_tip: '' })
-    fetchRawFavorites.mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } })
+    fetchRawReposts.mockResolvedValue({
+      ok: 1,
+      data: [],
+      total_number: 0,
+      max_page: 0,
+      next_cursor: 0,
+      empty_tip: '',
+    })
+    fetchRawFavorites.mockResolvedValue({
+      ok: 1,
+      data: { status: [], total_number: 0 },
+    })
 
     let lastProcessed = 0
     const service = new ArchiveService(deps)

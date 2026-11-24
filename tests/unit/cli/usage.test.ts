@@ -39,7 +39,9 @@ describe('renderCliUsage', () => {
   })
 
   it('renders the declared options of a leaf command', async () => {
-    const usage = await renderCliUsage(tweetDetail, { meta: { name: 'tweet' } })
+    const usage = await renderCliUsage(tweetDetail, {
+      meta: { name: 'tweet' },
+    })
 
     expect(usage).toContain('tweet detail')
     expect(usage).toContain('--full')

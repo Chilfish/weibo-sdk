@@ -574,7 +574,11 @@ export class ArchiveService {
           let count = 0
           for await (const item of this.streamArchive(uid, {
             ...streamOptions,
-            ...(getIncremental?.(uid) === undefined ? {} : { incremental: getIncremental(uid) }),
+            ...(getIncremental?.(uid) === undefined
+              ? {}
+              : {
+                  incremental: getIncremental(uid),
+                }),
             checkpoint: getCheckpoint?.(uid),
           })) {
             count += 1
@@ -585,7 +589,9 @@ export class ArchiveService {
         }
         catch (error) {
           const action = (await onUserError?.(uid, error)) ?? 'abort'
-          const retryable = error instanceof WeiboSDKError ? error.retryable : false
+          const retryable = error instanceof WeiboSDKError
+            ? error.retryable
+            : false
           if (action === 'retry' && retryable && attempt < maxRetries) {
             attempt += 1
             continue

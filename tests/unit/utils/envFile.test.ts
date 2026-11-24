@@ -51,7 +51,9 @@ describe('getCookie', () => {
   })
 
   it('missing .env yields an empty cookie', () => {
-    expect(getCookie({ 'env-file': join(tmpdir(), 'weibo-sdk-no-such-file.env') })).toBe('')
+    expect(getCookie({
+      'env-file': join(tmpdir(), 'weibo-sdk-no-such-file.env'),
+    })).toBe('')
   })
 
   it('resolves a Netscape cookie file path from .env', () => {

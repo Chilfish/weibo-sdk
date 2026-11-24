@@ -236,14 +236,24 @@ async function runNodeChecks() {
   const push = (name, fn) => {
     try {
       const value = fn()
-      checks.push({ name, pass: value === true, detail: String(value) })
+      checks.push({
+        name,
+        pass: value === true,
+        detail: String(value),
+      })
     }
     catch (error) {
-      checks.push({ name, pass: false, detail: String((error && error.stack) || error) })
+      checks.push({
+        name,
+        pass: false,
+        detail: String((error && error.stack) || error),
+      })
     }
   }
 
-  const defaultTarget = entry => typeof entry === 'string' ? entry : entry?.default
+  const defaultTarget = entry => typeof entry === 'string'
+    ? entry
+    : entry?.default
 
   push('package.json#exports["."] -> ./dist/index.mjs', () => defaultTarget(pkg.exports['.']) === './dist/index.mjs')
   push('package.json#exports["./cli"] -> ./dist/cli.mjs', () => defaultTarget(pkg.exports['./cli']) === './dist/cli.mjs')
@@ -334,10 +344,14 @@ async function runBrowserSmoke(port) {
   if (!keepOpen)
     await runAgentBrowser(['close'])
 
-  if (title === 'SMOKE:PASS')
+  if (title === 'SMOKE:PASS') {
     log('✔ browser smoke: PASS')
-  else
-    fail(`✖ browser smoke: ${title ? `page reported ${title}` : 'TIMEOUT (page never reported SMOKE:PASS/FAIL)'}`)
+  }
+  else {
+    fail(`✖ browser smoke: ${title
+      ? `page reported ${title}`
+      : 'TIMEOUT (page never reported SMOKE:PASS/FAIL)'}`)
+  }
 }
 
 async function main() {
@@ -345,8 +359,11 @@ async function main() {
   log('▸ node / package.json exports checks')
 
   const nodeChecks = await runNodeChecks()
-  for (const check of nodeChecks)
-    log(`  ${check.pass ? '✔' : '✖'} ${check.name}${check.pass ? '' : ` — ${check.detail}`}`)
+  for (const check of nodeChecks) {
+    log(`  ${check.pass ? '✔' : '✖'} ${check.name}${check.pass
+      ? ''
+      : ` — ${check.detail}`}`)
+  }
 
   if (!nodeChecks.every(check => check.pass))
     fail('✖ node-side checks failed')

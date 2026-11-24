@@ -101,16 +101,26 @@ function readJsonpData(body: unknown): Record<string, unknown> | undefined {
 
 function readTid(body: unknown): string | undefined {
   const tid = readJsonpData(body)?.tid
-  return typeof tid === 'string' && tid !== '' ? tid : undefined
+  return typeof tid === 'string' && tid !== ''
+    ? tid
+    : undefined
 }
 
 function readSub(body: unknown, cookieName: 'sub' | 'subp'): string | undefined {
   const value = readJsonpData(body)?.[cookieName]
-  return typeof value === 'string' && value !== '' ? value : undefined
+  return typeof value === 'string' && value !== ''
+    ? value
+    : undefined
 }
 
 function buildGuestCookie(sub: string, subp: string | undefined): string {
-  return [`SUB=${sub}`, subp === undefined ? undefined : `SUBP=${subp}`, WEIBOCN_FROM]
+  return [
+    `SUB=${sub}`,
+    subp === undefined
+      ? undefined
+      : `SUBP=${subp}`,
+    WEIBOCN_FROM,
+  ]
     .filter((part): part is string => part !== undefined)
     .join('; ')
 }
@@ -173,7 +183,9 @@ export class GuestTokenService {
       )
     }
     this.fetch = deps.fetch ?? defaultGuestFetch()
-    this.clock = deps.clock ?? { now: () => Date.now() }
+    this.clock = deps.clock ?? {
+      now: () => Date.now(),
+    }
     this.issuer = deps.issuer ?? 'mobile'
     this.presetToken = presetToken
     this.telemetry = deps.telemetry
@@ -287,9 +299,15 @@ export class GuestTokenService {
         issuer: this.issuer,
         duration_ms: this.clock.now() - startAt,
         refreshed,
-        error_name: error instanceof Error ? error.name : typeof error,
-        error_message: error instanceof Error ? error.message : String(error),
-        ...(error instanceof RateLimitError ? { status: error.context?.status as number } : {}),
+        error_name: error instanceof Error
+          ? error.name
+          : typeof error,
+        error_message: error instanceof Error
+          ? error.message
+          : String(error),
+        ...(error instanceof RateLimitError
+          ? { status: error.context?.status as number }
+          : {}),
       })
       throw error
     }

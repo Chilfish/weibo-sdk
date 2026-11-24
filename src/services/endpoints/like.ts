@@ -3,7 +3,10 @@ import { z } from 'zod'
 import { defineEndpoint } from '../internal/EndpointSpec'
 import { PicInfoSchema } from './tweet'
 
-const IdSchema = z.union([z.string(), z.number()])
+const IdSchema = z.union([
+  z.string(),
+  z.number(),
+])
 
 const LikeUserSchema = z.object({
   id: IdSchema.optional(),

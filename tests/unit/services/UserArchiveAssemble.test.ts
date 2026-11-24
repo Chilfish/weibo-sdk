@@ -21,7 +21,14 @@ function makeMeta(config = makeConfig()): UserArchiveMeta {
     schema: 'weibo-user-archive-journal/v2',
     createdAt: '2025-02-01T00:00:00.000Z',
     config,
-    slices: [{ index: 0, key: 's000', since: config.range.since.unix, until: config.range.until.unix }],
+    slices: [
+      {
+        index: 0,
+        key: 's000',
+        since: config.range.since.unix,
+        until: config.range.until.unix,
+      },
+    ],
     user: makeArchiveUser(UID),
   }
 }
@@ -53,7 +60,9 @@ function makeRecord(
         media: [],
       },
       comments: options.comments ?? [],
-      ...(options.raw === undefined ? {} : { raw: options.raw }),
+      ...(options.raw === undefined
+        ? {}
+        : { raw: options.raw }),
     },
     issues: options.issues ?? [],
   }
@@ -61,14 +70,21 @@ function makeRecord(
 
 describe('dedupeUserArchiveRecords', () => {
   it('keepsEntryWithFewerIssues', () => {
-    const noisy = makeRecord('A', { issues: [{ stage: 'detail', code: 'X', message: 'x' }] })
+    const noisy = makeRecord('A', {
+      issues: [
+        { stage: 'detail', code: 'X', message: 'x' },
+      ],
+    })
     const clean = makeRecord('A')
     expect(dedupeUserArchiveRecords([noisy, clean])).toEqual([clean])
   })
 
   it('sameIssues_keepsLaterEntry', () => {
     const first = makeRecord('A')
-    const second = { ...makeRecord('A'), slice: 'later' }
+    const second = {
+      ...makeRecord('A'),
+      slice: 'later',
+    }
     expect(dedupeUserArchiveRecords([first, second])).toEqual([second])
   })
 })
@@ -76,7 +92,12 @@ describe('dedupeUserArchiveRecords', () => {
 describe('assembleUserArchive', () => {
   it('dedupesSortsAndComputesStats', () => {
     const comments = [
-      makeArchiveComment('c1', { replies: [makeArchiveComment('r1'), makeArchiveComment('r2')] }),
+      makeArchiveComment('c1', {
+        replies: [
+          makeArchiveComment('r1'),
+          makeArchiveComment('r2'),
+        ],
+      }),
     ]
     const { file, summary, complete } = assembleUserArchive({
       meta: makeMeta(),
@@ -89,17 +110,32 @@ describe('assembleUserArchive', () => {
     })
 
     expect(file.tweets.map(tweet => tweet.mblogId)).toEqual(['new', 'old'])
-    expect(summary).toMatchObject({ tweets: 2, comments: 1, replies: 2, errors: 0, complete: true })
+    expect(summary).toMatchObject({
+      tweets: 2,
+      comments: 1,
+      replies: 2,
+      errors: 0,
+      complete: true,
+    })
     expect(complete).toBe(true)
     expect(file.query).toMatchObject({ uid: UID, includeComments: true, includeReposts: false })
   })
 
   it('collectsAndDedupesIssues', () => {
-    const shared = { stage: 'comments' as const, code: 'UNKNOWN', message: 'boom', mblogId: 'A' }
+    const shared = {
+      stage: 'comments' as const,
+      code: 'UNKNOWN',
+      message: 'boom',
+      mblogId: 'A',
+    }
     const extra = { stage: 'timeline' as const, code: 'UNKNOWN', message: 'enum' }
     const { file, summary, complete } = assembleUserArchive({
       meta: makeMeta(),
-      records: [makeRecord('A', { issues: [shared] })],
+      records: [
+        makeRecord('A', {
+          issues: [shared],
+        }),
+      ],
       issues: [shared, extra],
     })
 
@@ -133,7 +169,11 @@ describe('assembleUserArchive', () => {
   it('stripsLegacyRaw', () => {
     const { file } = assembleUserArchive({
       meta: makeMeta(),
-      records: [makeRecord('A', { raw: { big: true } })],
+      records: [
+        makeRecord('A', {
+          raw: { big: true },
+        }),
+      ],
       issues: [],
     })
     expect('raw' in file.tweets[0]).toBe(false)

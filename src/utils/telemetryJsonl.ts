@@ -83,7 +83,9 @@ export interface ArchiveProgressSummary {
 }
 
 function truncate(value: string, maxValueLength: number): string {
-  return value.length > maxValueLength ? `${value.slice(0, maxValueLength)}…` : value
+  return value.length > maxValueLength
+    ? `${value.slice(0, maxValueLength)}…`
+    : value
 }
 
 /**
@@ -102,14 +104,19 @@ function toPrimitive(value: unknown, maxValueLength: number): TelemetryPrimitive
   if (value === null)
     return null
 
-  if (value instanceof Date)
-    return truncate(Number.isNaN(value.getTime()) ? 'Invalid Date' : value.toISOString(), maxValueLength)
+  if (value instanceof Date) {
+    return truncate(Number.isNaN(value.getTime())
+      ? 'Invalid Date'
+      : value.toISOString(), maxValueLength)
+  }
 
   switch (typeof value) {
     case 'string':
       return truncate(value, maxValueLength)
     case 'number':
-      return Number.isFinite(value) ? value : null
+      return Number.isFinite(value)
+        ? value
+        : null
     case 'boolean':
       return value
     case 'bigint':
@@ -264,7 +271,9 @@ function round1(value: number): number {
 }
 
 function formatPercent(percent: number): string {
-  return Number.isInteger(percent) ? String(percent) : percent.toFixed(1)
+  return Number.isInteger(percent)
+    ? String(percent)
+    : percent.toFixed(1)
 }
 
 /**
@@ -279,12 +288,16 @@ function formatPercent(percent: number): string {
  * @returns 摘要（`phase` / `processed` / `total?` / `remaining?` / `percent?` / `text`）；纯函数，不抛错
  */
 export function formatArchiveProgress(event: ArchiveProgressEvent): ArchiveProgressSummary {
-  const phase = typeof event.phase === 'string' && event.phase.length > 0 ? event.phase : 'unknown'
+  const phase = typeof event.phase === 'string' && event.phase.length > 0
+    ? event.phase
+    : 'unknown'
   const processed = toCount(event.processed) ?? 0
   const total = toCount(event.total)
   const explicitRemaining = toCount(event.remaining)
 
-  const remaining = explicitRemaining ?? (total === undefined ? undefined : Math.max(0, total - processed))
+  const remaining = explicitRemaining ?? (total === undefined
+    ? undefined
+    : Math.max(0, total - processed))
   const percent = total === undefined
     ? undefined
     : total === 0
@@ -298,9 +311,15 @@ export function formatArchiveProgress(event: ArchiveProgressEvent): ArchiveProgr
   return {
     phase,
     processed,
-    ...(total === undefined ? {} : { total }),
-    ...(remaining === undefined ? {} : { remaining }),
-    ...(percent === undefined ? {} : { percent }),
+    ...(total === undefined
+      ? {}
+      : { total }),
+    ...(remaining === undefined
+      ? {}
+      : { remaining }),
+    ...(percent === undefined
+      ? {}
+      : { percent }),
     text,
   }
 }

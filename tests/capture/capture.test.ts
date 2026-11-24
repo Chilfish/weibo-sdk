@@ -25,11 +25,16 @@ function makeDeps(t: ReturnType<typeof makeTransport>) {
   const deps = {
     findFreePort: async () => 9222,
     spawnChrome: vi.fn<(path: string, args: string[]) => ReturnType<typeof import('../../capture/src/chrome').spawnChrome>>(
-      () => ({ kill: () => {} }) as unknown as ReturnType<typeof import('../../capture/src/chrome').spawnChrome>,
+      () => ({
+        kill: () => {},
+      }) as unknown as ReturnType<typeof import('../../capture/src/chrome').spawnChrome>,
     ),
     waitForEndpoint: async () => {},
     getPageWsUrl: async () => 'ws://fake',
-    connect: async () => ({ cdp: t.cdp, close: () => {} }),
+    connect: async () => ({
+      cdp: t.cdp,
+      close: () => {},
+    }),
     writeFile: vi.fn(),
     mkdir: vi.fn(),
   } satisfies CaptureDeps
@@ -53,19 +58,36 @@ describe('capture', () => {
     const deps = makeDeps(t)
     t.setResponse('Network.getResponseBody', { body: '{"ok":1,"data":{"list":[1]}}' })
 
-    const p = capture({ uid: '123', cookie: 'SUB=abc', seconds: 3, outDir: 'out' }, deps)
+    const p = capture({
+      uid: '123',
+      cookie: 'SUB=abc',
+      seconds: 3,
+      outDir: 'out',
+    }, deps)
     await flush() // 推进到 sleep 挂起
     t.cdp.dispatch({
       method: 'Network.responseReceived',
-      params: { requestId: 'r1', response: { url: 'https://weibo.com/ajax/profile/info?uid=123', status: 200, mimeType: 'application/json' } },
+      params: {
+        requestId: 'r1',
+        response: { url: 'https://weibo.com/ajax/profile/info?uid=123', status: 200, mimeType: 'application/json' },
+      },
     })
     await vi.advanceTimersByTimeAsync(3000)
     await flush()
     const items = await p
 
     expect(items).toHaveLength(1)
-    expect(items[0]).toMatchObject({ url: expect.stringContaining('profile/info'), status: 200, ok: 1 })
-    expect(items[0].json).toEqual({ ok: 1, data: { list: [1] } })
+    expect(items[0]).toMatchObject({
+      url: expect.stringContaining('profile/info'),
+      status: 200,
+      ok: 1,
+    })
+    expect(items[0].json).toEqual({
+      ok: 1,
+      data: {
+        list: [1],
+      },
+    })
     expect(deps.writeFile).toHaveBeenCalledWith(expect.stringContaining('001_ajax_profile_info_u123.json'), expect.stringContaining('"ok":1'))
     expect(deps.writeFile).toHaveBeenCalledWith(expect.stringContaining('_index.json'), expect.stringContaining('profile/info'))
     expect(deps.spawnChrome).toHaveBeenCalledOnce()
@@ -77,9 +99,20 @@ describe('capture', () => {
     const deps = makeDeps(t)
     t.setResponse('Network.getResponseBody', { body: '{"ok":-100,"msg":"风控"}' })
 
-    const p = capture({ uid: '1', cookie: 'SUB=abc', seconds: 2, outDir: 'out' }, deps)
+    const p = capture({
+      uid: '1',
+      cookie: 'SUB=abc',
+      seconds: 2,
+      outDir: 'out',
+    }, deps)
     await flush()
-    t.cdp.dispatch({ method: 'Network.responseReceived', params: { requestId: 'r1', response: { url: 'https://weibo.com/ajax/band', status: 200 } } })
+    t.cdp.dispatch({
+      method: 'Network.responseReceived',
+      params: {
+        requestId: 'r1',
+        response: { url: 'https://weibo.com/ajax/band', status: 200 },
+      },
+    })
     await vi.advanceTimersByTimeAsync(2000)
     await flush()
     const items = await p
@@ -96,7 +129,13 @@ describe('capture', () => {
 
     const p = capture({ uid: '1', cookie: 'SUB=abc', seconds: 1 }, deps)
     await flush()
-    t.cdp.dispatch({ method: 'Network.responseReceived', params: { requestId: 'r1', response: { url: 'https://weibo.com/ajax/x', status: 200 } } })
+    t.cdp.dispatch({
+      method: 'Network.responseReceived',
+      params: {
+        requestId: 'r1',
+        response: { url: 'https://weibo.com/ajax/x', status: 200 },
+      },
+    })
     await vi.advanceTimersByTimeAsync(1000)
     await flush()
     const items = await p

@@ -181,7 +181,9 @@ function clampNumber(value: number | undefined, fallback: number, min: number, m
 }
 
 function booleanOr(value: boolean | undefined, fallback: boolean): boolean {
-  return typeof value === 'boolean' ? value : fallback
+  return typeof value === 'boolean'
+    ? value
+    : fallback
 }
 
 function resolveInclude(values?: MediaType[]): ReadonlySet<MediaType> {
@@ -216,7 +218,9 @@ function tryParseUrl(input: string): URL | undefined {
 }
 
 function resolveReferer(value?: string): string {
-  const referer = typeof value === 'string' && value.trim() !== '' ? value.trim() : 'https://weibo.com/'
+  const referer = typeof value === 'string' && value.trim() !== ''
+    ? value.trim()
+    : 'https://weibo.com/'
   const parsed = tryParseUrl(referer)
   if (parsed === undefined || (parsed.protocol !== 'http:' && parsed.protocol !== 'https:')) {
     throw new InvalidConfigError(`Media download referer must be an http(s) URL: ${referer}`, {
@@ -280,10 +284,16 @@ function errorDescription(error: unknown): {
   error_level?: WeiboSDKError['level']
   error_retryable?: boolean
 } {
-  const weiboError = error instanceof WeiboSDKError ? error : undefined
+  const weiboError = error instanceof WeiboSDKError
+    ? error
+    : undefined
   return {
-    error_name: error instanceof Error ? error.name : typeof error,
-    error_message: error instanceof Error ? error.message : String(error),
+    error_name: error instanceof Error
+      ? error.name
+      : typeof error,
+    error_message: error instanceof Error
+      ? error.message
+      : String(error),
     error_code: weiboError?.code,
     error_level: weiboError?.level,
     error_retryable: weiboError?.retryable,
@@ -291,7 +301,9 @@ function errorDescription(error: unknown): {
 }
 
 function errorRecord(item: Extract<MediaDownloadItem, { status: 'failed' }>): Record<string, unknown> {
-  const weiboError = item.error instanceof WeiboSDKError ? item.error : undefined
+  const weiboError = item.error instanceof WeiboSDKError
+    ? item.error
+    : undefined
   return {
     mediaId: item.mediaId,
     index: item.index,
@@ -751,7 +763,9 @@ export class MediaService extends FetcherService {
       clock: this.downloadDeps.clock,
       now: this.downloadDeps.now,
       random: this.downloadDeps.random,
-      refresh: resolved.refreshExpired ? () => this.refreshTweet(tweet.mblogId) : undefined,
+      refresh: resolved.refreshExpired
+        ? () => this.refreshTweet(tweet.mblogId)
+        : undefined,
     })
 
     const result = await downloader.run(tweet, resolved)
@@ -807,8 +821,11 @@ export class MediaService extends FetcherService {
     const proxy = this.mediaConfig.proxy
     if (proxy === undefined)
       return createAxiosMediaHttpClient()
-    if (proxy === false)
-      return createAxiosMediaHttpClient({ proxy: () => false })
+    if (proxy === false) {
+      return createAxiosMediaHttpClient({
+        proxy: () => false,
+      })
+    }
     if (typeof proxy === 'string')
       return createAxiosMediaHttpClient({ proxyUrl: proxy })
     return createAxiosMediaHttpClient({

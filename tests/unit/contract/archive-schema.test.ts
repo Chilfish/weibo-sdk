@@ -40,42 +40,51 @@ function createArchive(): ArchiveFile {
       commentOrder: 'time',
     },
     user: USER,
-    stats: { tweets: 1, comments: 1, replies: 0, errors: 0 },
-    tweets: [{
-      mblogId: 'QqsYymYOS',
-      source: 'timeline',
-      tweet: {
-        id: '1234567890123456',
+    stats: {
+      tweets: 1,
+      comments: 1,
+      replies: 0,
+      errors: 0,
+    },
+    tweets: [
+      {
         mblogId: 'QqsYymYOS',
-        createdAt: 'Mon Oct 20 00:00:00 +0800 2026',
-        text: 'hello',
-        source: '微博网页版',
-        user: {
-          id: USER.id,
-          name: USER.name,
-          avatar: USER.avatar,
-          verified: false,
-          verifiedType: VerificationType.Unverified,
+        source: 'timeline',
+        tweet: {
+          id: '1234567890123456',
+          mblogId: 'QqsYymYOS',
+          createdAt: 'Mon Oct 20 00:00:00 +0800 2026',
+          text: 'hello',
+          source: '微博网页版',
+          user: {
+            id: USER.id,
+            name: USER.name,
+            avatar: USER.avatar,
+            verified: false,
+            verifiedType: VerificationType.Unverified,
+          },
+          stats: { likes: 0, comments: 1, reposts: 0 },
+          visible: TweetVisible.PUBLIC,
+          media: [],
         },
-        stats: { likes: 0, comments: 1, reposts: 0 },
-        visible: TweetVisible.PUBLIC,
-        media: [],
+        comments: [
+          {
+            id: '1234567890123457',
+            createdAt: 'Mon Oct 20 00:01:00 +0800 2026',
+            text: 'comment',
+            source: '微博网页版',
+            likes: 0,
+            user: {
+              id: USER.id,
+              name: USER.name,
+              avatar: USER.avatar,
+              verified: false,
+              verifiedType: VerificationType.Unverified,
+            },
+          },
+        ],
       },
-      comments: [{
-        id: '1234567890123457',
-        createdAt: 'Mon Oct 20 00:01:00 +0800 2026',
-        text: 'comment',
-        source: '微博网页版',
-        likes: 0,
-        user: {
-          id: USER.id,
-          name: USER.name,
-          avatar: USER.avatar,
-          verified: false,
-          verifiedType: VerificationType.Unverified,
-        },
-      }],
-    }],
+    ],
     errors: [],
   }
 }
@@ -98,7 +107,10 @@ describe('weibo-user-archive v3 JSON Schema', () => {
   })
 
   it('allows unknown fields for forward compatibility', () => {
-    const archive = { ...createArchive(), futureField: 'ignored' }
+    const archive = {
+      ...createArchive(),
+      futureField: 'ignored',
+    }
     expect(validate(archive), JSON.stringify(validate.errors, null, 2)).toBe(true)
   })
 

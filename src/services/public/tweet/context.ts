@@ -58,13 +58,22 @@ export function normalizeContextAuthor(raw: unknown, fallback: TweetUser): Tweet
   const author: TweetContextAuthor = {
     id: String(record.idstr || record.id || fallback.id),
     name: String(record.screen_name || fallback.name),
-    verified: typeof record.verified === 'boolean' ? record.verified : fallback.verified,
-    verifiedType: typeof record.verified_type === 'number' ? record.verified_type : fallback.verifiedType,
+    verified: typeof record.verified === 'boolean'
+      ? record.verified
+      : fallback.verified,
+    verifiedType: typeof record.verified_type === 'number'
+      ? record.verified_type
+      : fallback.verifiedType,
   }
 
-  const profileUrl = typeof record.profile_url === 'string' ? record.profile_url : ''
-  if (profileUrl)
-    author.url = /^https?:\/\//.test(profileUrl) ? profileUrl : `https://weibo.com${profileUrl}`
+  const profileUrl = typeof record.profile_url === 'string'
+    ? record.profile_url
+    : ''
+  if (profileUrl) {
+    author.url = /^https?:\/\//.test(profileUrl)
+      ? profileUrl
+      : `https://weibo.com${profileUrl}`
+  }
   if (typeof record.verified_reason === 'string' && record.verified_reason.length > 0)
     author.verifiedReason = record.verified_reason
   if (typeof record.description === 'string' && record.description.length > 0)
@@ -111,8 +120,14 @@ export async function loadTweetContext(
   const authorPromise: Promise<{ author?: TweetContextAuthor, authorError?: string }> | undefined
     = options.author !== false && tweet.user.id && authorProfile
       ? authorProfile(tweet.user.id)
-          .then(profile => ({ author: normalizeContextAuthor(profile, tweet.user) }))
-          .catch((error: unknown) => ({ authorError: error instanceof Error ? error.message : String(error) }))
+          .then(profile => ({
+            author: normalizeContextAuthor(profile, tweet.user),
+          }))
+          .catch((error: unknown) => ({
+            authorError: error instanceof Error
+              ? error.message
+              : String(error),
+          }))
       : undefined
 
   const limit = options.comments !== undefined && Number.isFinite(options.comments)
@@ -122,10 +137,14 @@ export async function loadTweetContext(
     ? (async () => {
         const collected: ITweetComment[] = []
         // 时间序需要数字 mid；直接用 idstr 可避免 streamComments 内部的第二次 show 请求。
-        const commentsId = options.commentFlow === 'time' ? tweet.id : tweet.mblogId
+        const commentsId = options.commentFlow === 'time'
+          ? tweet.id
+          : tweet.mblogId
         for await (const comment of source.streamComments(commentsId, {
           maxItems: limit,
-          flow: options.commentFlow === 'time' ? 1 : 0,
+          flow: options.commentFlow === 'time'
+            ? 1
+            : 0,
         })) {
           collected.push(comment)
         }
@@ -142,19 +161,41 @@ export async function loadTweetContext(
   const authorError = authorResult?.authorError
 
   return buildTweetContext(tweet, {
-    ...(author ? { author } : {}),
+    ...(author
+      ? { author }
+      : {}),
     // 抽样请求了评论就传数组（可能是空数组）：builder 据此区分「没请求」与「请求了但被挡住」。
-    ...(comments ? { comments } : {}),
+    ...(comments
+      ? { comments }
+      : {}),
     raw,
     quotedRaw: rawRecord.retweeted_status,
-    ...(longText !== undefined ? { longText } : {}),
-    ...(wantsLongText ? { longTextFetched: true } : {}),
-    ...(options.maxChars !== undefined ? { maxChars: options.maxChars } : {}),
-    ...(options.maxMedia !== undefined ? { maxMedia: options.maxMedia } : {}),
-    ...(options.includeQuoted !== undefined ? { includeQuoted: options.includeQuoted } : {}),
-    ...(options.includeRepostChain !== undefined ? { includeRepostChain: options.includeRepostChain } : {}),
-    ...(options.now !== undefined ? { now: options.now } : {}),
-    ...(options.authMode ? { authMode: options.authMode } : {}),
-    ...(authorError ? { authorError } : {}),
+    ...(longText !== undefined
+      ? { longText }
+      : {}),
+    ...(wantsLongText
+      ? { longTextFetched: true }
+      : {}),
+    ...(options.maxChars !== undefined
+      ? { maxChars: options.maxChars }
+      : {}),
+    ...(options.maxMedia !== undefined
+      ? { maxMedia: options.maxMedia }
+      : {}),
+    ...(options.includeQuoted !== undefined
+      ? { includeQuoted: options.includeQuoted }
+      : {}),
+    ...(options.includeRepostChain !== undefined
+      ? { includeRepostChain: options.includeRepostChain }
+      : {}),
+    ...(options.now !== undefined
+      ? { now: options.now }
+      : {}),
+    ...(options.authMode
+      ? { authMode: options.authMode }
+      : {}),
+    ...(authorError
+      ? { authorError }
+      : {}),
   })
 }

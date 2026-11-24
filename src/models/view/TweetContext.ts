@@ -103,8 +103,12 @@ export function normalizeTweetDate(value: string): { publishedAt: string, publis
     if (month) {
       const local = `${year}-${month}-${String(day).padStart(2, '0')}T${hh}:${mm}:${ss}${sign}${offH}:${offM}`
       const parsed = new Date(local)
-      if (!Number.isNaN(parsed.getTime()))
-        return { publishedAt: parsed.toISOString(), publishedAtLocal: local }
+      if (!Number.isNaN(parsed.getTime())) {
+        return {
+          publishedAt: parsed.toISOString(),
+          publishedAtLocal: local,
+        }
+      }
     }
   }
 
@@ -112,8 +116,13 @@ export function normalizeTweetDate(value: string): { publishedAt: string, publis
   if (!Number.isNaN(parsed.getTime())) {
     const hasOffset = /(?:Z|[+-]\d{2}:\d{2})$/.test(raw)
     return hasOffset
-      ? { publishedAt: parsed.toISOString(), publishedAtLocal: raw }
-      : { publishedAt: parsed.toISOString() }
+      ? {
+          publishedAt: parsed.toISOString(),
+          publishedAtLocal: raw,
+        }
+      : {
+          publishedAt: parsed.toISOString(),
+        }
   }
 
   return { publishedAt: raw }
@@ -214,7 +223,9 @@ function mediaType(type: MediaType): TweetContextMedia['type'] {
 
 function mediaHints(media: TweetMedia): string[] {
   const hints: string[] = []
-  const ratio = media.height > 0 ? media.width / media.height : 0
+  const ratio = media.height > 0
+    ? media.width / media.height
+    : 0
   if (ratio > 0 && ratio < 0.45)
     hints.push('tall_image:likely_long_screenshot')
   if (media.type === MediaType.VIDEO)
@@ -230,7 +241,9 @@ function buildMedia(
   maxMedia: number | undefined,
   unknowns: string[],
 ): TweetContextMedia[] {
-  const limited = maxMedia && maxMedia > 0 ? media.slice(0, maxMedia) : media
+  const limited = maxMedia && maxMedia > 0
+    ? media.slice(0, maxMedia)
+    : media
   if (limited.length < media.length)
     unknowns.push(`媒体只列出了前 ${limited.length} 个（共 ${media.length} 个）`)
 
@@ -243,7 +256,9 @@ function buildMedia(
       url: item.videoUrl ?? item.imageUrl,
       width: item.width,
       height: item.height,
-      aspectRatio: item.height > 0 ? Number((item.width / item.height).toFixed(2)) : 0,
+      aspectRatio: item.height > 0
+        ? Number((item.width / item.height).toFixed(2))
+        : 0,
       temporary: true,
       hints: mediaHints(item),
     }
@@ -381,7 +396,9 @@ function buildAttachments(
  */
 export function buildTweetContext(tweet: ITweet, options: BuildTweetContextOptions = {}): ITweetContext {
   const depth = options.depth ?? 0
-  const relation = options.mediaRelation ?? (depth === 0 ? 'self' : 'quoted')
+  const relation = options.mediaRelation ?? (depth === 0
+    ? 'self'
+    : 'quoted')
   const maxChars = options.maxChars
   const unknowns: string[] = []
   const hints: string[] = []
@@ -389,8 +406,12 @@ export function buildTweetContext(tweet: ITweet, options: BuildTweetContextOptio
 
   // 转发链是「谁说的哪一句」的唯一依据：即使不展示 chain，也不能回退到拍平的 text。
   const chain = tweet.repostChain
-  const ownTextRaw = chain && chain.length > 0 ? (chain[0]?.text ?? '') : tweet.text
-  const longTextValue = options.longText && options.longText.length > 0 ? options.longText : undefined
+  const ownTextRaw = chain && chain.length > 0
+    ? (chain[0]?.text ?? '')
+    : tweet.text
+  const longTextValue = options.longText && options.longText.length > 0
+    ? options.longText
+    : undefined
   const longTextApplied = longTextValue !== undefined
   const ownTextCleaned = cleanTweetText(longTextValue ?? ownTextRaw)
   const ownText = truncate(ownTextCleaned, maxChars)
@@ -427,7 +448,11 @@ export function buildTweetContext(tweet: ITweet, options: BuildTweetContextOptio
   const attachments = buildAttachments(tweet.attachments ?? [], unknowns, hints)
 
   const post: TweetContextPost = {
-    kind: tweet.retweetedStatus ? 'repost' : chain && chain.length > 0 ? 'repost' : 'original',
+    kind: tweet.retweetedStatus
+      ? 'repost'
+      : chain && chain.length > 0
+        ? 'repost'
+        : 'original',
     id: tweet.id,
     mblogId: tweet.mblogId,
     author: authorFromUser(tweet, options.author),
@@ -493,7 +518,10 @@ export function buildTweetContext(tweet: ITweet, options: BuildTweetContextOptio
   if (quoted)
     hints.push('quoted_post:author_is_not_the_poster')
 
-  const effectiveMedia = [...media, ...(quoted?.media ?? [])]
+  const effectiveMedia = [
+    ...media,
+    ...(quoted?.media ?? []),
+  ]
   if (effectiveMedia.length > 0) {
     unknowns.push(`有 ${effectiveMedia.length} 个媒体：只给了 URL/尺寸，没有画面内容描述或 OCR 文本`)
     if (effectiveMedia.some(item => item.type === 'video'))
@@ -525,10 +553,18 @@ export function buildTweetContext(tweet: ITweet, options: BuildTweetContextOptio
     media,
     provenance: {
       fetchedAt: new Date(options.now ?? Date.now()).toISOString(),
-      via: options.authMode ? `sdk.tweets.context (${options.authMode})` : 'sdk.tweets.context',
-      ...(discussion ? { commentsSampled: discussion.length } : {}),
-      ...(options.longTextFetched ? { longTextFetched: true } : {}),
-      ...(options.authMode ? { authMode: options.authMode } : {}),
+      via: options.authMode
+        ? `sdk.tweets.context (${options.authMode})`
+        : 'sdk.tweets.context',
+      ...(discussion
+        ? { commentsSampled: discussion.length }
+        : {}),
+      ...(options.longTextFetched
+        ? { longTextFetched: true }
+        : {}),
+      ...(options.authMode
+        ? { authMode: options.authMode }
+        : {}),
     },
     unknowns,
     hints,
@@ -563,7 +599,9 @@ export function attachMediaDownloads(
   relation: TweetContextMediaRelation,
   items: readonly TweetContextDownloadLike[],
 ): void {
-  const target = relation === 'quoted' ? (context.quoted?.media ?? []) : context.media
+  const target = relation === 'quoted'
+    ? (context.quoted?.media ?? [])
+    : context.media
 
   for (const item of items) {
     if (item.path.length === 0)
@@ -629,17 +667,29 @@ function renderMediaLines(media: TweetContextMedia[], prefix = ''): string[] {
         ? '动图'
         : item.type === 'livephoto'
           ? '实况照片'
-          : item.type === 'unknown' ? '未知媒体' : '图片'
-    const duration = item.duration !== undefined ? ` · ${item.duration}s` : ''
-    const owner = item.owner.relation === 'self' ? '当前微博' : '转发的原微博'
-    lines.push(`${prefix}- 图${item.index}：${kind} ${item.width}×${item.height}（比例 ${item.aspectRatio}）${duration} · 归属：${owner}${item.hints.length > 0 ? ` · ${item.hints.join(', ')}` : ''}`)
+          : item.type === 'unknown'
+            ? '未知媒体'
+            : '图片'
+    const duration = item.duration !== undefined
+      ? ` · ${item.duration}s`
+      : ''
+    const owner = item.owner.relation === 'self'
+      ? '当前微博'
+      : '转发的原微博'
+    lines.push(`${prefix}- 图${item.index}：${kind} ${item.width}×${item.height}（比例 ${item.aspectRatio}）${duration} · 归属：${owner}${item.hints.length > 0
+      ? ` · ${item.hints.join(', ')}`
+      : ''}`)
     lines.push(`${prefix}  URL（临时签名，需及时下载）：${item.url}`)
     if (item.coverUrl)
       lines.push(`${prefix}  封面：${item.coverUrl}`)
     if (item.download?.path) {
       const size = formatBytes(item.download.bytes)
-      const type = item.download.contentType ? `, ${item.download.contentType}` : ''
-      lines.push(`${prefix}  本地文件：${item.download.path}${size ? `（${size}${type}）` : ''}`)
+      const type = item.download.contentType
+        ? `, ${item.download.contentType}`
+        : ''
+      lines.push(`${prefix}  本地文件：${item.download.path}${size
+        ? `（${size}${type}）`
+        : ''}`)
     }
     else {
       const ownerKey = `${item.owner.mblogId}:${item.owner.relation}`
@@ -710,7 +760,9 @@ export function renderTweetContextMarkdown(context: ITweetContext): string {
     flags.push(`contentAuth=${post.flags.contentAuth}`)
 
   const meta = [
-    `类型：${post.kind === 'repost' ? '转发' : '原创'}`,
+    `类型：${post.kind === 'repost'
+      ? '转发'
+      : '原创'}`,
     `来源：${post.source}`,
     `可见性：${VISIBILITY_LABEL[post.visibility]}`,
   ]
@@ -718,7 +770,9 @@ export function renderTweetContextMarkdown(context: ITweetContext): string {
     meta.push(`标记：${flags.join(' / ')}`)
   if (post.location)
     meta.push(`发布地：${post.location}`)
-  const reads = post.stats.reads !== undefined ? ` · 阅读 ${post.stats.reads}` : ''
+  const reads = post.stats.reads !== undefined
+    ? ` · 阅读 ${post.stats.reads}`
+    : ''
   meta.push(`互动（快照）：赞 ${post.stats.likes} · 评论 ${post.stats.comments} · 转发 ${post.stats.reposts}${reads}`)
   lines.push(meta.join('  \n'))
 
@@ -728,8 +782,11 @@ export function renderTweetContextMarkdown(context: ITweetContext): string {
     lines.push(`提及：${post.mentions.map(name => `@${name}`).join(' ')}`)
   if (post.links.length > 0) {
     lines.push('')
-    for (const link of post.links)
-      lines.push(`链接：${link.title ? `[${link.title}](${link.url})` : link.url}`)
+    for (const link of post.links) {
+      lines.push(`链接：${link.title
+        ? `[${link.title}](${link.url})`
+        : link.url}`)
+    }
   }
   lines.push('')
 
@@ -765,8 +822,12 @@ export function renderTweetContextMarkdown(context: ITweetContext): string {
   if (context.discussion && context.discussion.length > 0) {
     lines.push('## 讨论（按热度抽样，不代表全部）')
     for (const comment of context.discussion) {
-      const author = comment.isAuthor ? `@${comment.author}（作者）` : `@${comment.author}`
-      const replies = comment.replies !== undefined ? `，回复 ${comment.replies}` : ''
+      const author = comment.isAuthor
+        ? `@${comment.author}（作者）`
+        : `@${comment.author}`
+      const replies = comment.replies !== undefined
+        ? `，回复 ${comment.replies}`
+        : ''
       lines.push(`- ${author}（赞 ${comment.likes}${replies}）：${comment.text}`)
     }
     lines.push('')

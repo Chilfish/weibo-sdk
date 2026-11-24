@@ -7,7 +7,10 @@ describe('stripVolatileKeys', () => {
       id: '123',
       count: 42,
       visible: true,
-      nested: { name: 'x', values: [1, 2, 3] },
+      nested: {
+        name: 'x',
+        values: [1, 2, 3],
+      },
       empty: [],
       nothing: null,
     }
@@ -16,7 +19,10 @@ describe('stripVolatileKeys', () => {
       id: '<STR>',
       count: '<NUM>',
       visible: '<BOOL>',
-      nested: { name: '<STR>', values: ['<NUM>'] },
+      nested: {
+        name: '<STR>',
+        values: ['<NUM>'],
+      },
       empty: [],
       nothing: null,
     })

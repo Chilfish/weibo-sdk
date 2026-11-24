@@ -37,7 +37,13 @@ async function probe(title, fn) {
   probeSeq += 1
   try {
     const data = await withTimeout(fn())
-    results.push({ seq: probeSeq, title, ok: true, ms: Date.now() - start, data })
+    results.push({
+      seq: probeSeq,
+      title,
+      ok: true,
+      ms: Date.now() - start,
+      data,
+    })
   }
   catch (e) {
     const ctx = e?.context
@@ -48,7 +54,12 @@ async function probe(title, fn) {
       ms: Date.now() - start,
       error: e?.message ?? String(e),
       detail: ctx
-        ? { code: e?.code, apiOk: ctx.ok, apiMsg: ctx.message, httpStatus: ctx.status }
+        ? {
+            code: e?.code,
+            apiOk: ctx.ok,
+            apiMsg: ctx.message,
+            httpStatus: ctx.status,
+          }
         : undefined,
     })
   }
@@ -89,12 +100,23 @@ function pickTweet(t) {
       type: m.type,
       url: (m.imageUrl || '').slice(0, 72),
       video: m.videoUrl ? '(mp4)' : undefined,
-      size: m.width && m.height ? `${m.width}x${m.height}` : undefined,
+      size: m.width && m.height
+        ? `${m.width}x${m.height}`
+        : undefined,
     })),
-    pageInfo: t.pageInfo ? { title: t.pageInfo.pageTitle, url: (t.pageInfo.pageUrl || '').slice(0, 72) } : undefined,
+    pageInfo: t.pageInfo
+      ? {
+          title: t.pageInfo.pageTitle,
+          url: (t.pageInfo.pageUrl || '').slice(0, 72),
+        }
+      : undefined,
     geo: t.geo,
     retweeted: t.retweetedStatus
-      ? { mblogId: t.retweetedStatus.mblogId, user: t.retweetedStatus.user?.name, text: (t.retweetedStatus.text || '').slice(0, 50) }
+      ? {
+          mblogId: t.retweetedStatus.mblogId,
+          user: t.retweetedStatus.user?.name,
+          text: (t.retweetedStatus.text || '').slice(0, 50),
+        }
       : undefined,
   })
 }
@@ -122,7 +144,12 @@ await probe('01 session / whoami', async () => {
   const verifiedUrl = details.data.verified_url || ''
   const uid = verifiedUrl.match(/uid=(\d+)/)?.[1]
   selfUid = uid
-  return { ok, uid, ipLocation: details.data.ip_location, createdAt: details.data.created_at }
+  return {
+    ok,
+    uid,
+    ipLocation: details.data.ip_location,
+    createdAt: details.data.created_at,
+  }
 })
 
 // ============================================================
@@ -140,7 +167,11 @@ let firstMblogId
 await probe('03 user 时间线第一页', async () => {
   const page = await sdk.tweets.listByUserId(selfUid, { count: 8 })
   firstMblogId = page.tweets[0]?.mblogId
-  return { page: page.page, hasMore: page.hasMore, ...summarize.tweetList(page.tweets) }
+  return {
+    page: page.page,
+    hasMore: page.hasMore,
+    ...summarize.tweetList(page.tweets),
+  }
 })
 
 await probe('04 tweet.getByMblogId 归一化', async () => {
@@ -151,7 +182,11 @@ await probe('04 tweet.getByMblogId 归一化', async () => {
 await probe('05 tweet.longText 长微博全文', async () => {
   const raw = await sdk.tweets.longText(firstMblogId)
   const text = raw.data?.longTextContent || raw.data?.text || ''
-  return { mblogId: firstMblogId, textLength: text.length, preview: text.slice(0, 60) }
+  return {
+    mblogId: firstMblogId,
+    textLength: text.length,
+    preview: text.slice(0, 60),
+  }
 })
 
 await probe('06 tweet.comments 评论', async () => {
@@ -161,7 +196,11 @@ await probe('06 tweet.comments 评论', async () => {
 
 await probe('07 tweet.getReposts 转发', async () => {
   const raw = await sdk.tweets.getReposts(firstMblogId, { page: 1 })
-  return { total: raw.total_number, count: raw.data?.length, reposters: raw.data?.slice(0, 3).map(r => r.user?.screen_name) }
+  return {
+    total: raw.total_number,
+    count: raw.data?.length,
+    reposters: raw.data?.slice(0, 3).map(r => r.user?.screen_name),
+  }
 })
 
 // ============================================================
@@ -192,7 +231,11 @@ await probe('10 tweet.searchByDate 按日期搜', async () => {
 // ============================================================
 await probe('11 follow.getFollowings', async () => {
   const raw = await sdk.followings.getFollowings(selfUid, 1)
-  return { total: raw.total_number, count: raw.users?.length, users: raw.users?.slice(0, 3).map(u => u.screen_name) }
+  return {
+    total: raw.total_number,
+    count: raw.users?.length,
+    users: raw.users?.slice(0, 3).map(u => u.screen_name),
+  }
 })
 
 await probe('12 follow.getFans', async () => {
@@ -202,7 +245,10 @@ await probe('12 follow.getFans', async () => {
 
 await probe('13 favorite.getTags', async () => {
   const raw = await sdk.favorites.getTags()
-  return { count: raw.tags?.length, tags: raw.tags?.slice(0, 5) }
+  return {
+    count: raw.tags?.length,
+    tags: raw.tags?.slice(0, 5),
+  }
 })
 
 await probe('14 favorite.getFavorites', async () => {
@@ -217,20 +263,31 @@ await probe('15 search.searchUsers', async () => {
   const raw = await sdk.search.searchUsers('前端开发', 1)
   const cards = raw.data?.cards || []
   const users = cards.flatMap(c => c.card_group || [])
-  return { query: '前端开发', count: users.length, users: users.slice(0, 3).map(u => u.user?.screen_name) }
+  return {
+    query: '前端开发',
+    count: users.length,
+    users: users.slice(0, 3).map(u => u.user?.screen_name),
+  }
 })
 
 await probe('16 search.searchTweets', async () => {
   const raw = await sdk.search.searchTweets('TypeScript', 1)
   const cards = raw.data?.cards || []
   const tweets = cards.flatMap(c => c.card_group || [])
-  return { query: 'TypeScript', count: tweets.length, sample: tweets.slice(0, 3).map(t => t.mblog?.mblogid) }
+  return {
+    query: 'TypeScript',
+    count: tweets.length,
+    sample: tweets.slice(0, 3).map(t => t.mblog?.mblogid),
+  }
 })
 
 await probe('17 trends.hotBand 热搜榜', async () => {
   const raw = await sdk.trends.hotBand('hot')
   const band = raw.data?.realtime || []
-  return { count: band.length, top: band.slice(0, 5).map((b, i) => ({ rank: i + 1, word: b.word, hot: b.num })) }
+  return {
+    count: band.length,
+    top: band.slice(0, 5).map((b, i) => ({ rank: i + 1, word: b.word, hot: b.num })),
+  }
 })
 
 // ============================================================
@@ -258,7 +315,11 @@ console.log('\n==================== Weibo SDK Spike 结果 ===================='
 for (const r of results) {
   const status = r.ok ? '✅' : '❌'
   const time = `${r.ms}ms`
-  const body = r.ok ? JSON.stringify(r.data, null, 2) : `   ${r.error}${r.detail ? `\n   ${JSON.stringify(r.detail)}` : ''}`
+  const body = r.ok
+    ? JSON.stringify(r.data, null, 2)
+    : `   ${r.error}${r.detail
+      ? `\n   ${JSON.stringify(r.detail)}`
+      : ''}`
   console.log(`\n${status} [#${String(r.seq).padStart(2, '0')}] ${r.title}  (${time})`)
   console.log(body)
 }

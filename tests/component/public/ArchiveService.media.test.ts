@@ -32,7 +32,10 @@ function mkVideoTweet(mblogid: string) {
 }
 
 function mkEmptyTimeline() {
-  return { ok: 1, data: { since_id: '', list: [], total: 0 } }
+  return {
+    ok: 1,
+    data: { since_id: '', list: [], total: 0 },
+  }
 }
 
 function createDeps(): {
@@ -48,7 +51,10 @@ function createDeps(): {
       fetchRawReposts: vi.fn().mockResolvedValue({ ok: 1, data: [], total_number: 0 }),
     },
     favorites: {
-      fetchRawFavorites: vi.fn().mockResolvedValue({ ok: 1, data: { status: [], total_number: 0 } }),
+      fetchRawFavorites: vi.fn().mockResolvedValue({
+        ok: 1,
+        data: { status: [], total_number: 0 },
+      }),
     },
     media: {
       fetchRawImagePage: imagePage,
@@ -69,14 +75,44 @@ describe('archiveService media sources', () => {
   it('archives images and videos after timeline with assets and cursors', async () => {
     const { deps, imagePage, videoPage } = createDeps()
     imagePage.mockImplementation((_uid: string, options: { sinceId?: string }) => {
-      if (options.sinceId === undefined)
-        return Promise.resolve({ ok: 1, data: { since_id: 'I2', list: [{ pid: 'P1', type: 'pic' }, { pid: 'P2', type: 'pic' }] } })
-      return Promise.resolve({ ok: 1, data: { since_id: '', list: [{ pid: 'P3', type: 'gif' }] } })
+      if (options.sinceId === undefined) {
+        return Promise.resolve({
+          ok: 1,
+          data: {
+            since_id: 'I2',
+            list: [
+              { pid: 'P1', type: 'pic' },
+              { pid: 'P2', type: 'pic' },
+            ],
+          },
+        })
+      }
+      return Promise.resolve({
+        ok: 1,
+        data: {
+          since_id: '',
+          list: [
+            { pid: 'P3', type: 'gif' },
+          ],
+        },
+      })
     })
     videoPage.mockImplementation((_uid: string, options: { cursor?: string }) => {
-      if (options.cursor === undefined)
-        return Promise.resolve({ ok: 1, data: { next_cursor: 'V2', list: [mkVideoTweet('V1')] } })
-      return Promise.resolve({ ok: 1, data: { next_cursor: '', list: [] } })
+      if (options.cursor === undefined) {
+        return Promise.resolve({
+          ok: 1,
+          data: {
+            next_cursor: 'V2',
+            list: [
+              mkVideoTweet('V1'),
+            ],
+          },
+        })
+      }
+      return Promise.resolve({
+        ok: 1,
+        data: { next_cursor: '', list: [] },
+      })
     })
 
     const service = new ArchiveService(deps)
@@ -102,8 +138,24 @@ describe('archiveService media sources', () => {
 
   it('resumes media phases from checkpoint cursors', async () => {
     const { deps, imagePage, videoPage } = createDeps()
-    imagePage.mockResolvedValue({ ok: 1, data: { since_id: '', list: [{ pid: 'P9', type: 'pic' }] } })
-    videoPage.mockResolvedValue({ ok: 1, data: { next_cursor: '', list: [mkVideoTweet('V9')] } })
+    imagePage.mockResolvedValue({
+      ok: 1,
+      data: {
+        since_id: '',
+        list: [
+          { pid: 'P9', type: 'pic' },
+        ],
+      },
+    })
+    videoPage.mockResolvedValue({
+      ok: 1,
+      data: {
+        next_cursor: '',
+        list: [
+          mkVideoTweet('V9'),
+        ],
+      },
+    })
 
     const service = new ArchiveService(deps)
     const items = await collect(service.streamArchive('111', {

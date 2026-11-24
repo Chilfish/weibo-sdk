@@ -37,7 +37,9 @@ function invalid(input: string, reason: string): never {
     `无法识别微博 id：${reason}。支持 mblogId（如 QqsYymYOS）、数字 mid（如 5356120103455672）或微博状态 URL（如 https://m.weibo.cn/status/5356120103455672）。`,
     {
       field: 'tweetId',
-      input: input.length > 200 ? `${input.slice(0, 200)}…` : input,
+      input: input.length > 200
+        ? `${input.slice(0, 200)}…`
+        : input,
     },
   )
 }
@@ -93,7 +95,9 @@ function fromUrl(candidate: string, input: string): string | undefined {
 }
 
 function classify(id: string): TweetIdKind {
-  return NUMERIC_PATTERN.test(id) ? 'mid' : 'mblogid'
+  return NUMERIC_PATTERN.test(id)
+    ? 'mid'
+    : 'mblogid'
 }
 
 /**
@@ -112,22 +116,35 @@ function classify(id: string): TweetIdKind {
  * @throws `InvalidConfigError`（`CONFIG_INVALID`）输入为空、URL 无法提取 id、或不是微博域名
  */
 export function parseTweetIdInput(input: string): ParsedTweetId {
-  const raw = typeof input === 'string' ? input.trim() : ''
-  if (raw === '')
-    invalid(typeof input === 'string' ? input : String(input), '输入为空')
+  const raw = typeof input === 'string'
+    ? input.trim()
+    : ''
+  if (raw === '') {
+    invalid(typeof input === 'string'
+      ? input
+      : String(input), '输入为空')
+  }
 
   const matched = raw.match(URL_PATTERN)
   if (matched) {
     const id = fromUrl(matched[0], raw)
     if (!id)
       invalid(raw, '无法从微博状态 URL 中提取 id（不支持用户主页、文章页或 t.cn 短链接）')
-    return { id, kind: classify(id), source: 'url' }
+    return {
+      id,
+      kind: classify(id),
+      source: 'url',
+    }
   }
 
   if (!TOKEN_PATTERN.test(raw))
     invalid(raw, '既不是微博状态 URL，也不是只含字母/数字的 id')
 
-  return { id: raw, kind: classify(raw), source: 'bare' }
+  return {
+    id: raw,
+    kind: classify(raw),
+    source: 'bare',
+  }
 }
 
 /**
@@ -175,7 +192,9 @@ function digitsToMblogId(digits: string): string {
   return chunks
     .map((chunk, index) => {
       const encoded = toBase62(Number(chunk))
-      return index === 0 ? encoded : encoded.padStart(MBLOGID_CHUNK_LENGTH, '0')
+      return index === 0
+        ? encoded
+        : encoded.padStart(MBLOGID_CHUNK_LENGTH, '0')
     })
     .join('')
 }
@@ -195,8 +214,11 @@ function digitsToMblogId(digits: string): string {
  * @returns mblogid；输入无效时返回 `''`
  */
 export function midToMblogId(mid: string | number): string {
-  if (typeof mid === 'number')
-    return Number.isSafeInteger(mid) ? digitsToMblogId(String(mid)) : ''
+  if (typeof mid === 'number') {
+    return Number.isSafeInteger(mid)
+      ? digitsToMblogId(String(mid))
+      : ''
+  }
   if (typeof mid !== 'string')
     return ''
   return digitsToMblogId(mid.trim())

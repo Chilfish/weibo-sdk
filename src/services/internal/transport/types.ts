@@ -95,5 +95,7 @@ export type FetchLike = (
 /** 读取全局 fetch；不存在的运行时返回 `undefined`。 */
 export function getGlobalFetch(): FetchLike | undefined {
   const impl = (globalThis as typeof globalThis & { fetch?: unknown }).fetch
-  return typeof impl === 'function' ? impl as FetchLike : undefined
+  return typeof impl === 'function'
+    ? impl as FetchLike
+    : undefined
 }

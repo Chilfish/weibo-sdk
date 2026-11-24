@@ -36,7 +36,9 @@ export function createFakeFetch(handler: FakeFetchHandler): FakeFetch {
   const calls: FakeFetchCall[] = []
 
   const fetchImpl: FetchLike = async (url, init) => {
-    const normalized: FakeFetchInit = { ...(init ?? {}) }
+    const normalized: FakeFetchInit = {
+      ...(init ?? {}),
+    }
     calls.push({ url, init: normalized })
     return handler(url, normalized)
   }
@@ -66,7 +68,10 @@ export function fakeFetchResponse(options: FakeFetchResponseOptions = {}): Fetch
   const status = options.status ?? 200
   const setCookies = options.setCookies
   const entries = Object.entries(options.headers ?? {})
-    .map(([key, value]) => [key.toLowerCase(), value] as const)
+    .map(([key, value]) => [
+      key.toLowerCase(),
+      value,
+    ] as const)
   const text = options.body === undefined
     ? ''
     : typeof options.body === 'string'
@@ -76,14 +81,22 @@ export function fakeFetchResponse(options: FakeFetchResponseOptions = {}): Fetch
   return {
     status,
     ok: status >= 200 && status < 300,
-    ...(options.url === undefined ? {} : { url: options.url }),
+    ...(options.url === undefined
+      ? {}
+      : { url: options.url }),
     headers: {
       get(name: string) {
         const lower = name.toLowerCase()
         const found = entries.find(([key]) => key === lower)
-        return found === undefined ? null : found[1]
+        return found === undefined
+          ? null
+          : found[1]
       },
-      ...(setCookies === undefined ? {} : { getSetCookie: () => setCookies.slice() }),
+      ...(setCookies === undefined
+        ? {}
+        : {
+            getSetCookie: () => setCookies.slice(),
+          }),
       forEach(callback: (value: string, key: string) => void) {
         for (const [key, value] of entries)
           callback(value, key)

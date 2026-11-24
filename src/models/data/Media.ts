@@ -25,7 +25,9 @@ function toNumber(value: unknown): number | undefined {
     : typeof value === 'string' && value.trim() !== ''
       ? Number(value)
       : Number.NaN
-  return Number.isFinite(parsed) ? parsed : undefined
+  return Number.isFinite(parsed)
+    ? parsed
+    : undefined
 }
 
 /** 上游 `type` → `MediaType`；未知值保留为 `UNKNOWN`，避免丢条目。 */
@@ -53,7 +55,9 @@ function mapMediaType(type: string | undefined): MediaType {
 function buildImageUrl(pid: string, type: string | undefined): string {
   if (!pid)
     return ''
-  const ext = type === 'gif' ? 'gif' : 'jpg'
+  const ext = type === 'gif'
+    ? 'gif'
+    : 'jpg'
   return `https://wx3.sinaimg.cn/large/${pid}.${ext}`
 }
 
@@ -63,7 +67,9 @@ function buildImageUrl(pid: string, type: string | undefined): string {
  * 纯函数；`containerid` 缺失的条目由调用方过滤。
  */
 export function normalizeAlbum(raw: unknown): IUserAlbum {
-  const record = isRecord(raw) ? raw : {}
+  const record = isRecord(raw)
+    ? raw
+    : {}
   const album: IUserAlbum = {
     containerId: firstString(record.containerid) ?? '',
     title: firstString(record.pic_title) ?? '',
@@ -80,7 +86,9 @@ export function normalizeAlbum(raw: unknown): IUserAlbum {
  * 纯函数；`pid` 缺失时仍产出条目（`id` / `url` 为空串），由调用方决定是否过滤。
  */
 export function normalizeImageWallItem(raw: unknown): IUserMediaAsset {
-  const record = isRecord(raw) ? raw : {}
+  const record = isRecord(raw)
+    ? raw
+    : {}
   const pid = firstString(record.pid) ?? ''
   const rawType = firstString(record.type)
   const type = mapMediaType(rawType)
@@ -89,13 +97,17 @@ export function normalizeImageWallItem(raw: unknown): IUserMediaAsset {
 
   const year = firstString(record.timeline_year)
   const month = firstString(record.timeline_month)
-  const createdAt = year && month ? `${year}-${month.padStart(2, '0')}` : undefined
+  const createdAt = year && month
+    ? `${year}-${month.padStart(2, '0')}`
+    : undefined
 
   const asset: IUserMediaAsset = {
     id: pid,
     type,
     // 图片墙里若出现 video 类型，主资源用视频直链、封面用 pid 构造的静态图
-    url: type === MediaType.VIDEO && videoUrl ? videoUrl : imageUrl,
+    url: type === MediaType.VIDEO && videoUrl
+      ? videoUrl
+      : imageUrl,
   }
 
   const sourceTweetId = firstString(record.mid)
@@ -123,9 +135,15 @@ export function normalizeImageWallItem(raw: unknown): IUserMediaAsset {
  * 非视频条目返回 `undefined`。
  */
 export function normalizeWaterfallVideo(raw: unknown): IUserMediaAsset | undefined {
-  const record = isRecord(raw) ? raw : {}
-  const page = isRecord(record.page_info) ? record.page_info : undefined
-  const media = page && isRecord(page.media_info) ? page.media_info : undefined
+  const record = isRecord(raw)
+    ? raw
+    : {}
+  const page = isRecord(record.page_info)
+    ? record.page_info
+    : undefined
+  const media = page && isRecord(page.media_info)
+    ? page.media_info
+    : undefined
   if (!page || !media)
     return undefined
 

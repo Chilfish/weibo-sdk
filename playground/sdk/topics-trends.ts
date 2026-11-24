@@ -15,8 +15,11 @@ export const scenario: SdkScenario = {
     log.heading('热搜')
     const trends = await sdk.trends.hotBand('hot')
     log.kv('realtime', trends.length)
-    for (const item of trends.slice(0, 5))
-      log.info(`- ${item.word}${item.heat === undefined ? '' : ` (${item.heat})`}`)
+    for (const item of trends.slice(0, 5)) {
+      log.info(`- ${item.word}${item.heat === undefined
+        ? ''
+        : ` (${item.heat})`}`)
+    }
 
     log.heading('超话分类')
     const cates = await sdk.topics.cates()
@@ -38,7 +41,9 @@ export const scenario: SdkScenario = {
 
     log.heading('热搜 raw')
     const rawBand = await sdk.trends.fetchRawBand('hot')
-    log.kv('fetchRawBand', rawBand && typeof rawBand === 'object' ? Object.keys(rawBand).join(',') : typeof rawBand)
+    log.kv('fetchRawBand', rawBand && typeof rawBand === 'object'
+      ? Object.keys(rawBand).join(',')
+      : typeof rawBand)
 
     log.heading(`公开关键词搜索（上游已失效）：${keyword}`)
     try {

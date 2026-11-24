@@ -10,7 +10,10 @@ function createService(handler: Parameters<typeof createFakeAxios>[0]) {
   const { transport } = createFakeAxios(handler)
   return new FollowingsService(
     { cookie: 'SUB=abc' },
-    { transport, rateLimitService: new NoopRateLimitService() as any },
+    {
+      transport,
+      rateLimitService: new NoopRateLimitService() as any,
+    },
   )
 }
 
@@ -19,9 +22,24 @@ describe('followings streams', () => {
     const progress: any[] = []
     const service = createService(async (config) => {
       expect(config.url).toBe('https://weibo.com/ajax/friendships/friends')
-      if (config.params.page === 1)
-        return { ok: 1, users: [mkUser('1'), mkUser('2')], total_number: 3 }
-      return { ok: 1, users: [mkUser('2'), mkUser('3')], total_number: 3 }
+      if (config.params.page === 1) {
+        return {
+          ok: 1,
+          users: [
+            mkUser('1'),
+            mkUser('2'),
+          ],
+          total_number: 3,
+        }
+      }
+      return {
+        ok: 1,
+        users: [
+          mkUser('2'),
+          mkUser('3'),
+        ],
+        total_number: 3,
+      }
     })
 
     const ids: string[] = []
@@ -52,8 +70,15 @@ describe('followings streams', () => {
   it('streams fans with relate=fans', async () => {
     const service = createService(async (config) => {
       expect(config.params.relate).toBe('fans')
-      if (config.params.page === 1)
-        return { ok: 1, users: [mkUser('1')], total_number: 1 }
+      if (config.params.page === 1) {
+        return {
+          ok: 1,
+          users: [
+            mkUser('1'),
+          ],
+          total_number: 1,
+        }
+      }
       return { ok: 1, users: [], total_number: 1 }
     })
 
@@ -70,10 +95,22 @@ describe('followings streams', () => {
       if (config.params.page === 1) {
         return {
           ok: 1,
-          data: { follows: { users: [mkUser('1')], total_number: 1 } },
+          data: {
+            follows: {
+              users: [
+                mkUser('1'),
+              ],
+              total_number: 1,
+            },
+          },
         }
       }
-      return { ok: 1, data: { follows: { users: [], total_number: 1 } } }
+      return {
+        ok: 1,
+        data: {
+          follows: { users: [], total_number: 1 },
+        },
+      }
     })
 
     const out: string[] = []
@@ -87,7 +124,13 @@ describe('followings streams', () => {
     let calls = 0
     const service = createService(async () => {
       calls += 1
-      return { ok: 1, users: [mkUser('1')], total_number: 100 }
+      return {
+        ok: 1,
+        users: [
+          mkUser('1'),
+        ],
+        total_number: 100,
+      }
     })
 
     const out: string[] = []

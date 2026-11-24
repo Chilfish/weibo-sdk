@@ -15,7 +15,10 @@ import { MyMBlogItemSchema } from './tweet'
  */
 const ImageWallArgsSchema = z.object({
   uid: z.string(),
-  sinceid: z.union([z.string(), z.number()]).optional(),
+  sinceid: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
   // D4：传入 true 时响应额外返回 data.album_list（相册 tab 的真实请求）
   has_album: z.boolean().optional(),
 }).strict()
@@ -23,11 +26,23 @@ const ImageWallArgsSchema = z.object({
 export const ImageWallItemSchema = z.object({
   // 真实样本存在缺 pid 的破损条目（type=pic、object_id=null），保留但由归一化层过滤
   pid: z.string().optional(),
-  mid: z.union([z.string(), z.number()]).optional(),
+  mid: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
   is_paid: z.boolean().optional(),
-  timeline_month: z.union([z.string(), z.number()]).optional(),
-  timeline_year: z.union([z.string(), z.number()]).optional(),
-  object_id: z.union([z.string(), z.null()]).optional(),
+  timeline_month: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
+  timeline_year: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
+  object_id: z.union([
+    z.string(),
+    z.null(),
+  ]).optional(),
   type: z.string().optional(),
   // livephoto 的 .mov 地址；普通图片缺省
   video: z.string().optional(),
@@ -42,11 +57,17 @@ const AlbumListItemSchema = z.object({
 const ImageWallResponseSchema = z.object({
   ok: z.number(),
   data: z.object({
-    since_id: z.union([z.string(), z.number()]).optional(),
+    since_id: z.union([
+      z.string(),
+      z.number(),
+    ]).optional(),
     list: z.array(ImageWallItemSchema),
     // D4：has_album=true 时额外返回（相册 tab 同一请求）
     album_list: z.array(AlbumListItemSchema).optional(),
-    album_since_id: z.union([z.string(), z.number()]).optional(),
+    album_since_id: z.union([
+      z.string(),
+      z.number(),
+    ]).optional(),
   }).loose(),
   bottom_tips_visible: z.boolean().optional(),
   bottom_tips_text: z.string().optional(),
@@ -79,14 +100,20 @@ export const imageWallSpec: EndpointSpec<'PROFILE_IMAGE_WALL', typeof ImageWallA
  */
 const WaterfallArgsSchema = z.object({
   uid: z.string(),
-  cursor: z.union([z.string(), z.number()]).optional(),
+  cursor: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
 }).strict()
 
 const WaterfallResponseSchema = z.object({
   ok: z.number(),
   data: z.object({
     list: z.array(MyMBlogItemSchema),
-    next_cursor: z.union([z.string(), z.number()]).optional(),
+    next_cursor: z.union([
+      z.string(),
+      z.number(),
+    ]).optional(),
   }).loose(),
 }).loose()
 
@@ -118,14 +145,20 @@ export const waterfallSpec: EndpointSpec<'PROFILE_WATERFALL', typeof WaterfallAr
  */
 const AlbumDetailArgsSchema = z.object({
   containerid: z.string(),
-  since_id: z.union([z.string(), z.number()]).optional(),
+  since_id: z.union([
+    z.string(),
+    z.number(),
+  ]).optional(),
 }).strict()
 
 const AlbumDetailResponseSchema = z.object({
   ok: z.number(),
   data: z.object({
     list: z.array(ImageWallItemSchema),
-    since_id: z.union([z.string(), z.number()]).optional(),
+    since_id: z.union([
+      z.string(),
+      z.number(),
+    ]).optional(),
     type: z.string().optional(),
   }).loose(),
 }).loose()

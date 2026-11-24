@@ -44,8 +44,13 @@ function sanitizeValue(v) {
   const t = typeof v
   if (t === 'boolean')
     return v
-  if (t === 'number')
-    return v > 1e15 ? -1 : (Number.isFinite(v) ? v : null)
+  if (t === 'number') {
+    return v > 1e15
+      ? -1
+      : (Number.isFinite(v)
+          ? v
+          : null)
+  }
   if (Array.isArray(v)) {
     if (v.length === 0)
       return []
@@ -75,19 +80,25 @@ function deriveFilename(path, _data) {
   // /ajax/friendships/friends?page=1&uid=7679065628
   if (path.includes('/friendships/friends')) {
     const uid = path.match(/uid=(\d+)/)?.[1]
-    return uid ? `friendships_followings_u${uid}` : 'friendships_followings'
+    return uid
+      ? `friendships_followings_u${uid}`
+      : 'friendships_followings'
   }
 
   // /ajax/profile/followContent?page=2&next_cursor=50
   if (path.includes('/followContent')) {
     const page = path.match(/page=(\d+)/)?.[1]
-    return page ? `followContent_p${page}` : 'followContent'
+    return page
+      ? `followContent_p${page}`
+      : 'followContent'
   }
 
   // /ajax/favorites/all_fav?uid=7679065628&page=1&with_total=true
   if (path.includes('/favorites/all_fav')) {
     const page = path.match(/page=(\d+)/)?.[1]
-    return page ? `favorites_p${page}` : 'favorites'
+    return page
+      ? `favorites_p${page}`
+      : 'favorites'
   }
   if (path.includes('/favorites/tags'))
     return 'favorites_tags'
@@ -101,26 +112,34 @@ function deriveFilename(path, _data) {
   // /ajax/profile/sidedetail
   if (path.includes('/sidedetail')) {
     const uid = path.match(/uid=(\d+)/)?.[1]
-    return uid ? `sidedetail_u${uid}` : 'sidedetail'
+    return uid
+      ? `sidedetail_u${uid}`
+      : 'sidedetail'
   }
 
   // /ajax/side/cards/sideUser
   if (path.includes('/sideUser')) {
     const id = path.match(/id=(\w+)/)?.[1]
-    return id ? `sideUser_${id}` : 'sideUser'
+    return id
+      ? `sideUser_${id}`
+      : 'sideUser'
   }
 
   // /ajax/user/popcard
   if (path.includes('/popcard')) {
     const name = path.match(/screen_name=([^&]+)/)?.[1]
-    const dec = name ? decodeURIComponent(name) : 'id'
+    const dec = name
+      ? decodeURIComponent(name)
+      : 'id'
     return `popcard_${dec.slice(0, 20)}`
   }
 
   // /ajax/profile/getFocusPic
   if (path.includes('/getFocusPic')) {
     const uid = path.match(/uid=(\d+)/)?.[1]
-    return uid ? `focusPic_u${uid}` : 'focusPic'
+    return uid
+      ? `focusPic_u${uid}`
+      : 'focusPic'
   }
 
   // /ajax/side/cards/sideInterested
@@ -254,7 +273,13 @@ async function main() {
       continue
     }
 
-    results.push({ name, data, raw, source: id, path: req.path })
+    results.push({
+      name,
+      data,
+      raw,
+      source: id,
+      path: req.path,
+    })
   }
 
   // Write sanitized fixtures & build INDEX
@@ -280,7 +305,13 @@ async function main() {
     const desc = describe(r.name, r.data)
 
     console.log(`  ${fname}.json  ${(oSize / 1024).toFixed(0)}K → ${(nSize / 1024).toFixed(0)}K (${pct}%)  ← #${r.source} ${r.path}`)
-    indexLines.push({ name: fname, size: nSize, pct, desc, path: r.path })
+    indexLines.push({
+      name: fname,
+      size: nSize,
+      pct,
+      desc,
+      path: r.path,
+    })
     totalO += oSize
     totalN += nSize
   }

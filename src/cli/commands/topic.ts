@@ -9,11 +9,16 @@ import { cookieArg, createSDK, streamLimitArg, streamRangeFromArgs } from '../sh
 
 export const topicCates = defineCommand({
   meta: { name: 'cates', description: '获取超话分类（sort_id 来源）' },
-  args: { ...outputFormatArg, ...cookieArg },
+  args: {
+    ...outputFormatArg,
+    ...cookieArg,
+  },
   async run({ args }) {
     const print = createPrinter(args)
     const categories = await createSDK(args).topics.cates()
-    print(categories, { markdown: value => renderSuperTopicCategoryListMarkdown(value) })
+    print(categories, {
+      markdown: value => renderSuperTopicCategoryListMarkdown(value),
+    })
   },
 })
 
@@ -35,11 +40,15 @@ export const topicList = defineCommand({
     })
     print(result, {
       markdown: value => renderSuperTopicListMarkdown(value.topics, {
-        title: args.keyword ? `超话搜索：${args.keyword}` : '超话列表',
+        title: args.keyword
+          ? `超话搜索：${args.keyword}`
+          : '超话列表',
         notes: [
           `下一页页码：${value.page}`,
           `还有更多：${value.hasMore ? '是' : '否'}`,
-          ...(value.totalPages !== undefined ? [`总页数：${value.totalPages}`] : []),
+          ...(value.totalPages !== undefined
+            ? [`总页数：${value.totalPages}`]
+            : []),
         ],
       }),
     })

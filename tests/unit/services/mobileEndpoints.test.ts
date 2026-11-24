@@ -42,7 +42,9 @@ function readIdOf(value: Record<string, unknown>): string | undefined {
   if (typeof idstr === 'string' && idstr !== '')
     return idstr
   const id = value.id
-  return typeof id === 'number' || typeof id === 'string' ? String(id) : undefined
+  return typeof id === 'number' || typeof id === 'string'
+    ? String(id)
+    : undefined
 }
 
 describe('mobileContainerSpec', () => {
@@ -80,9 +82,16 @@ describe('mobileContainerSpec', () => {
     expect(isEmptyMobileContainer({
       ok: 0,
       msg: '这里还没有内容',
-      data: { cards: [{ card_type: 9 }] },
+      data: {
+        cards: [
+          { card_type: 9 },
+        ],
+      },
     })).toBe(false)
-    expect(isEmptyMobileContainer({ ok: 1, data: { cards: [] } })).toBe(false)
+    expect(isEmptyMobileContainer({
+      ok: 1,
+      data: { cards: [] },
+    })).toBe(false)
   })
 
   it('builds the m.weibo.cn container URL without page', () => {
@@ -118,21 +127,39 @@ describe('mobileContainerSpec', () => {
     const parsed = parseContainer({
       ok: 1,
       data: {
-        cardlistInfo: { total: 13718, page: 2, since_id: 'abc', containerid: '1076032365795232', v_p: '42' },
+        cardlistInfo: {
+          total: 13718,
+          page: 2,
+          since_id: 'abc',
+          containerid: '1076032365795232',
+          v_p: '42',
+        },
         cards: [
           {
             card_type: 11,
             itemid: 'group',
             card_group: [
-              { card_type: 9, mblog: { mid: '5039815108333719', text: 'nested' } },
-              { card_type: 10, user: { id: 2365795232, idstr: '2365795232', screen_name: 'target' } },
+              {
+                card_type: 9,
+                mblog: { mid: '5039815108333719', text: 'nested' },
+              },
+              {
+                card_type: 10,
+                user: { id: 2365795232, idstr: '2365795232', screen_name: 'target' },
+              },
             ],
           },
           {
             card_type: 10,
             title: '相册',
             pics: [
-              { pic_small: '<URL>', pic_middle: '<URL>', pic_big: '<URL>', pic_mw2000: '<URL>', mblog: { mid: '5039815108333719' } },
+              {
+                pic_small: '<URL>',
+                pic_middle: '<URL>',
+                pic_big: '<URL>',
+                pic_mw2000: '<URL>',
+                mblog: { mid: '5039815108333719' },
+              },
             ],
           },
         ],
@@ -148,7 +175,15 @@ describe('mobileContainerSpec', () => {
     const parsed = parseContainer({
       ok: 1,
       ext_trans: { foo: 1 },
-      data: { cards: [{ card_type: 9, mblog: { mid: '1' }, scheme: 'sinaweibo://detail' }] },
+      data: {
+        cards: [
+          {
+            card_type: 9,
+            mblog: { mid: '1' },
+            scheme: 'sinaweibo://detail',
+          },
+        ],
+      },
     })
     expect(parsed.ext_trans).toEqual({ foo: 1 })
     expect(parsed.data.cards[0].scheme).toBe('sinaweibo://detail')
@@ -169,10 +204,22 @@ describe('extractMobileMblogs', () => {
           {
             card_type: 10,
             card_group: [
-              { card_type: 9, mblog: { mblogid: 'QqsYymYOS', id: 5263079145477010 } },
-              { card_type: 9, mblog: { mid: 'abc', text: 'not a numeric mid' } },
-              { card_type: 9, mblog: { text: 'no id at all' } },
-              { card_type: 9, mblog: { id: 5115617398491601, text: 'numeric id only' } },
+              {
+                card_type: 9,
+                mblog: { mblogid: 'QqsYymYOS', id: 5263079145477010 },
+              },
+              {
+                card_type: 9,
+                mblog: { mid: 'abc', text: 'not a numeric mid' },
+              },
+              {
+                card_type: 9,
+                mblog: { text: 'no id at all' },
+              },
+              {
+                card_type: 9,
+                mblog: { id: 5115617398491601, text: 'numeric id only' },
+              },
             ],
           },
           { card_type: 4, itemid: 'filter', title: '筛选' },
@@ -190,10 +237,18 @@ describe('extractMobileMblogs', () => {
   })
 
   it('returns an empty list when there is nothing to extract', () => {
-    expect(extractMobileMblogs(parseContainer({ ok: 1, data: { cards: [] } }))).toEqual([])
     expect(extractMobileMblogs(parseContainer({
       ok: 1,
-      data: { cards: [{ card_type: 4, itemid: 'filter' }, { card_type: 9, mblog: {} }] },
+      data: { cards: [] },
+    }))).toEqual([])
+    expect(extractMobileMblogs(parseContainer({
+      ok: 1,
+      data: {
+        cards: [
+          { card_type: 4, itemid: 'filter' },
+          { card_type: 9, mblog: {} },
+        ],
+      },
     }))).toEqual([])
   })
 })
@@ -204,14 +259,29 @@ describe('extractMobileUsers', () => {
       ok: 1,
       data: {
         cards: [
-          { card_type: 10, user: { id: 2, idstr: '2', screen_name: 'b' } },
+          {
+            card_type: 10,
+            user: { id: 2, idstr: '2', screen_name: 'b' },
+          },
           {
             card_type: 11,
             card_group: [
-              { card_type: 10, user: { id: 2, idstr: '2', screen_name: 'b-duplicate' } },
-              { card_type: 10, user: { idstr: '3', screen_name: 'c' } },
-              { card_type: 10, user: { screen_name: 'no-id' } },
-              { card_type: 9, mblog: { mid: '5039815108333719' } },
+              {
+                card_type: 10,
+                user: { id: 2, idstr: '2', screen_name: 'b-duplicate' },
+              },
+              {
+                card_type: 10,
+                user: { idstr: '3', screen_name: 'c' },
+              },
+              {
+                card_type: 10,
+                user: { screen_name: 'no-id' },
+              },
+              {
+                card_type: 9,
+                mblog: { mid: '5039815108333719' },
+              },
             ],
           },
         ],
@@ -225,7 +295,14 @@ describe('extractMobileUsers', () => {
   it('returns an empty list when no card carries a user', () => {
     expect(extractMobileUsers(parseContainer({
       ok: 1,
-      data: { cards: [{ card_type: 9, mblog: { mid: '5039815108333719' } }] },
+      data: {
+        cards: [
+          {
+            card_type: 9,
+            mblog: { mid: '5039815108333719' },
+          },
+        ],
+      },
     }))).toEqual([])
   })
 })

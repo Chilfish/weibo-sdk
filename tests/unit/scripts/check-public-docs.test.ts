@@ -28,8 +28,19 @@ function relative(file: string): string {
   return path.relative(ROOT, file).replaceAll('\\', '/')
 }
 
-const sessionFields = ['authMode', 'uid', 'profile', 'checkedAt', 'guestTokenIssuedAt']
-const sdkMembers = ['tweets', 'archive', 'getSession', 'authMode']
+const sessionFields = [
+  'authMode',
+  'uid',
+  'profile',
+  'checkedAt',
+  'guestTokenIssuedAt',
+]
+const sdkMembers = [
+  'tweets',
+  'archive',
+  'getSession',
+  'authMode',
+]
 
 describe('extractCodeSegments', () => {
   it('keeps fenced blocks and inline spans, drops prose', () => {
@@ -57,16 +68,18 @@ describe('extractCodeSegments', () => {
 describe('findDocMemberDrift', () => {
   it('accepts documented members, optional chaining and computed access', () => {
     const failures = findDocMemberDrift({
-      files: [{
-        path: 'docs.md',
-        text: [
-          '```ts',
-          'session.profile',
-          'sdk?.tweets.listByUserId(uid)',
-          'const service = sdk[serviceName]',
-          '```',
-        ].join('\n'),
-      }],
+      files: [
+        {
+          path: 'docs.md',
+          text: [
+            '```ts',
+            'session.profile',
+            'sdk?.tweets.listByUserId(uid)',
+            'const service = sdk[serviceName]',
+            '```',
+          ].join('\n'),
+        },
+      ],
       sessionFields,
       sdkMembers,
     })
@@ -75,7 +88,9 @@ describe('findDocMemberDrift', () => {
 
   it('flags a renamed session field (regression: details → profile)', () => {
     const failures = findDocMemberDrift({
-      files: [{ path: 'README.md', text: '```ts\nsession.details // raw\n```\n' }],
+      files: [
+        { path: 'README.md', text: '```ts\nsession.details // raw\n```\n' },
+      ],
       sessionFields,
       sdkMembers,
     })
@@ -88,7 +103,9 @@ describe('findDocMemberDrift', () => {
 
   it('flags an unknown sdk member in inline code', () => {
     const failures = findDocMemberDrift({
-      files: [{ path: 'website/api/foo.md', text: '用 `sdk?.nope()` 拿不到东西\n' }],
+      files: [
+        { path: 'website/api/foo.md', text: '用 `sdk?.nope()` 拿不到东西\n' },
+      ],
       sessionFields,
       sdkMembers,
     })
@@ -106,8 +123,19 @@ describe('extracted contract sets', () => {
 
   it('reads public WeiboSDK members and skips private state', () => {
     const members = readSdkMembers()
-    expect(members).toEqual(expect.arrayContaining(['users', 'tweets', 'archive', 'getSession', 'checkSession']))
-    expect(members).not.toEqual(expect.arrayContaining(['authContext', 'session', 'ensureReady', 'validateConfig']))
+    expect(members).toEqual(expect.arrayContaining([
+      'users',
+      'tweets',
+      'archive',
+      'getSession',
+      'checkSession',
+    ]))
+    expect(members).not.toEqual(expect.arrayContaining([
+      'authContext',
+      'session',
+      'ensureReady',
+      'validateConfig',
+    ]))
   })
 })
 
@@ -116,8 +144,15 @@ describe('real public docs', () => {
     const files = [
       ...collectMarkdown(path.join(ROOT, 'website')),
       path.join(ROOT, 'README.md'),
-    ].map(file => ({ path: relative(file), text: readFileSync(file, 'utf8') }))
+    ].map(file => ({
+      path: relative(file),
+      text: readFileSync(file, 'utf8'),
+    }))
 
-    expect(findDocMemberDrift({ files, sessionFields: readSessionFields(), sdkMembers: readSdkMembers() })).toEqual([])
+    expect(findDocMemberDrift({
+      files,
+      sessionFields: readSessionFields(),
+      sdkMembers: readSdkMembers(),
+    })).toEqual([])
   })
 })

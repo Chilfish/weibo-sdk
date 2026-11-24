@@ -6,30 +6,32 @@ describe('searchProfile', () => {
   const fixture = {
     ok: 1,
     data: {
-      list: [{
-        id: 1,
-        idstr: '1',
-        mblogid: 'Abc',
-        mid: 'm1',
-        created_at: '2024-01-01',
-        text: 'hi',
-        text_raw: 'hi',
-        source: 'iPhone',
-        visible: { type: 0, list_id: 0 },
-        user: {
-          id: 100,
-          idstr: '100',
-          screen_name: 'u',
-          avatar_hd: '',
-          avatar_large: '',
-          profile_image_url: '',
-          verified: false,
-          verified_type: -1,
+      list: [
+        {
+          id: 1,
+          idstr: '1',
+          mblogid: 'Abc',
+          mid: 'm1',
+          created_at: '2024-01-01',
+          text: 'hi',
+          text_raw: 'hi',
+          source: 'iPhone',
+          visible: { type: 0, list_id: 0 },
+          user: {
+            id: 100,
+            idstr: '100',
+            screen_name: 'u',
+            avatar_hd: '',
+            avatar_large: '',
+            profile_image_url: '',
+            verified: false,
+            verified_type: -1,
+          },
+          attitudes_count: 10,
+          comments_count: 5,
+          reposts_count: 2,
         },
-        attitudes_count: 10,
-        comments_count: 5,
-        reposts_count: 2,
-      }],
+      ],
       total: 185,
       absstr: '2024 range',
     },
@@ -42,7 +44,10 @@ describe('searchProfile', () => {
     })
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
     const data = await service.searchByDate('111', {
       page: 1,
@@ -66,7 +71,10 @@ describe('searchProfile', () => {
     const { transport } = createFakeAxios(async () => fixture)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const raw = await service.fetchRawSearchByDate('111', { page: 1 })
@@ -80,7 +88,10 @@ describe('searchProfile', () => {
     const { transport, getLastConfig } = createFakeAxios(async () => fixture)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
     await service.searchByDate('222')
     expect(getLastConfig()?.params).toEqual({ uid: '222' })
@@ -90,7 +101,10 @@ describe('searchProfile', () => {
     const { transport, getLastConfig } = createFakeAxios(async () => fixture)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
     await service.searchByDate('444', {
       page: 2,
@@ -107,7 +121,10 @@ describe('searchProfile', () => {
     const { transport, getLastConfig } = createFakeAxios(async () => fixture)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
     await service.searchByDate('555', {
       starttime: '20240101',
@@ -123,7 +140,10 @@ describe('searchProfile', () => {
     const { transport } = createFakeAxios(handler)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     await expect(service.searchByDate('666', { starttime: '2024-02-30' }))
@@ -136,7 +156,10 @@ describe('searchProfile', () => {
     const { transport, getLastConfig } = createFakeAxios(async () => fixture)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
     await service.searchByDate('333', { hasori: 1, haspic: 1 })
     expect(getLastConfig()?.params?.hasori).toBe(1)
@@ -147,7 +170,10 @@ describe('searchProfile', () => {
     const { transport, getLastConfig } = createFakeAxios(async () => fixture)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
     await service.searchByDate('777', { q: '游戏', page: 2 })
     expect(getLastConfig()?.params).toMatchObject({ uid: '777', q: '游戏', page: 2 })
@@ -157,7 +183,10 @@ describe('searchProfile', () => {
     const { transport, getLastConfig } = createFakeAxios(async () => fixture)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
     await service.searchByDate('888', { q: '' })
     expect(getLastConfig()?.params).toEqual({ uid: '888' })

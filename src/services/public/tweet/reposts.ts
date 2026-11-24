@@ -18,7 +18,9 @@ export async function loadRepostsPage(
   options?: TweetRepostsListOptions,
 ): Promise<TweetRepostsPageResult> {
   const raw = await source.fetchPage(mblogId, options)
-  const page = options?.page !== undefined && Number.isFinite(options.page) ? Math.max(1, Math.floor(options.page)) : 1
+  const page = options?.page !== undefined && Number.isFinite(options.page)
+    ? Math.max(1, Math.floor(options.page))
+    : 1
   const reposts = (raw.data ?? []).map(item => new Tweet(item))
   const result: TweetRepostsPageResult = {
     reposts,
@@ -62,7 +64,9 @@ export async function* streamRepostsFrom(
   const maxPages = normalizeMaxPages(options.maxPages)
   const range = createStreamRange<ITweet>(options, tweet => tweet.createdAt)
   const seen = new Set<string>()
-  let page = options.page !== undefined ? Math.max(1, Math.floor(options.page)) : 1
+  let page = options.page !== undefined
+    ? Math.max(1, Math.floor(options.page))
+    : 1
   let pages = 0
   let processed = 0
 

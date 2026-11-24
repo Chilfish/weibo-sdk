@@ -26,8 +26,12 @@ function buildIncremental(args: ParsedArgs): ArchiveOptions['incremental'] {
   if (!since && !stopAt)
     return undefined
   return {
-    ...(since ? { since } : {}),
-    ...(stopAt ? { stopAtMblogId: stopAt } : {}),
+    ...(since
+      ? { since }
+      : {}),
+    ...(stopAt
+      ? { stopAtMblogId: stopAt }
+      : {}),
   }
 }
 
@@ -50,7 +54,9 @@ export const scenario: SdkScenario = {
     const itemsPath = join(dir, 'items.ndjson')
     const rawPath = join(dir, 'raw.ndjson')
     const checkpointPath = join(dir, 'checkpoint.json')
-    const checkpoint = resume ? readCheckpoint(checkpointPath) : undefined
+    const checkpoint = resume
+      ? readCheckpoint(checkpointPath)
+      : undefined
     const incremental = buildIncremental(args)
 
     if (!dryRun)
@@ -58,15 +64,27 @@ export const scenario: SdkScenario = {
 
     log.kv('uid', uid)
     log.kv('dir', dryRun ? '(dry-run，不落盘)' : dir)
-    log.kv('resume', checkpoint ? `从 checkpoint 续跑（phase=${checkpoint.phase}）` : '否')
+    log.kv('resume', checkpoint
+      ? `从 checkpoint 续跑（phase=${checkpoint.phase}）`
+      : '否')
     log.kv('incremental', incremental ?? '未启用')
     log.kv('sources', [
       'timeline',
-      ...(flagBool(args, 'likes') ? ['likes'] : []),
-      ...(flagBool(args, 'comment-history') ? ['commentHistory'] : []),
-      ...(flagBool(args, 'favorites') ? ['favorites'] : []),
-      ...(flagBool(args, 'images') ? ['images'] : []),
-      ...(flagBool(args, 'videos') ? ['videos'] : []),
+      ...(flagBool(args, 'likes')
+        ? ['likes']
+        : []),
+      ...(flagBool(args, 'comment-history')
+        ? ['commentHistory']
+        : []),
+      ...(flagBool(args, 'favorites')
+        ? ['favorites']
+        : []),
+      ...(flagBool(args, 'images')
+        ? ['images']
+        : []),
+      ...(flagBool(args, 'videos')
+        ? ['videos']
+        : []),
     ].join(' → '))
 
     let count = 0
@@ -83,7 +101,9 @@ export const scenario: SdkScenario = {
       checkpoint,
       incremental,
       onProgress: progress => log.progress(
-        `${progress.phase}${progress.source ? `/${progress.source}` : ''}`,
+        `${progress.phase}${progress.source
+          ? `/${progress.source}`
+          : ''}`,
         progress.processed,
         progress.total,
       ),

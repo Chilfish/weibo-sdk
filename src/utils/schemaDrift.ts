@@ -33,7 +33,9 @@ function typeLabel(value: unknown): string {
 }
 
 function joinPath(base: string, key: string): string {
-  return base === '$' ? `$.${key}` : `${base}.${key}`
+  return base === '$'
+    ? `$.${key}`
+    : `${base}.${key}`
 }
 
 interface DiffCollector {
@@ -44,8 +46,16 @@ interface DiffCollector {
 
 function collector(entries: SchemaDiffEntry[]): DiffCollector {
   return {
-    added: (path, value) => entries.push({ path, kind: 'added', after: typeLabel(value) }),
-    removed: (path, value) => entries.push({ path, kind: 'removed', before: typeLabel(value) }),
+    added: (path, value) => entries.push({
+      path,
+      kind: 'added',
+      after: typeLabel(value),
+    }),
+    removed: (path, value) => entries.push({
+      path,
+      kind: 'removed',
+      before: typeLabel(value),
+    }),
     changed: (path, before, after) => entries.push({
       path,
       kind: 'type_changed',

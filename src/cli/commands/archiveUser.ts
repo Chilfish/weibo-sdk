@@ -51,9 +51,13 @@ function rawFlagPresent(args: Record<string, unknown>, flag: string): boolean | 
 /** CLI 参数 → SDK 选项。 */
 export function userArchiveOptionsFromArgs(args: Record<string, unknown>): UserArchiveOptions {
   const hasRawArgs = Array.isArray(args.__rawArgs)
-  const commentOrderValue = typeof args['comment-order'] === 'string' ? args['comment-order'] : undefined
+  const commentOrderValue = typeof args['comment-order'] === 'string'
+    ? args['comment-order']
+    : undefined
   const commentOrder = hasRawArgs
-    ? (rawFlagPresent(args, '--comment-order') === true ? commentOrderValue : undefined)
+    ? (rawFlagPresent(args, '--comment-order') === true
+        ? commentOrderValue
+        : undefined)
     : commentOrderValue
   if (commentOrder !== undefined && commentOrder !== 'time' && commentOrder !== 'hot') {
     throw new InvalidConfigError(`Invalid --comment-order: ${JSON.stringify(commentOrder)}. Expected "time" or "hot".`, {
@@ -65,12 +69,20 @@ export function userArchiveOptionsFromArgs(args: Record<string, unknown>): UserA
   const includeComments = args.comments === false
     ? false
     : hasRawArgs
-      ? (rawFlagPresent(args, '--no-comments') === true ? false : rawFlagPresent(args, '--comments') === true ? true : undefined)
+      ? (rawFlagPresent(args, '--no-comments') === true
+          ? false
+          : rawFlagPresent(args, '--comments') === true
+            ? true
+            : undefined)
       : true
   const includeReplies = args.replies === false
     ? false
     : hasRawArgs
-      ? (rawFlagPresent(args, '--no-replies') === true ? false : rawFlagPresent(args, '--replies') === true ? true : undefined)
+      ? (rawFlagPresent(args, '--no-replies') === true
+          ? false
+          : rawFlagPresent(args, '--replies') === true
+            ? true
+            : undefined)
       : true
   const includeReposts = rawFlagPresent(args, '--reposts') === true
     ? true
@@ -80,22 +92,40 @@ export function userArchiveOptionsFromArgs(args: Record<string, unknown>): UserA
 
   const sliceDays = parseNonNegativeInt(args['slice-days'], 'slice-days')
   const commentPages = parseNonNegativeInt(args['max-comment-pages'], 'max-comment-pages')
-    ?? (args['all-comments'] === true ? 0 : undefined)
+    ?? (args['all-comments'] === true
+      ? 0
+      : undefined)
   const replyPages = parseNonNegativeInt(args['max-reply-pages'], 'max-reply-pages')
-    ?? (args['all-replies'] === true ? 0 : undefined)
+    ?? (args['all-replies'] === true
+      ? 0
+      : undefined)
 
   return {
-    ...(typeof args.since === 'string' && args.since.trim() !== '' ? { since: args.since } : {}),
-    ...(typeof args.until === 'string' && args.until.trim() !== '' ? { until: args.until } : {}),
-    ...(sliceDays === undefined ? {} : { sliceDays }),
+    ...(typeof args.since === 'string' && args.since.trim() !== ''
+      ? { since: args.since }
+      : {}),
+    ...(typeof args.until === 'string' && args.until.trim() !== ''
+      ? { until: args.until }
+      : {}),
+    ...(sliceDays === undefined
+      ? {}
+      : { sliceDays }),
     includeComments,
     includeReplies,
-    ...(includeReposts === undefined ? {} : { includeReposts }),
-    ...(commentOrder === undefined ? {} : { commentOrder }),
+    ...(includeReposts === undefined
+      ? {}
+      : { includeReposts }),
+    ...(commentOrder === undefined
+      ? {}
+      : { commentOrder }),
     maxComments: parsePositiveInt(args['max-comments']),
-    ...(commentPages === undefined ? {} : { maxCommentPages: commentPages }),
+    ...(commentPages === undefined
+      ? {}
+      : { maxCommentPages: commentPages }),
     maxReplies: parsePositiveInt(args['max-replies']),
-    ...(replyPages === undefined ? {} : { maxReplyPages: replyPages }),
+    ...(replyPages === undefined
+      ? {}
+      : { maxReplyPages: replyPages }),
     maxReposts: parsePositiveInt(args['max-reposts']),
     maxRepostPages: parsePositiveInt(args['max-repost-pages']),
     concurrency: parsePositiveInt(args.concurrency),
@@ -149,7 +179,9 @@ export async function runArchiveUser(
   const uid = normalizeArchiveUid(String(args.uid ?? ''))
   const outPath = resolve(
     cwd,
-    typeof args.out === 'string' && args.out.trim() !== '' ? args.out : `weibo-archive-${uid}.json`,
+    typeof args.out === 'string' && args.out.trim() !== ''
+      ? args.out
+      : `weibo-archive-${uid}.json`,
   )
   const store = new FileUserArchiveStore(outPath)
 
@@ -162,7 +194,9 @@ export async function runArchiveUser(
 
   const storedMeta = await store.loadMeta()
   const resuming = storedMeta !== undefined
-  const loadedRecords = resuming ? (await store.loadRecords()).length : 0
+  const loadedRecords = resuming
+    ? (await store.loadRecords()).length
+    : 0
   const merge = args.merge === true
   if (!resuming) {
     if (existsSync(outPath) && args.force !== true && !merge) {
@@ -190,7 +224,9 @@ export async function runArchiveUser(
     }
   }
 
-  const baseline = merge && existsSync(outPath) ? readArchiveFile(outPath) : undefined
+  const baseline = merge && existsSync(outPath)
+    ? readArchiveFile(outPath)
+    : undefined
   if (baseline) {
     // 在真正抓取前校验基线：跨账号 / 非 v2 归档直接失败。
     mergeArchiveFiles([baseline])
@@ -204,7 +240,9 @@ export async function runArchiveUser(
 
   const rawOutPath = prepareRawPath({
     cwd,
-    rawOut: typeof args['raw-out'] === 'string' ? args['raw-out'] : undefined,
+    rawOut: typeof args['raw-out'] === 'string'
+      ? args['raw-out']
+      : undefined,
     raw: args.raw === true,
     paths: store.paths,
     force: args.force === true,
@@ -221,7 +259,9 @@ export async function runArchiveUser(
   })
   const resumeMode = resolveUserArchiveResume(args.resume)
   // merge 不继承 journal 的范围，缺省按 buildUserArchiveConfig 的默认值显示。
-  const inheritedMeta = resumeMode === 'strict' ? storedMeta : undefined
+  const inheritedMeta = resumeMode === 'strict'
+    ? storedMeta
+    : undefined
   const sinceLabel = typeof args.since === 'string' && args.since.trim() !== ''
     ? args.since
     : inheritedMeta?.config.range.since.input ?? '2009-08-14'
@@ -236,12 +276,16 @@ export async function runArchiveUser(
       uid,
       outPath,
       range,
-      ...(resuming ? { resumed: true, loadedRecords } : {}),
+      ...(resuming
+        ? { resumed: true, loadedRecords }
+        : {}),
     })
 
     const sdkArgs = {
       ...args,
-      ...(args['env-file'] === undefined && typeof args.dotenv === 'string' ? { 'env-file': args.dotenv } : {}),
+      ...(args['env-file'] === undefined && typeof args.dotenv === 'string'
+        ? { 'env-file': args.dotenv }
+        : {}),
     }
     const tuning = resolveCliTuning(args)
     const { delayMs: delay, burst, concurrency } = tuning
@@ -263,7 +307,9 @@ export async function runArchiveUser(
       delay,
       burst,
       telemetry,
-      ...(rawRecorder.hooks === undefined ? {} : { hooks: rawRecorder.hooks }),
+      ...(rawRecorder.hooks === undefined
+        ? {}
+        : { hooks: rawRecorder.hooks }),
     })
 
     const result = await sdk.userArchive.run(uid, {
@@ -275,7 +321,9 @@ export async function runArchiveUser(
       onRecord: entry => reporter.record(entry),
     })
 
-    const merged = baseline === undefined ? undefined : mergeArchiveFiles([baseline, result.file])
+    const merged = baseline === undefined
+      ? undefined
+      : mergeArchiveFiles([baseline, result.file])
     const file = merged?.file ?? result.file
     const summary = merged === undefined
       ? result.summary
@@ -306,7 +354,9 @@ export async function runArchiveUser(
       reporter.rawSummary({
         path: rawOutPath,
         lines: rawRecorder.lines,
-        ...(rawRecorder.error === undefined ? {} : { error: rawRecorder.error }),
+        ...(rawRecorder.error === undefined
+          ? {}
+          : { error: rawRecorder.error }),
       })
     }
 
@@ -326,9 +376,15 @@ export async function runArchiveUser(
       replies: file.stats.replies,
       errors: file.stats.errors,
       complete: file.complete,
-      ...(merged === undefined ? {} : { merged: true, deduped: merged.deduped }),
-      ...(result.summary.estimatedTotal === undefined ? {} : { estimatedTotal: result.summary.estimatedTotal }),
-      ...(result.summary.coverage === undefined ? {} : { coverage: result.summary.coverage }),
+      ...(merged === undefined
+        ? {}
+        : { merged: true, deduped: merged.deduped }),
+      ...(result.summary.estimatedTotal === undefined
+        ? {}
+        : { estimatedTotal: result.summary.estimatedTotal }),
+      ...(result.summary.coverage === undefined
+        ? {}
+        : { coverage: result.summary.coverage }),
     }))
 
     if (!file.complete || rawRecorder.error !== undefined)

@@ -18,8 +18,12 @@ function getString(value: unknown): string | undefined {
  * 归一化超话分类（`/ajax/stopic/cates` 的 `data[]`）。
  */
 export function normalizeSuperTopicCategory(raw: unknown): SuperTopicCategory | undefined {
-  const record = isRecord(raw) ? raw : {}
-  const id = typeof record.id === 'number' ? record.id : Number(record.id)
+  const record = isRecord(raw)
+    ? raw
+    : {}
+  const id = typeof record.id === 'number'
+    ? record.id
+    : Number(record.id)
   const name = getString(record.name)
   if (!Number.isFinite(id) || id < 0 || !name)
     return undefined
@@ -32,7 +36,9 @@ export function normalizeSuperTopicCategory(raw: unknown): SuperTopicCategory | 
  * `page_id` 缺失的条目跳过（无法回跳超话页）。
  */
 export function normalizeSuperTopic(raw: unknown): SuperTopic | undefined {
-  const record = isRecord(raw) ? raw : {}
+  const record = isRecord(raw)
+    ? raw
+    : {}
   const pageId = getString(record.page_id)
   const title = getString(record.title)
   if (!pageId || !title)

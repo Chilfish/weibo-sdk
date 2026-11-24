@@ -24,7 +24,12 @@ export const DEFAULT_RETRY_POLICY: IResolvedRetryPolicy = {
   retries: 2,
   baseDelayMs: 500,
   maxDelayMs: 8000,
-  retryOn: ['rate_limit', 'server_error', 'timeout', 'network_error'],
+  retryOn: [
+    'rate_limit',
+    'server_error',
+    'timeout',
+    'network_error',
+  ],
 }
 
 /**
@@ -67,7 +72,12 @@ export function resolveRetryPolicy(config?: IWeiboRetryConfig): IResolvedRetryPo
     ? config.retryOn.filter(isRetryKind)
     : DEFAULT_RETRY_POLICY.retryOn.slice()
 
-  return { retries, baseDelayMs, maxDelayMs, retryOn }
+  return {
+    retries,
+    baseDelayMs,
+    maxDelayMs,
+    retryOn,
+  }
 }
 
 /**
@@ -89,7 +99,9 @@ export function classifyRetryableError(error: unknown): WeiboRetryKind | undefin
     const status = error.context?.status
     if (typeof status !== 'number')
       return 'network_error'
-    return status >= 500 ? 'server_error' : undefined
+    return status >= 500
+      ? 'server_error'
+      : undefined
   }
   return undefined
 }
@@ -103,9 +115,14 @@ export function classifyRetryableError(error: unknown): WeiboRetryKind | undefin
  * @param nowMs 当前时间（毫秒时间戳），用于 HTTP date 求差；测试可注入 fake clock
  */
 export function parseRetryAfter(value: unknown, nowMs: number): number | undefined {
-  const raw = Array.isArray(value) ? value[0] : value
-  if (typeof raw === 'number')
-    return Number.isFinite(raw) && raw >= 0 ? Math.round(raw * 1000) : undefined
+  const raw = Array.isArray(value)
+    ? value[0]
+    : value
+  if (typeof raw === 'number') {
+    return Number.isFinite(raw) && raw >= 0
+      ? Math.round(raw * 1000)
+      : undefined
+  }
   if (typeof raw !== 'string')
     return undefined
 
@@ -116,7 +133,9 @@ export function parseRetryAfter(value: unknown, nowMs: number): number | undefin
   // 纯数字 = 秒数（RFC 9110 `delay-seconds`）
   if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
     const seconds = Number.parseFloat(trimmed)
-    return Number.isFinite(seconds) && seconds >= 0 ? Math.round(seconds * 1000) : undefined
+    return Number.isFinite(seconds) && seconds >= 0
+      ? Math.round(seconds * 1000)
+      : undefined
   }
 
   // HTTP date
@@ -124,7 +143,9 @@ export function parseRetryAfter(value: unknown, nowMs: number): number | undefin
   if (!Number.isFinite(parsed))
     return undefined
   const delta = parsed - nowMs
-  return delta >= 0 ? Math.round(delta) : undefined
+  return delta >= 0
+    ? Math.round(delta)
+    : undefined
 }
 
 /**
@@ -151,7 +172,9 @@ export function computeBackoffDelay(options: {
   if (typeof retryAfterMs === 'number' && retryAfterMs >= 0)
     return Math.min(policy.maxDelayMs, Math.round(retryAfterMs))
 
-  const safeAttempt = Number.isFinite(attempt) && attempt > 0 ? Math.floor(attempt) : 1
+  const safeAttempt = Number.isFinite(attempt) && attempt > 0
+    ? Math.floor(attempt)
+    : 1
   const exponential = policy.baseDelayMs * 2 ** (safeAttempt - 1)
   const capped = Math.min(policy.maxDelayMs, exponential)
   const jitterFactor = 0.5 + random01(random) * 0.5
@@ -175,5 +198,7 @@ export function readRetryAfterMs(error: unknown): number | undefined {
   if (!(error instanceof WeiboSDKError))
     return undefined
   const value = error.context?.retryAfterMs
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+    ? value
+    : undefined
 }

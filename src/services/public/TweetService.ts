@@ -207,7 +207,10 @@ export class TweetService extends FetcherService {
    * @param isGetLongText 是否请求长文（默认 true，仅影响上游返回的长文标记，不额外发请求）
    */
   private async fetchRawStatus(mblogId: string, isGetLongText: boolean = true): Promise<StatusShowResponse> {
-    return await this.request(statusShowSpec, { id: normalizeTweetIdInput(mblogId), isGetLongText })
+    return await this.request(statusShowSpec, {
+      id: normalizeTweetIdInput(mblogId),
+      isGetLongText,
+    })
   }
 
   /**
@@ -309,7 +312,9 @@ export class TweetService extends FetcherService {
       return normalized
 
     const raw = await this.fetchRawStatus(normalized, false)
-    const mid = raw.idstr ?? (raw.id === undefined ? undefined : String(raw.id))
+    const mid = raw.idstr ?? (raw.id === undefined
+      ? undefined
+      : String(raw.id))
     if (!mid) {
       throw new UnexpectedAPIResponseError('statuses/show did not return a numeric mid.', {
         endpoint: 'ajax/statuses/show',
@@ -417,7 +422,9 @@ export class TweetService extends FetcherService {
    * @returns 含 `data.longTextContent` / `data.longTextContent_raw` 的响应（前者已是 HTML 片段）
    */
   public async fetchRawLongText(mblogId: string): Promise<LongtextResponse> {
-    return await this.request(longtextSpec, { id: normalizeTweetIdInput(mblogId) })
+    return await this.request(longtextSpec, {
+      id: normalizeTweetIdInput(mblogId),
+    })
   }
 
   /**
@@ -442,7 +449,9 @@ export class TweetService extends FetcherService {
    * @returns 校验后的转发响应；`data` 为转发微博数组，`total_number` 为总数
    */
   public async fetchRawReposts(mblogId: string, options?: TweetRepostsListOptions): Promise<RepostTimelineResponse> {
-    const args: { id: string, page?: number, count?: number } = { id: normalizeTweetIdInput(mblogId) }
+    const args: { id: string, page?: number, count?: number } = {
+      id: normalizeTweetIdInput(mblogId),
+    }
     if (options?.page !== undefined)
       args.page = options.page
     if (options?.count !== undefined)

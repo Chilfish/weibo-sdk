@@ -22,7 +22,11 @@ function createService(handler: (config: AxiosRequestConfig) => unknown): {
   })
   const service = new TopicService(
     { cookie: 'SUB=abc', telemetry },
-    { transport, rateLimitService: new NoopRateLimitService() as any, telemetry },
+    {
+      transport,
+      rateLimitService: new NoopRateLimitService() as any,
+      telemetry,
+    },
   )
   return { service, telemetry, requests }
 }
@@ -80,7 +84,9 @@ describe('topicService (component, real fixtures)', () => {
     const p1 = loadFixture('stopic_list_p1.json')
     const p2 = loadFixture('stopic_list_p2.json')
     const { service, requests } = createService((config) => {
-      return Number(config.params?.page) === 2 ? p2 : p1
+      return Number(config.params?.page) === 2
+        ? p2
+        : p1
     })
 
     const ids: string[] = []

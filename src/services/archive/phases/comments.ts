@@ -16,7 +16,9 @@ export async function* streamCommentHistory(runtime: ArchiveRuntime): AsyncGener
   const seen = new Set<string>()
 
   while (pages < maxPages) {
-    const requestOptions = cursor !== undefined ? { maxId: cursor } : {}
+    const requestOptions = cursor !== undefined
+      ? { maxId: cursor }
+      : {}
     const raw = await runtime.runWithPolicy(
       () => commentHistoryDep(requestOptions),
       { stage: 'commentHistory', source: 'comment', page: pages + 1 },
@@ -77,7 +79,9 @@ export async function* streamCommentHistory(runtime: ArchiveRuntime): AsyncGener
     await runtime.reportProgress({
       source: 'comments',
       total,
-      remaining: total !== undefined ? Math.max(0, total - runtime.progress.processed) : undefined,
+      remaining: total !== undefined
+        ? Math.max(0, total - runtime.progress.processed)
+        : undefined,
       page: pages,
     })
 

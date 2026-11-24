@@ -22,7 +22,10 @@ const baseOptions = {
 describe('mediaStreamWriter', () => {
   it('writes to a temp file and renames on success', async () => {
     const fake = createFakeMediaStore()
-    const result = await persistStream(body([new Uint8Array([1, 2]), new Uint8Array([3])]), {
+    const result = await persistStream(body([
+      new Uint8Array([1, 2]),
+      new Uint8Array([3]),
+    ]), {
       ...baseOptions,
       store: fake.store,
       finalPath: 'out/M1-01-p1.jpg',
@@ -32,13 +35,17 @@ describe('mediaStreamWriter', () => {
 
     expect(result.bytes).toBe(3)
     expect(fake.files.get('out/M1-01-p1.jpg')).toEqual(new Uint8Array([1, 2, 3]))
-    expect(fake.renames).toEqual([{ from: 'out/M1-01-p1.jpg.00000000.tmp', to: 'out/M1-01-p1.jpg' }])
+    expect(fake.renames).toEqual([
+      { from: 'out/M1-01-p1.jpg.00000000.tmp', to: 'out/M1-01-p1.jpg' },
+    ])
     expect(fake.files.has('out/M1-01-p1.jpg.00000000.tmp')).toBe(false)
   })
 
   it('enforces the byte cap', async () => {
     const fake = createFakeMediaStore()
-    await expect(persistStream(body([new Uint8Array([1, 2, 3])]), {
+    await expect(persistStream(body([
+      new Uint8Array([1, 2, 3]),
+    ]), {
       ...baseOptions,
       maxBytes: 2,
       store: fake.store,
@@ -48,12 +55,17 @@ describe('mediaStreamWriter', () => {
 
   it('rejects truncated and empty bodies', async () => {
     const fake = createFakeMediaStore()
-    await expect(persistStream(body([new Uint8Array([1])]), {
+    await expect(persistStream(body([
+      new Uint8Array([1]),
+    ]), {
       ...baseOptions,
       expectedBytes: 2,
       store: fake.store,
       finalPath: 'out/a.jpg',
-    })).rejects.toMatchObject({ code: 'MEDIA_DOWNLOAD_FAILED', context: { reason: 'truncated' } })
+    })).rejects.toMatchObject({
+      code: 'MEDIA_DOWNLOAD_FAILED',
+      context: { reason: 'truncated' },
+    })
 
     await expect(persistStream(body([]), {
       ...baseOptions,
@@ -64,7 +76,9 @@ describe('mediaStreamWriter', () => {
 
   it('unlinks the target before overwrite and maps rename failures', async () => {
     const fake = createFakeMediaStore({ 'out/a.jpg': 1 })
-    await persistStream(body([new Uint8Array([1])]), {
+    await persistStream(body([
+      new Uint8Array([1]),
+    ]), {
       ...baseOptions,
       overwrite: true,
       store: fake.store,
@@ -74,7 +88,9 @@ describe('mediaStreamWriter', () => {
 
     const failing = createFakeMediaStore()
     failing.failOn('rename', new Error('EPERM'))
-    await expect(persistStream(body([new Uint8Array([1])]), {
+    await expect(persistStream(body([
+      new Uint8Array([1]),
+    ]), {
       ...baseOptions,
       store: failing.store,
       finalPath: 'out/c.jpg',
@@ -86,13 +102,17 @@ describe('mediaStreamWriter', () => {
     const controller = new AbortController()
     controller.abort()
 
-    await expect(persistStream(body([new Uint8Array([1])]), {
+    await expect(persistStream(body([
+      new Uint8Array([1]),
+    ]), {
       ...baseOptions,
       store: fake.store,
       finalPath: 'out/a.jpg',
       signal: controller.signal,
     })).rejects.toMatchObject({ name: 'AbortError' })
 
-    expect([...fake.files.keys()].some(path => path.endsWith('.tmp'))).toBe(false)
+    expect([
+      ...fake.files.keys(),
+    ].some(path => path.endsWith('.tmp'))).toBe(false)
   })
 })

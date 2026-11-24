@@ -16,7 +16,12 @@ export function makeArchiveTweet(
     text: `text-${mblogId}`,
     source: '微博网页版',
     user: {} as ITweet['user'],
-    stats: { likes: 0, comments: 0, reposts: 0, ...stats },
+    stats: {
+      likes: 0,
+      comments: 0,
+      reposts: 0,
+      ...stats,
+    },
     visible: {} as ITweet['visible'],
     media: [],
   }
@@ -30,8 +35,12 @@ export function makeArchiveComment(id: string, options: { replies?: ITweetCommen
     source: '微博网页版',
     likes: 0,
     user: {} as ITweetComment['user'],
-    ...(options.replies === undefined ? {} : { replies: options.replies }),
-    ...(options.totalReplies === undefined ? {} : { totalReplies: options.totalReplies }),
+    ...(options.replies === undefined
+      ? {}
+      : { replies: options.replies }),
+    ...(options.totalReplies === undefined
+      ? {}
+      : { totalReplies: options.totalReplies }),
   }
 }
 

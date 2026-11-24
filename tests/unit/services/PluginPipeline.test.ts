@@ -120,14 +120,21 @@ describe('plugin pipeline: identity & validation', () => {
   })
 
   it('does not count observers as hooks', () => {
-    const pipeline = createPluginPipeline([plugin('observer-only', { observe: () => {} })])
+    const pipeline = createPluginPipeline([
+      plugin('observer-only', {
+        observe: () => {},
+      }),
+    ])
 
     expect(pipeline.hasHooks).toBe(false)
     expect(pipeline.wrapTransport(baseTransport)).toBe(baseTransport)
   })
 
   it('rejects duplicate plugin names with CONFIG_INVALID', () => {
-    const error = captureSync(() => createPluginPipeline([plugin('dup'), plugin('dup')]))
+    const error = captureSync(() => createPluginPipeline([
+      plugin('dup'),
+      plugin('dup'),
+    ]))
 
     expect(error).toBeInstanceOf(InvalidConfigError)
     expect((error as InvalidConfigError).code).toBe('CONFIG_INVALID')
@@ -145,7 +152,9 @@ describe('plugin pipeline: identity & validation', () => {
   })
 
   it('rejects a plugin without a name', () => {
-    const error = captureSync(() => createPluginPipeline([{ apiVersion: 1 } as WeiboPlugin]))
+    const error = captureSync(() => createPluginPipeline([
+      { apiVersion: 1 } as WeiboPlugin,
+    ]))
 
     expect(error).toBeInstanceOf(InvalidConfigError)
   })
@@ -155,7 +164,9 @@ describe('plugin pipeline: ordering', () => {
   it('runs pre → normal → post, keeping registration order inside a group', async () => {
     const order: string[] = []
     const record = (name: string, enforce?: 'pre' | 'normal' | 'post'): WeiboPlugin => plugin(`plugin-${name}`, {
-      ...(enforce === undefined ? {} : { enforce }),
+      ...(enforce === undefined
+        ? {}
+        : { enforce }),
       hooks: {
         beforeRequest: () => {
           order.push(`request:${name}`)
@@ -248,7 +259,9 @@ describe('plugin pipeline: beforeRetry', () => {
     await expect(pipeline.beforeRetry(retryContext({ delayMs: 500 })))
       .resolves
       .toEqual({ retry: false, delayMs: 42 })
-    expect(seen).toEqual([{ retry: true, delayMs: 42 }])
+    expect(seen).toEqual([
+      { retry: true, delayMs: 42 },
+    ])
   })
 })
 
@@ -281,7 +294,11 @@ describe('plugin pipeline: onError', () => {
 
   it('keeps the current error when a hook returns void', async () => {
     const pipeline = createPluginPipeline([
-      plugin('noop', { hooks: { onError: () => {} } }),
+      plugin('noop', {
+        hooks: {
+          onError: () => {},
+        },
+      }),
     ])
 
     const original = new Error('original')
@@ -347,7 +364,11 @@ describe('plugin pipeline: observe', () => {
 describe('plugin pipeline: wrapTransport', () => {
   it('returns the base transport when no middleware is registered', () => {
     const pipeline = createPluginPipeline([
-      plugin('hooks-only', { hooks: { beforeRequest: () => {} } }),
+      plugin('hooks-only', {
+        hooks: {
+          beforeRequest: () => {},
+        },
+      }),
     ])
 
     expect(pipeline.wrapTransport(baseTransport)).toBe(baseTransport)
@@ -365,9 +386,17 @@ describe('plugin pipeline: wrapTransport', () => {
     })
 
     const pipeline = createPluginPipeline([
-      plugin('post-plugin', { enforce: 'post', transport: middleware('post') }),
-      plugin('pre-plugin', { enforce: 'pre', transport: middleware('pre') }),
-      plugin('normal-plugin', { transport: middleware('normal') }),
+      plugin('post-plugin', {
+        enforce: 'post',
+        transport: middleware('post'),
+      }),
+      plugin('pre-plugin', {
+        enforce: 'pre',
+        transport: middleware('pre'),
+      }),
+      plugin('normal-plugin', {
+        transport: middleware('normal'),
+      }),
     ])
 
     const wrapped = pipeline.wrapTransport(baseTransport)

@@ -14,11 +14,16 @@ export const OUTPUT = join(PLAYGROUND, 'output')
  * 与 CLI 一样只读 `.env`，Cookie 只有一个来源。
  */
 export function loadEnv(options: { envFile?: string } = {}): PlaygroundEnv {
-  const explicit = options.envFile ? resolve(options.envFile) : undefined
+  const explicit = options.envFile
+    ? resolve(options.envFile)
+    : undefined
   if (explicit && !existsSync(explicit))
     throw new Error(`--env-file 指定的文件不存在：${explicit}`)
 
-  const checkedFiles = [join(ROOT, '.env'), join(PLAYGROUND, '.env')]
+  const checkedFiles = [
+    join(ROOT, '.env'),
+    join(PLAYGROUND, '.env'),
+  ]
   const files = [...checkedFiles]
   if (explicit)
     files.push(explicit)
@@ -32,7 +37,18 @@ export function loadEnv(options: { envFile?: string } = {}): PlaygroundEnv {
     envFile = file
   }
 
-  return { values, envFile, checkedFiles: [...new Set([...checkedFiles, ...(explicit ? [explicit] : [])])] }
+  return {
+    values,
+    envFile,
+    checkedFiles: [
+      ...new Set([
+        ...checkedFiles,
+        ...(explicit
+          ? [explicit]
+          : []),
+      ]),
+    ],
+  }
 }
 
 /** 取 Cookie；缺失时给出可直接照做的下一步。 */

@@ -64,9 +64,20 @@ describe('iTweet v3 contract freeze', () => {
       'user',
       'visible',
     ])
-    expect(Object.keys(tweet.stats).sort()).toEqual(['comments', 'likes', 'reads', 'reposts'])
+    expect(Object.keys(tweet.stats).sort()).toEqual([
+      'comments',
+      'likes',
+      'reads',
+      'reposts',
+    ])
     expect(Object.keys(tweet.flags ?? {}).sort()).toEqual(['editable', 'original'])
-    expect(Object.keys(tweet.user).sort()).toEqual(['avatar', 'id', 'name', 'verified', 'verifiedType'])
+    expect(Object.keys(tweet.user).sort()).toEqual([
+      'avatar',
+      'id',
+      'name',
+      'verified',
+      'verifiedType',
+    ])
     expect(tweet.media.length).toBeGreaterThan(0)
     expect(Object.keys(tweet.media[0]).sort()).toEqual([
       'focusPoint',
@@ -81,14 +92,16 @@ describe('iTweet v3 contract freeze', () => {
 
   it('extracts tags, super topic, notices and edit time from real fixtures', () => {
     const favorite = findByPredicate('favorites_p1.json', item => item.tag_struct !== undefined)
-    expect(normalizeTweet(favorite).tags).toEqual([{
-      name: '热文指数30000+',
-      hidden: false,
-      type: 2,
-      oid: '1022:2329905280229075452417',
-      url: expect.any(String),
-      iconUrl: expect.any(String),
-    }])
+    expect(normalizeTweet(favorite).tags).toEqual([
+      {
+        name: '热文指数30000+',
+        hidden: false,
+        type: 2,
+        oid: '1022:2329905280229075452417',
+        url: expect.any(String),
+        iconUrl: expect.any(String),
+      },
+    ])
 
     const topicSource = findByPredicate('at_status.json', item => item.title_source !== undefined)
     expect(normalizeTweet(topicSource).superTopic).toEqual({
@@ -148,17 +161,21 @@ describe('iTweet v3 contract freeze', () => {
       text: 'hello',
       textHtml: '<b>hello</b>',
       retweetedStatus: { id: '2', text: 'quote', textHtml: '<i>quote</i>' },
-      comments: [{
-        id: 'c',
-        text: 'comment',
-        textHtml: 'comment',
-        replies: [{
-          id: 'r',
-          text: 'reply',
-          textHtml: 'reply',
-          replyTo: { id: 'p', text: 'parent', textHtml: 'parent' },
-        }],
-      }],
+      comments: [
+        {
+          id: 'c',
+          text: 'comment',
+          textHtml: 'comment',
+          replies: [
+            {
+              id: 'r',
+              text: 'reply',
+              textHtml: 'reply',
+              replyTo: { id: 'p', text: 'parent', textHtml: 'parent' },
+            },
+          ],
+        },
+      ],
     })
 
     expect(v2.text).toBe('hello')
@@ -186,11 +203,23 @@ describe('iTweet v3 contract freeze', () => {
       },
     })
 
-    expect(v3.stats).toEqual({ likes: 1, comments: 2, reposts: 3, reads: 10, plays: 20, edits: 4 })
+    expect(v3.stats).toEqual({
+      likes: 1,
+      comments: 2,
+      reposts: 3,
+      reads: 10,
+      plays: 20,
+      edits: 4,
+    })
     expect(v3.flags).toEqual({ pinned: true, original: false })
     expect(v3).not.toHaveProperty('readCount')
     expect(v3).not.toHaveProperty('isTop')
-    expect(v3.retweetedStatus?.stats).toEqual({ likes: 0, comments: 0, reposts: 0, reads: 5 })
+    expect(v3.retweetedStatus?.stats).toEqual({
+      likes: 0,
+      comments: 0,
+      reposts: 0,
+      reads: 5,
+    })
     expect(v3.retweetedStatus?.flags).toEqual({ original: true })
   })
 })

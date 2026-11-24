@@ -34,7 +34,11 @@ export async function* streamTimeline(runtime: ArchiveRuntime): AsyncGenerator<A
     && input?.lastTimelineMblogId === undefined
     && input?.sliceEnd === undefined
 
-  await runtime.reportProgress({ source: runtime.timelineSource === 'search' ? 'search' : 'mymblog' })
+  await runtime.reportProgress({
+    source: runtime.timelineSource === 'search'
+      ? 'search'
+      : 'mymblog',
+  })
 
   let oldestTimelineTs: number | undefined
   let mymblogTotal: number | undefined
@@ -76,7 +80,12 @@ export async function* streamTimeline(runtime: ArchiveRuntime): AsyncGenerator<A
           continue
         }
 
-        await options.onRaw?.(item, { uid, source: 'timeline', mblogId: item.mblogid, page })
+        await options.onRaw?.(item, {
+          uid,
+          source: 'timeline',
+          mblogId: item.mblogid,
+          page,
+        })
 
         prefetch(index)
 
@@ -136,12 +145,18 @@ export async function* streamTimeline(runtime: ArchiveRuntime): AsyncGenerator<A
       }
 
       // 恢复：跳过上次已完整处理（含转发）的项；找不到则整页重跑（重复但不会漏）。
-      const resumeAt = state.lastTimelineMblogId ? ids.indexOf(state.lastTimelineMblogId) : -1
-      const pending = resumeAt >= 0 ? list.slice(resumeAt + 1) : list
+      const resumeAt = state.lastTimelineMblogId
+        ? ids.indexOf(state.lastTimelineMblogId)
+        : -1
+      const pending = resumeAt >= 0
+        ? list.slice(resumeAt + 1)
+        : list
       // skip / stop 是纯判定，先算出可预取范围，避免提前推进 checkpoint。
       const actions = pending.map(item => runtime.incrementalAction(item))
       const stopAt = actions.indexOf('stop')
-      const limit = stopAt >= 0 ? stopAt : pending.length
+      const limit = stopAt >= 0
+        ? stopAt
+        : pending.length
       const pageState = { lastId: state.lastTimelineMblogId }
 
       yield* processTimelinePage(pending, actions, limit, currentPage, pageState, (lastCompletedId) => {
@@ -163,7 +178,9 @@ export async function* streamTimeline(runtime: ArchiveRuntime): AsyncGenerator<A
       await runtime.reportProgress({
         source: 'mymblog',
         total: mymblogTotal,
-        remaining: mymblogTotal !== undefined ? Math.max(0, mymblogTotal - mymblogSeen) : undefined,
+        remaining: mymblogTotal !== undefined
+          ? Math.max(0, mymblogTotal - mymblogSeen)
+          : undefined,
         page: currentPage,
       })
       currentPage += 1
@@ -194,7 +211,9 @@ export async function* streamTimeline(runtime: ArchiveRuntime): AsyncGenerator<A
 
     let sliceWindow = input?.sliceWindow ?? options.sliceWindow ?? DEFAULT_SLICE_WINDOW
     let slicePage = input?.slicePage
-    let sliceLastId = resumeSliceEnd !== undefined ? state.lastTimelineMblogId : undefined
+    let sliceLastId = resumeSliceEnd !== undefined
+      ? state.lastTimelineMblogId
+      : undefined
     let pages = 0
 
     while (sliceEnd !== undefined && sliceEnd >= since && pages < maxPages) {
@@ -203,7 +222,9 @@ export async function* streamTimeline(runtime: ArchiveRuntime): AsyncGenerator<A
       const fetchSlicePage = (page: number): Promise<SearchProfileResponse | undefined> => runtime.runWithPolicy(
         () => searchByDate(uid, {
           page,
-          ...(options.searchQuery === undefined ? {} : { q: options.searchQuery }),
+          ...(options.searchQuery === undefined
+            ? {}
+            : { q: options.searchQuery }),
           starttime: sliceStart,
           endtime: sliceEnd,
         }),
@@ -240,7 +261,9 @@ export async function* streamTimeline(runtime: ArchiveRuntime): AsyncGenerator<A
       let reprimes = 0
 
       while (pages < maxPages) {
-        const response = currentPage === 1 ? first : await fetchSlicePage(currentPage)
+        const response = currentPage === 1
+          ? first
+          : await fetchSlicePage(currentPage)
         if (!response)
           break
         const list = uniqueByMblogId(response.data.list || [])
@@ -302,11 +325,17 @@ export async function* streamTimeline(runtime: ArchiveRuntime): AsyncGenerator<A
           reprimes = 0
 
         // 恢复：只在进入续跑页时按 lastTimelineMblogId 跳过已处理项。
-        const resumeAt = currentLastId && currentPage === resumePage ? ids.indexOf(currentLastId) : -1
-        const pending = resumeAt >= 0 ? list.slice(resumeAt + 1) : list
+        const resumeAt = currentLastId && currentPage === resumePage
+          ? ids.indexOf(currentLastId)
+          : -1
+        const pending = resumeAt >= 0
+          ? list.slice(resumeAt + 1)
+          : list
         const actions = pending.map(item => runtime.incrementalAction(item))
         const stopAt = actions.indexOf('stop')
-        const limit = stopAt >= 0 ? stopAt : pending.length
+        const limit = stopAt >= 0
+          ? stopAt
+          : pending.length
         const pageState = { lastId: currentLastId }
 
         yield* processTimelinePage(pending, actions, limit, currentPage, pageState, (lastCompletedId) => {
@@ -330,7 +359,9 @@ export async function* streamTimeline(runtime: ArchiveRuntime): AsyncGenerator<A
         await runtime.reportProgress({
           source: 'search',
           total,
-          remaining: total !== undefined ? Math.max(0, total - collected) : undefined,
+          remaining: total !== undefined
+            ? Math.max(0, total - collected)
+            : undefined,
           page: currentPage,
         })
 

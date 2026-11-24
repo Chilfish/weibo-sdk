@@ -17,7 +17,9 @@ export const scenario: SdkScenario = {
 
     const { tweet, raw, longText } = await sdk.tweets.enrich(mblogId, { includeLongText })
     log.kv('tweet', `${tweet.mblogId} · ${tweet.user.name} · ${tweet.createdAt}`)
-    log.kv('raw keys', raw && typeof raw === 'object' ? Object.keys(raw as Record<string, unknown>).join(', ') : typeof raw)
+    log.kv('raw keys', raw && typeof raw === 'object'
+      ? Object.keys(raw as Record<string, unknown>).join(', ')
+      : typeof raw)
     if (longText)
       log.kv('longText', `${longText.length} chars`)
 
@@ -36,7 +38,9 @@ export const scenario: SdkScenario = {
     const hooked = createSDK({
       hooks: {
         onRaw: (payload, meta) => {
-          const keys = payload && typeof payload === 'object' ? Object.keys(payload as Record<string, unknown>).length : 0
+          const keys = payload && typeof payload === 'object'
+            ? Object.keys(payload as Record<string, unknown>).length
+            : 0
           log.info(`- ${meta.endpoint ?? 'unknown'} ${JSON.stringify(meta.args ?? {})} keys=${keys}`)
         },
       },

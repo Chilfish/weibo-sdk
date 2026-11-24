@@ -12,7 +12,9 @@ function parseMediaTypes(value: string | undefined): MediaType[] | undefined {
     .split(',')
     .map(item => item.trim())
     .filter((item): item is MediaType => allowed.has(item as MediaType))
-  return parsed.length > 0 ? parsed : undefined
+  return parsed.length > 0
+    ? parsed
+    : undefined
 }
 
 /** 单条微博媒体下载：默认 dry-run，加 --write 才落盘。 */
@@ -31,7 +33,9 @@ export const scenario: SdkScenario = {
     const result = await sdk.media.downloadByMblogId(mblogId, {
       dir,
       dryRun: !write,
-      ...(include ? { include } : {}),
+      ...(include
+        ? { include }
+        : {}),
       onProgress: progress => log.progress('download', progress.completed, progress.total),
     })
 

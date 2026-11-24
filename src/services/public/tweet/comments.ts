@@ -72,7 +72,9 @@ export async function* streamCommentPagesFrom(
     if (range.stopped)
       break
 
-    const next = typeof raw.max_id === 'number' && raw.max_id > 0 ? raw.max_id : undefined
+    const next = typeof raw.max_id === 'number' && raw.max_id > 0
+      ? raw.max_id
+      : undefined
     if (next === undefined || next === cursor)
       break
     cursor = next

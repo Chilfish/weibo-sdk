@@ -38,7 +38,10 @@ export const scenario: SdkScenario = {
 
     log.heading('真实探测')
     const cookie = requireCookie(env)
-    const real = createSDK({ cookie, selfCheck: { mode: 'lazy' } })
+    const real = createSDK({
+      cookie,
+      selfCheck: { mode: 'lazy' },
+    })
 
     try {
       await real.selfCheck()

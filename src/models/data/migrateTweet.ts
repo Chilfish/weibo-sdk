@@ -70,10 +70,22 @@ function migrateNode(value: unknown): unknown {
     out[key] = migrateNode(entry)
   }
 
-  if (Object.keys(counters).length > 0)
-    out.stats = { ...(isRecord(out.stats) ? out.stats : {}), ...counters }
-  if (Object.keys(flags).length > 0)
-    out.flags = { ...(isRecord(out.flags) ? out.flags : {}), ...flags }
+  if (Object.keys(counters).length > 0) {
+    out.stats = {
+      ...(isRecord(out.stats)
+        ? out.stats
+        : {}),
+      ...counters,
+    }
+  }
+  if (Object.keys(flags).length > 0) {
+    out.flags = {
+      ...(isRecord(out.flags)
+        ? out.flags
+        : {}),
+      ...flags,
+    }
+  }
 
   return out
 }

@@ -7,8 +7,12 @@ describe('longtext', () => {
     ok: 1,
     data: {
       longTextContent: 'full text',
-      topic_struct: [{ topic_title: 'test' }],
-      url_struct: [{ url_title: 'link' }],
+      topic_struct: [
+        { topic_title: 'test' },
+      ],
+      url_struct: [
+        { url_title: 'link' },
+      ],
       isMarkdown: false,
       longTextContent_raw: 'raw',
     },
@@ -21,7 +25,10 @@ describe('longtext', () => {
     })
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
     const longText = await service.longText('AbCdEf123')
     // 归一化契约：text 优先 longTextContent_raw
@@ -36,7 +43,10 @@ describe('longtext', () => {
     const { transport } = createFakeAxios(async () => fixture)
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const raw = await service.fetchRawLongText('AbCdEf123')
@@ -48,10 +58,16 @@ describe('longtext', () => {
   })
 
   it('falls back to longTextContent when longTextContent_raw is absent', async () => {
-    const { transport } = createFakeAxios(async () => ({ ok: 1, data: { longTextContent: 'full text' } }))
+    const { transport } = createFakeAxios(async () => ({
+      ok: 1,
+      data: { longTextContent: 'full text' },
+    }))
     const service = new TweetService(
       { cookie: 'SUB=abc' },
-      { transport, rateLimitService: new NoopRateLimitService() as any },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+      },
     )
 
     const longText = await service.longText('AbCdEf123')
@@ -62,10 +78,16 @@ describe('longtext', () => {
 
   it('emits telemetry on request', async () => {
     const { transport } = createFakeAxios(async () => fixture)
-    const telemetry = { emit: vi.fn(async () => {}) }
+    const telemetry = {
+      emit: vi.fn(async () => {}),
+    }
     const service = new TweetService(
       { cookie: 'SUB=abc', telemetry },
-      { transport, rateLimitService: new NoopRateLimitService() as any, telemetry },
+      {
+        transport,
+        rateLimitService: new NoopRateLimitService() as any,
+        telemetry,
+      },
     )
     await service.longText('test')
     expect(telemetry.emit).toHaveBeenCalledWith(

@@ -20,8 +20,14 @@ function createStatusAxios(handler: (config: AxiosRequestConfig) => FakeAxiosRes
 
   const client = {
     interceptors: {
-      request: { use() { return 0 } },
-      response: { use() { return 0 }, eject() {}, clear() {} },
+      request: {
+        use() { return 0 },
+      },
+      response: {
+        use() { return 0 },
+        eject() {},
+        clear() {},
+      },
     },
     async request(config: AxiosRequestConfig) {
       calls += 1
@@ -50,7 +56,10 @@ function transportRequest(overrides: Partial<TransportRequest> = {}): TransportR
     method: 'GET',
     url: 'https://weibo.com/ajax/test',
     headers: { 'referer': 'https://weibo.com/', 'x-contract': 'lowercase' },
-    query: { uid: '1', tags: ['a', 'b'] },
+    query: {
+      uid: '1',
+      tags: ['a', 'b'],
+    },
     timeoutMs: 5000,
     redirect: 'follow',
     meta: { attempt: 1, traceId: 'trace-contract', authMode: 'cookie' },
@@ -64,7 +73,9 @@ function lowerHeaders(headers: TransportResponse['headers']): Record<string, str
   for (const [key, value] of Object.entries(headers)) {
     if (value === undefined)
       continue
-    result[key.toLowerCase()] = Array.isArray(value) ? value.join(', ') : value
+    result[key.toLowerCase()] = Array.isArray(value)
+      ? value.join(', ')
+      : value
   }
   return result
 }
@@ -103,7 +114,10 @@ const SCENARIOS: Scenario[] = [
   {
     name: '200 JSON object',
     status: 200,
-    data: { ok: 1, data: { id: 42, text: 'hi' } },
+    data: {
+      ok: 1,
+      data: { id: 42, text: 'hi' },
+    },
     headers: { 'Content-Type': 'application/json', 'X-Trace-Id': 'trace-abc' },
     headerCase: { name: 'Content-Type', value: 'application/json' },
   },
@@ -192,7 +206,11 @@ describe('transport contract (axios vs fetch)', () => {
 
   it('returns HTTP statuses instead of throwing', async () => {
     for (const status of [302, 403, 432, 500]) {
-      const harness = transports({ status, data: { ok: 0 }, headers: {} })
+      const harness = transports({
+        status,
+        data: { ok: 0 },
+        headers: {},
+      })
       await expect(harness.send.axios()).resolves.toMatchObject({ status })
       await expect(harness.send.fetch()).resolves.toMatchObject({ status })
     }
@@ -265,10 +283,18 @@ describe('transport contract (axios vs fetch)', () => {
 
   describe('fetchTransport', () => {
     it('appends query values including arrays', async () => {
-      const fake = createFakeFetch(() => fakeFetchResponse({ body: { ok: 1 } }))
+      const fake = createFakeFetch(() => fakeFetchResponse({
+        body: { ok: 1 },
+      }))
       const transport = fetchTransport({ fetch: fake.fetch })
 
-      await transport.send(transportRequest({ query: { uid: '1', tags: ['a', 'b'], skip: undefined } }))
+      await transport.send(transportRequest({
+        query: {
+          uid: '1',
+          tags: ['a', 'b'],
+          skip: undefined,
+        },
+      }))
 
       const calls = fake.getCalls()
       expect(calls).toHaveLength(1)
@@ -276,7 +302,9 @@ describe('transport contract (axios vs fetch)', () => {
     })
 
     it('serializes a POST JSON body and defaults content-type', async () => {
-      const fake = createFakeFetch(() => fakeFetchResponse({ body: { ok: 1 } }))
+      const fake = createFakeFetch(() => fakeFetchResponse({
+        body: { ok: 1 },
+      }))
       const transport = fetchTransport({ fetch: fake.fetch })
 
       await transport.send(transportRequest({
@@ -292,7 +320,9 @@ describe('transport contract (axios vs fetch)', () => {
     })
 
     it('serializes form-urlencoded body when content-type is set', async () => {
-      const fake = createFakeFetch(() => fakeFetchResponse({ body: { ok: 1 } }))
+      const fake = createFakeFetch(() => fakeFetchResponse({
+        body: { ok: 1 },
+      }))
       const transport = fetchTransport({ fetch: fake.fetch })
 
       await transport.send(transportRequest({
@@ -308,7 +338,9 @@ describe('transport contract (axios vs fetch)', () => {
     })
 
     it('passes redirect through and lowercases caller headers', async () => {
-      const fake = createFakeFetch(() => fakeFetchResponse({ body: { ok: 1 } }))
+      const fake = createFakeFetch(() => fakeFetchResponse({
+        body: { ok: 1 },
+      }))
       const transport = fetchTransport({ fetch: fake.fetch })
 
       await transport.send(transportRequest({
@@ -359,7 +391,10 @@ describe('transport contract (axios vs fetch)', () => {
 
   describe('axiosTransport', () => {
     it('maps redirect: manual to maxRedirects: 0', async () => {
-      const fake = createStatusAxios(() => ({ status: 200, data: { ok: 1 } }))
+      const fake = createStatusAxios(() => ({
+        status: 200,
+        data: { ok: 1 },
+      }))
       const transport = axiosTransport({ client: fake.client })
 
       await transport.send(transportRequest({ redirect: 'manual' }))
@@ -370,7 +405,10 @@ describe('transport contract (axios vs fetch)', () => {
     })
 
     it('never throws on HTTP error statuses (validateStatus returns true)', async () => {
-      const fake = createStatusAxios(() => ({ status: 432, data: { ok: 0 } }))
+      const fake = createStatusAxios(() => ({
+        status: 432,
+        data: { ok: 0 },
+      }))
       const transport = axiosTransport({ client: fake.client })
 
       const response = await transport.send(transportRequest())
@@ -383,7 +421,10 @@ describe('transport contract (axios vs fetch)', () => {
     })
 
     it('parses a proxy URL into axios proxy config', async () => {
-      const fake = createStatusAxios(() => ({ status: 200, data: { ok: 1 } }))
+      const fake = createStatusAxios(() => ({
+        status: 200,
+        data: { ok: 1 },
+      }))
       const transport = axiosTransport({ client: fake.client })
 
       await transport.send(transportRequest({ proxy: 'http://127.0.0.1:7890' }))
@@ -402,7 +443,10 @@ describe('transport contract (axios vs fetch)', () => {
     })
 
     it('passes proxy: false through and leaves proxy undefined when unset', async () => {
-      const fake = createStatusAxios(() => ({ status: 200, data: { ok: 1 } }))
+      const fake = createStatusAxios(() => ({
+        status: 200,
+        data: { ok: 1 },
+      }))
       const transport = axiosTransport({ client: fake.client })
 
       await transport.send(transportRequest({ proxy: false }))
@@ -416,7 +460,11 @@ describe('transport contract (axios vs fetch)', () => {
       // 某些 adapter 即使 validateStatus 通过也会带 response 抛错：仍需作为正常响应返回
       const fake = createStatusAxios(() => {
         const error = axiosError({ code: 'ERR_BAD_RESPONSE', message: 'max content length' }) as Error & Record<string, unknown>
-        error.response = { status: 403, data: { ok: -100 }, headers: { 'Content-Type': 'application/json' } }
+        error.response = {
+          status: 403,
+          data: { ok: -100 },
+          headers: { 'Content-Type': 'application/json' },
+        }
         throw error
       })
       const transport = axiosTransport({ client: fake.client })

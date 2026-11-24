@@ -14,7 +14,10 @@ function isRecord(value: unknown): value is UnknownRecord {
  */
 const TAG_ID_KEYS = ['id', 'idstr', 'tag_id', 'tagid'] as const
 const TAG_NAME_KEYS = ['name', 'tag_name', 'title', 'tag'] as const
-const TAG_KEYS = [...TAG_ID_KEYS, ...TAG_NAME_KEYS]
+const TAG_KEYS = [
+  ...TAG_ID_KEYS,
+  ...TAG_NAME_KEYS,
+]
 
 /**
  * 判断收藏项是否带有指定标签（按 id 或名称精确匹配）。
@@ -58,7 +61,9 @@ export function matchesFavoriteTag(raw: unknown, tag: string | number): boolean 
 export function normalizeFavoriteTag(raw: unknown): FavoriteTag | undefined {
   if (typeof raw === 'string' || typeof raw === 'number') {
     const value = String(raw)
-    return value === '' ? undefined : { id: value, name: value }
+    return value === ''
+      ? undefined
+      : { id: value, name: value }
   }
   if (!isRecord(raw))
     return undefined

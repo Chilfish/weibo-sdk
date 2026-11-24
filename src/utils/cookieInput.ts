@@ -83,7 +83,10 @@ function readCookieFile(fs: NodeFs, filePath: string): FileReadResult {
       return { status: 'missing' }
     if (!fs.statSync(filePath).isFile())
       return { status: 'missing' }
-    return { status: 'ok', content: fs.readFileSync(filePath, 'utf8') }
+    return {
+      status: 'ok',
+      content: fs.readFileSync(filePath, 'utf8'),
+    }
   }
   catch (error) {
     return { status: 'error', error }
@@ -220,10 +223,14 @@ function parseCookieFileContent(content: string, sourcePath: string, now: number
   if (netscapeCookies.length > 0) {
     const weiboCookies = netscapeCookies.filter(cookie => isWeiboDomain(cookie.domain))
     if (weiboCookies.length === 0) {
-      const domains = [...new Set(netscapeCookies.map(cookie => cookie.domain))].slice(0, 10)
+      const domains = [
+        ...new Set(netscapeCookies.map(cookie => cookie.domain)),
+      ].slice(0, 10)
       throw new InvalidConfigError(
         `Cookie file contains no cookies for weibo.com: ${sourcePath}${
-          domains.length > 0 ? ` (domains: ${domains.join(', ')})` : ''}`,
+          domains.length > 0
+            ? ` (domains: ${domains.join(', ')})`
+            : ''}`,
         { field: 'cookie', path: sourcePath, domains },
       )
     }
@@ -284,7 +291,11 @@ export function resolveCookieInput(value: string, options: ResolveCookieOptions 
   if (result.status === 'error') {
     throw new InvalidConfigError(
       `Could not read cookie file: ${raw}`,
-      { field: 'cookie', path: raw, cause: String(result.error) },
+      {
+        field: 'cookie',
+        path: raw,
+        cause: String(result.error),
+      },
     )
   }
 

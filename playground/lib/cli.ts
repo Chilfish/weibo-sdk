@@ -14,8 +14,12 @@ function resolveCliCommand(): CliCommand | undefined {
     return { command: process.env.WEIBO_CLI_BIN, args: [] }
 
   const dist = join(ROOT, 'dist', 'cli-bin.mjs')
-  if (existsSync(dist))
-    return { command: process.execPath, args: [dist] }
+  if (existsSync(dist)) {
+    return {
+      command: process.execPath,
+      args: [dist],
+    }
+  }
 
   return undefined
 }
@@ -33,7 +37,10 @@ export async function runCli(argv: string[], options: { cwd: string }): Promise<
   }
 
   return await new Promise<number>((resolve) => {
-    const child = spawn(resolved.command, [...resolved.args, ...argv], {
+    const child = spawn(resolved.command, [
+      ...resolved.args,
+      ...argv,
+    ], {
       cwd: options.cwd,
       env: process.env,
       stdio: 'inherit',

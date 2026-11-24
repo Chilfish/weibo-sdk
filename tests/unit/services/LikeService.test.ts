@@ -54,7 +54,10 @@ function likeItem(mblogid: string, extra: Record<string, unknown> = {}): RawLike
 
 /** 真实响应形状：{ ok: 1, data: { list: [] } }，无 total / hasMore / cursor。 */
 function likesPage(items: RawLike[]): Record<string, unknown> {
-  return { ok: 1, data: { list: items } }
+  return {
+    ok: 1,
+    data: { list: items },
+  }
 }
 
 function createService(
@@ -68,7 +71,10 @@ function createService(
   })
   const service = new LikeService(
     { cookie: 'SUB=abc' },
-    { transport, rateLimitService: new NoopRateLimitService() as any },
+    {
+      transport,
+      rateLimitService: new NoopRateLimitService() as any,
+    },
   )
   return { service, getLastConfig }
 }
@@ -117,7 +123,12 @@ describe('likes/likelist fixture', () => {
 describe('likeService.listByUserId', () => {
   it('calls likelist with uid + page and returns normalized tweets', async () => {
     const requested: number[] = []
-    const { service, getLastConfig } = createService({ 1: likesPage([likeItem('A'), likeItem('B')]) }, requested)
+    const { service, getLastConfig } = createService({
+      1: likesPage([
+        likeItem('A'),
+        likeItem('B'),
+      ]),
+    }, requested)
 
     const result = await service.listByUserId('7679065628')
 
@@ -141,7 +152,11 @@ describe('likeService.listByUserId', () => {
 
   it('reports hasMore=false on the out-of-range (empty) page', async () => {
     const requested: number[] = []
-    const { service } = createService({ 1: likesPage([likeItem('A')]) }, requested)
+    const { service } = createService({
+      1: likesPage([
+        likeItem('A'),
+      ]),
+    }, requested)
 
     const result = await service.listByUserId('111', { page: 2 })
 
@@ -151,7 +166,12 @@ describe('likeService.listByUserId', () => {
 
   it('dedupes within a page by mblogid', async () => {
     const { service } = createService({
-      1: likesPage([likeItem('A'), likeItem('B'), likeItem('A'), likeItem('B', { text_raw: 'dup' })]),
+      1: likesPage([
+        likeItem('A'),
+        likeItem('B'),
+        likeItem('A'),
+        likeItem('B', { text_raw: 'dup' }),
+      ]),
     })
 
     const result = await service.listByUserId('111')
@@ -166,7 +186,11 @@ describe('likeService.listByUserId', () => {
     ['Infinity', Number.POSITIVE_INFINITY],
   ])('treats page=%s as the first page (never sends page=0)', async (_label, page) => {
     const requested: number[] = []
-    const { service, getLastConfig } = createService({ 1: likesPage([likeItem('A')]) }, requested)
+    const { service, getLastConfig } = createService({
+      1: likesPage([
+        likeItem('A'),
+      ]),
+    }, requested)
 
     const result = await service.listByUserId('111', { page })
 
@@ -176,20 +200,33 @@ describe('likeService.listByUserId', () => {
   })
 
   it('throws WeiboAPINotOkError for generic ok !== 1', async () => {
-    const { service } = createService({ 1: { ok: 0, message: 'operation failed' } })
+    const { service } = createService({
+      1: { ok: 0, message: 'operation failed' },
+    })
 
     await expect(service.listByUserId('111')).rejects.toBeInstanceOf(WeiboAPINotOkError)
   })
 
   it('maps login-required ok !== 1 to WeiboSessionExpiredError', async () => {
-    const { service } = createService({ 1: { ok: 0, message: 'need login' } })
+    const { service } = createService({
+      1: { ok: 0, message: 'need login' },
+    })
 
     await expect(service.listByUserId('111')).rejects.toBeInstanceOf(WeiboSessionExpiredError)
   })
 
   it('throws UnexpectedAPIResponseError when the payload fails schema validation', async () => {
     // 缺 mblogid 的条目无法归一化
-    const { service } = createService({ 1: { ok: 1, data: { list: [{ text: 'no mblogid' }] } } })
+    const { service } = createService({
+      1: {
+        ok: 1,
+        data: {
+          list: [
+            { text: 'no mblogid' },
+          ],
+        },
+      },
+    })
 
     await expect(service.listByUserId('111')).rejects.toBeInstanceOf(UnexpectedAPIResponseError)
   })
@@ -199,8 +236,14 @@ describe('likeService.streamByUserId', () => {
   it('auto-pages and dedupes across pages', async () => {
     const requested: number[] = []
     const { service } = createService({
-      1: likesPage([likeItem('A'), likeItem('B')]),
-      2: likesPage([likeItem('B'), likeItem('C')]),
+      1: likesPage([
+        likeItem('A'),
+        likeItem('B'),
+      ]),
+      2: likesPage([
+        likeItem('B'),
+        likeItem('C'),
+      ]),
     }, requested)
 
     const tweets = await collect(service.streamByUserId('111'))
@@ -213,9 +256,13 @@ describe('likeService.streamByUserId', () => {
   it('stops on an empty page', async () => {
     const requested: number[] = []
     const { service } = createService({
-      1: likesPage([likeItem('A')]),
+      1: likesPage([
+        likeItem('A'),
+      ]),
       2: likesPage([]),
-      3: likesPage([likeItem('C')]),
+      3: likesPage([
+        likeItem('C'),
+      ]),
     }, requested)
 
     const tweets = await collect(service.streamByUserId('111'))
@@ -227,9 +274,17 @@ describe('likeService.streamByUserId', () => {
   it('stops when upstream repeats the whole page (page ignored)', async () => {
     const requested: number[] = []
     const { service } = createService({
-      1: likesPage([likeItem('A'), likeItem('B')]),
-      2: likesPage([likeItem('A'), likeItem('B')]),
-      3: likesPage([likeItem('C')]),
+      1: likesPage([
+        likeItem('A'),
+        likeItem('B'),
+      ]),
+      2: likesPage([
+        likeItem('A'),
+        likeItem('B'),
+      ]),
+      3: likesPage([
+        likeItem('C'),
+      ]),
     }, requested)
 
     const tweets = await collect(service.streamByUserId('111'))
@@ -241,9 +296,15 @@ describe('likeService.streamByUserId', () => {
   it('honors maxPages', async () => {
     const requested: number[] = []
     const { service } = createService({
-      1: likesPage([likeItem('A')]),
-      2: likesPage([likeItem('B')]),
-      3: likesPage([likeItem('C')]),
+      1: likesPage([
+        likeItem('A'),
+      ]),
+      2: likesPage([
+        likeItem('B'),
+      ]),
+      3: likesPage([
+        likeItem('C'),
+      ]),
     }, requested)
 
     const tweets = await collect(service.streamByUserId('111', { maxPages: 2 }))
@@ -255,8 +316,12 @@ describe('likeService.streamByUserId', () => {
   it('starts from the requested page and normalizes illegal page values', async () => {
     const requested: number[] = []
     const { service } = createService({
-      1: likesPage([likeItem('A')]),
-      2: likesPage([likeItem('B')]),
+      1: likesPage([
+        likeItem('A'),
+      ]),
+      2: likesPage([
+        likeItem('B'),
+      ]),
     }, requested)
 
     const fromTwo = await collect(service.streamByUserId('111', { page: 2 }))
@@ -271,8 +336,14 @@ describe('likeService.streamByUserId', () => {
   it('reports per-page progress without letting callback errors break the stream', async () => {
     const progress: Array<{ uid: string, page: number, processed: number, pageSize: number }> = []
     const { service } = createService({
-      1: likesPage([likeItem('A'), likeItem('B')]),
-      2: likesPage([likeItem('B'), likeItem('C')]),
+      1: likesPage([
+        likeItem('A'),
+        likeItem('B'),
+      ]),
+      2: likesPage([
+        likeItem('B'),
+        likeItem('C'),
+      ]),
     })
 
     const tweets = await collect(service.streamByUserId('111', {
@@ -285,15 +356,27 @@ describe('likeService.streamByUserId', () => {
 
     expect(tweets.map(tweet => tweet.mblogId)).toEqual(['A', 'B', 'C'])
     expect(progress).toEqual([
-      { uid: '111', page: 1, processed: 2, pageSize: 2 },
-      { uid: '111', page: 2, processed: 3, pageSize: 2 },
+      {
+        uid: '111',
+        page: 1,
+        processed: 2,
+        pageSize: 2,
+      },
+      {
+        uid: '111',
+        page: 2,
+        processed: 3,
+        pageSize: 2,
+      },
     ])
   })
 
   it('supports an async onProgress callback', async () => {
     const pages: number[] = []
     const { service } = createService({
-      1: likesPage([likeItem('A')]),
+      1: likesPage([
+        likeItem('A'),
+      ]),
       2: likesPage([]),
     })
 
@@ -311,7 +394,9 @@ describe('likeService.streamByUserId', () => {
 
   it('propagates request errors mid-stream', async () => {
     const { service } = createService({
-      1: likesPage([likeItem('A')]),
+      1: likesPage([
+        likeItem('A'),
+      ]),
       2: { ok: 0, message: 'boom' },
     })
 

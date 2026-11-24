@@ -35,7 +35,9 @@ export class CDP {
       const p = this.pending.get(msg.id)
       if (p) {
         this.pending.delete(msg.id)
-        msg.error ? p.reject(new Error(msg.error.message)) : p.resolve(msg.result)
+        msg.error
+          ? p.reject(new Error(msg.error.message))
+          : p.resolve(msg.result)
       }
     }
     else if (msg.method) {
@@ -62,12 +64,15 @@ export function connect(wsUrl: string): Promise<CDPConnection> {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(wsUrl)
     const cdp = new CDP(text => ws.send(text))
-    ws.onopen = () => resolve({ cdp, close: () => {
-      try {
-        ws.close()
-      }
-      catch { /* ignore */ }
-    } })
+    ws.onopen = () => resolve({
+      cdp,
+      close: () => {
+        try {
+          ws.close()
+        }
+        catch { /* ignore */ }
+      },
+    })
     ws.onerror = e => reject(new Error(`CDP WebSocket error: ${e.message || ''}`))
     ws.onmessage = (ev) => {
       try {
