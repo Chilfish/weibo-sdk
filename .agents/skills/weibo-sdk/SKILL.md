@@ -188,7 +188,7 @@ const sdk = new WeiboSDK({
 
 ### 新增或修正端点
 
-1. 先验证真实行为。优先复用已登录的 Chrome（OpenCLI browser bridge，见 `docs/engineering/opencli-browser-bridge.md`）或 `capture/`，在页面内用 `fetch(..., { credentials: 'include' })` 复放接口。
+1. 先验证真实行为。用 `weibo-browser-debug` 技能（`.agents/skills/weibo-browser-debug/SKILL.md`）：优先复用已登录的 Chrome（OpenCLI browser bridge，手册见 `docs/engineering/opencli-browser-bridge.md`）或 `capture/`，在页面内用 `fetch(..., { credentials: 'include' })` 复放接口。
 2. 至少抓两种变体（正常页、空页、边界值或不同账号）。脱敏后放进 `tests/fixtures/raw/`。
 3. 在 `scripts/validate-fixtures.ts` 的 `FIXTURE_RULES` 和 `tests/fixtures/raw/INDEX.md` 登记。
 4. 在 `src/services/endpoints/<domain>.ts` 定义 `argsSchema`、`schema`、`buildResource`、`okPolicy` 和 `auth`，用 `defineEndpoint()` 包装。`auth` 默认 `cookie`；只有亲自用访客 token 验证过可读的端点才标 `guest`。

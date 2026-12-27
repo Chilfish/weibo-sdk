@@ -160,7 +160,7 @@ WeiboSDK（门面）
 
 ## Agent 使用速查（SDK / CLI）
 
-这一节面向调用方和 Agent，只说明怎么用。仓库级开发约束仍以本文件其他章节为准，完整的技能说明见 [`.agents/skills/weibo-sdk/SKILL.md`](.agents/skills/weibo-sdk/SKILL.md)。
+这一节面向调用方和 Agent，只说明怎么用。仓库级开发约束仍以本文件其他章节为准，完整的技能说明见 [`.agents/skills/weibo-sdk/SKILL.md`](.agents/skills/weibo-sdk/SKILL.md)；浏览器里调 weibo.com（已登录 Chrome 抓包 / 操控 / 拦截改写）见 [`.agents/skills/weibo-browser-debug/SKILL.md`](.agents/skills/weibo-browser-debug/SKILL.md)。
 
 ### 安装
 

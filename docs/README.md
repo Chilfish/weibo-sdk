@@ -33,6 +33,7 @@
 | [.agents/skills/weibo-sdk/SKILL.md](../.agents/skills/weibo-sdk/SKILL.md) | Agent 技能（Agent Skills 规范：`SKILL.md` + `references/` + `scripts/`） | 用 SDK/CLI 取数、归档或新增端点 |
 | [.agents/skills/weibo-sdk/references/](../.agents/skills/weibo-sdk/references/) | 技能参考：`cli.md`（命令树与 flag）、`sdk.md`（服务 / 模型 / 归档产物）、`troubleshooting.md`（环境与故障） | 需要完整命令或字段清单时 |
 | [.agents/skills/weibo-sdk/scripts/weibo.ts](../.agents/skills/weibo-sdk/scripts/weibo.ts) | 仓库启动器（TS）：自动选择源码 / 全局 dist / 全局 bin，带 `--where`、`--doctor` | 源码模式跑 CLI、环境自检 |
+| [.agents/skills/weibo-browser-debug/SKILL.md](../.agents/skills/weibo-browser-debug/SKILL.md) | 浏览器调试技能：在已登录 Chrome 里调 weibo.com（OpenCLI 抓包 / 操控、agent-browser / CDP 拦截改写）；自带 `scripts/check.ts` 环境自检 | 调 weibo.com 接口、抓真实响应、选浏览器调试方式 |
 
 ## playground/ — 可运行示例
 
@@ -115,7 +116,7 @@
 | [2026-10-26.md](development-log/2026-10-26.md) | 当日记录（状态巡检 / 消费端桌面应用调研与 POC 计划） |
 | [2026-11-01.md](development-log/2026-11-01.md) | 当日记录（`UserArchiveStore` 分页：续跑不再构造整表数组） |
 | [2026-11-09.md](development-log/2026-11-09.md) | 当日记录（proot 下的 bun 缓存与安装文档 / #23；Skill 默认用已安装的 `weibo-cli`） |
-| [2026-12-27.md](development-log/2026-12-27.md) | 当日记录（本机浏览器调试选型调研：opencli / agent-browser / CDP 现状补充到 opencli-browser-bridge.md §10） |
+| [2026-12-27.md](development-log/2026-12-27.md) | 当日记录（本机浏览器调试选型调研：opencli / agent-browser / CDP 现状补充到 opencli-browser-bridge.md §10；新增 weibo-browser-debug 技能） |
 | [2026-11-24.md](development-log/2026-11-24.md) | 当日记录（Agent Skill 规范重构 / TS 启动器替代 `weibo.sh`） |
 
 ## archive/ — 存档（历史记录，不主动读取）
