@@ -90,7 +90,7 @@
 | [package-integrity.md](engineering/package-integrity.md) | 包完整性与下游打包指南：exports / types / sideEffects / engines、tarball 核验矩阵、publint / attw / Vite / tree-shaking 门禁 | 修改发布配置、新增子路径/依赖、排查下游打包问题 |
 | [endpoint-authoring.md](engineering/endpoint-authoring.md) | 端点开发指南：抓包 → schema → spec → service → CLI → 测试 → 文档；含分页约定与高频雷区 | 新增/修改任何 endpoint |
 | [skill.md](engineering/skill.md) | SDD（规格驱动开发）、Wide Events、Structured Error 等工程规范 | 理解可观测性/SDD |
-| [opencli-browser-bridge.md](engineering/opencli-browser-bridge.md) | **两条抓包通道的选型入口** + OpenCLI 操作手册（复用已登录 Chrome、发现未知端点、模拟点击触发 XHR） | 抓真实 fixture 前先读 |
+| [opencli-browser-bridge.md](engineering/opencli-browser-bridge.md) | **浏览器调试 / 抓包路径选型入口** + OpenCLI 操作手册（复用已登录 Chrome、发现未知端点、模拟点击触发 XHR）；§10 记录本机浏览器调试环境与 `agent-browser` / CDP 选型（2026-12-27 调研） | 抓真实 fixture 前先读；选浏览器调试方式 |
 | [browser-capture.md](engineering/browser-capture.md) | `capture/` CDP 通道的方案选型记录（候选方案对比 / 选型理由 / 与 OpenCLI 的分工）；操作契约见 [`capture/README.md`](../capture/README.md) | 想改抓包方案 / 理解历史选型 |
 
 ## postmortem/ — 事后分析
@@ -115,6 +115,7 @@
 | [2026-10-26.md](development-log/2026-10-26.md) | 当日记录（状态巡检 / 消费端桌面应用调研与 POC 计划） |
 | [2026-11-01.md](development-log/2026-11-01.md) | 当日记录（`UserArchiveStore` 分页：续跑不再构造整表数组） |
 | [2026-11-09.md](development-log/2026-11-09.md) | 当日记录（proot 下的 bun 缓存与安装文档 / #23；Skill 默认用已安装的 `weibo-cli`） |
+| [2026-12-27.md](development-log/2026-12-27.md) | 当日记录（本机浏览器调试选型调研：opencli / agent-browser / CDP 现状补充到 opencli-browser-bridge.md §10） |
 | [2026-11-24.md](development-log/2026-11-24.md) | 当日记录（Agent Skill 规范重构 / TS 启动器替代 `weibo.sh`） |
 
 ## archive/ — 存档（历史记录，不主动读取）

@@ -6,6 +6,7 @@
 
 | 日期 | 主题 |
 |---|---|
+| [2026-12-27](2026-12-27.md) | 本机浏览器调试选型调研（opencli 2.2.0 已接入已登录会话；agent-browser / 原生 CDP 现状与启用方式）补充到 `opencli-browser-bridge.md` §10 |
 | [2026-11-24](2026-11-24.md) | Agent Skill 按规范重构：SKILL.md 瘦身到 280 行 + `references/troubleshooting.md`；`scripts/weibo.sh` 改为 TS 启动器（`weibo.ts` + `lib/`）；references 对齐当前命令树、SDK 方法与错误码 |
 | [2026-11-09](2026-11-09.md) | proot 下的 bun 缓存与安装文档（#23）；Skill 默认使用已安装的 `weibo-cli`；`scripts/weibo.sh` 增加全局 bin 回退与缓存自检 |
 | [2026-11-01](2026-11-01.md) | 归档记录分页续跑（#22）与 0.7.0 装机审计修复（#21）；0.8.0 发布；文档站发布 `llms.txt` 与每页 Markdown |
