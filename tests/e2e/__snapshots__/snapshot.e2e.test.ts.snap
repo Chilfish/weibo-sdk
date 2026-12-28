@@ -199,6 +199,7 @@ exports[`snapshot: tweet structure > statuses/show response structure matches (f
         "uuid": "<NUM>",
       },
       "title": "<STR>",
+      "topic_pc_url": "<STR>",
       "topic_title": "<STR>",
       "topic_url": "<STR>",
     },
@@ -351,6 +352,7 @@ exports[`snapshot: tweet structure > statuses/show response structure matches (f
   "repost_type": "<NUM>",
   "reposts_count": "<NUM>",
   "retweeted_status": {
+    "analysis_extra": "<STR>",
     "annotations": [
       {
         "client_mblogid": "<STR>",
@@ -583,6 +585,7 @@ exports[`snapshot: tweet structure > statuses/show response structure matches (f
         "uuid": "<NUM>",
       },
       "title": "<STR>",
+      "topic_pc_url": "<STR>",
       "topic_title": "<STR>",
       "topic_url": "<STR>",
     },
