@@ -1,7 +1,4 @@
 minimumReleaseAgeExcludePrune: true
-minimumReleaseAgeExclude:
-  - tinyexec@1.3.1
-
 trustPolicy: no-downgrade
 shellEmulator: true
 
@@ -12,12 +9,8 @@ allowBuilds:
   esbuild: true
   simple-git-hooks: true
 
-onlyBuiltDependencies:
-  - esbuild
-  - simple-git-hooks
-
 catalog:
-  axios: ^1.21.1
+  axios: ^1.23.0
   citty: ^0.2.2
   vitepress: 2.0.0-alpha.20
   vitepress-plugin-llms: ^1.15.0
@@ -26,25 +19,31 @@ catalog:
 catalogs:
   cli:
     '@antfu/eslint-config': ^10.0.0
-    '@antfu/ni': ^30.6.0
+    '@antfu/ni': ^30.7.0
     bumpp: ^12.3.0
     dotenv: 17.4.2
-    eslint: ^10.15.0
-    lint-staged: ^17.6.2
+    eslint: ^10.17.0
+    lint-staged: ^17.7.1
     simple-git-hooks: ^2.14.0
-    tsx: ^4.23.15
+    tsx: ^4.23.16
     typescript: 6.0.3
-    vite: ^8.3.8
+    vite: ^8.4.6
   testing:
     # 与锁定的 vitest 5.0.0 严格同版本：vitest 检测到 mixed versions 会警告「may lead into bugs」
     '@vitest/coverage-v8': 5.0.0
-    vitest: ^5.1.1
+    vitest: ^5.1.2
     vitest-package-exports: ^1.2.0
     yaml: ^2.9.1
   types:
-    '@types/node': ^26.6.6
+    '@types/node': ^26.6.12
   utils:
     ajv: ^8.20.0
-    tinyexec: ^1.3.1
-    ts-json-schema-generator: ^2.10.0
-    tsdown: ^0.23.7
+    tinyexec: ^1.6.0
+    ts-json-schema-generator: ^3.0.0
+    tsdown: ^0.23.12
+
+permissions:
+  dotenv:
+    skills: [dotenv, dotenvx]
+  tsdown:
+    skills: true
