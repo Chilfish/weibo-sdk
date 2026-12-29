@@ -18,7 +18,7 @@ export interface TransportRequestMeta {
  *
  * - `headers` 的键统一小写；每次重试由 `FetcherService` 构造新对象，transport 不得修改入参。
  * - `proxy` 为已解析的代理 URL；`false` 表示显式直连；`undefined` 表示交给 transport 默认行为。
- * - `redirect: 'manual'` 必须把 3xx 作为正常响应返回（guest 登录页 / visitor 入口判定依赖它）。
+ * - `redirect: 'manual'` 必须把 3xx 作为正常响应返回（所有鉴权模式的登录重定向 / visitor 入口判定依赖它）。
  */
 export interface TransportRequest {
   method: TransportMethod

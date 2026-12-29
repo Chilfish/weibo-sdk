@@ -39,13 +39,28 @@ interface WeiboSDKError {
 
 常见 `context`：
 
-- `AUTH_SESSION_EXPIRED`：`requiredAuth`（访客下为 `'cookie'`）、`endpoint`、`args`
+- `AUTH_SESSION_EXPIRED`：`requiredAuth`（访客下为 `'cookie'`）、`authFailureReason`、`detectedBy`、`status`、`location` / `url`、`endpoint`、`args`、`hint`、`next`
 - `UPSTREAM_REJECTED`：`status`（HTTP 4xx）、`data`（响应体）、`endpoint`、`message`（上游文案）、`hint`、`next`
-- `API_BAD_RESPONSE`：`endpoint`、`args`、`raw`（非 JSON 时截断）、`zodIssues`
+- `API_BAD_RESPONSE`：`endpoint`、`args`、`raw`（非 JSON 时截断）、`zodIssues`；非登录 3xx 还会带 `status` / `location`
 - `RATE_LIMITED`：`status`（432 / 429）、`retryAfterMs`、`attempt`、`message`
 - `CONFIG_INVALID`：`field`（出问题的配置项）
 - `RESUME_MISMATCH`：`field: 'resume'`、`mismatch`（`uid` / `since` / `until` / `sliceDays` / `options` / `slices`）、`actual`、`expected`；`ResumeMismatchError` 继承 `InvalidConfigError`，`instanceof InvalidConfigError` 仍成立
 - 媒体：`reason`、`status`、`mblogId`、`mediaId`
+
+## 登录失效判定（`AUTH_SESSION_EXPIRED` 与 `API_BAD_RESPONSE`）
+
+SDK 对所有鉴权模式都要求 transport 使用 `redirect: 'manual'`（`AxiosTransport` 对应 `maxRedirects: 0`），3xx 原样返回后自己检查 `Location`，不依赖调用方 fetch 是否跟随跨域重定向。判定规则：
+
+| 响应特征 | 错误码 | `context.detectedBy` / `authFailureReason` |
+|---|---|---|
+| 3xx 的 `Location` 指向登录域 / 登录路径 / `retcode=6102` | `AUTH_SESSION_EXPIRED` | `redirect_location` / `redirect_to_login` |
+| transport 已跟随重定向，最终 `response.url` 是登录域 | `AUTH_SESSION_EXPIRED` | `response_url` / `redirect_to_login` |
+| 响应体是 HTML 登录页（含登录文案） | `AUTH_SESSION_EXPIRED` | `login_html` / `html` |
+| 响应体字符串或对象含 `retcode=6102` | `AUTH_SESSION_EXPIRED` | `login_retcode` / `login_retcode` |
+| 非登录重定向（如 301 / 302 到其他页面） | `API_BAD_RESPONSE` | — |
+| 非登录 HTML（404、风控 / 挑战页）或 schema 校验失败 | `API_BAD_RESPONSE` | — |
+
+登录类 `AUTH_SESSION_EXPIRED` 的 `context` 保留 `status`、`location`（重定向）或 `url`（最终地址）、`endpoint`、`auth_mode`、`credential_id`、`detectedBy` 及 `hint` / `next`。`retcode=6102` 等登录失效特征同时作为 `authFailureReason` 供访客 token 刷新决策使用。
 
 ## 上游拒绝（`UPSTREAM_REJECTED`）
 

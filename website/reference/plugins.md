@@ -38,7 +38,7 @@ interface WeiboTransport {
 契约：
 
 - 所有 HTTP 状态码都作为正常响应返回；网络错误与超时抛 `TransportFailure`。
-- `redirect: 'manual'` 时 3xx 原样返回，guest 登录页与访客入口判定依赖它。
+- 所有鉴权模式 SDK 都使用 `redirect: 'manual'`；此时 3xx 原样返回，登录重定向 / visitor 入口 / 响应最终 URL 判定依赖它。`TransportResponse.url` 请尽量回填最终 URL。
 - 传入的 request 保持不变；header 名统一小写。
 - HTTP 语义（432 / 429 / 403 / 3xx / 登录页 / `Retry-After`）由 `FetcherService` 分类，transport 只负责收发。
 

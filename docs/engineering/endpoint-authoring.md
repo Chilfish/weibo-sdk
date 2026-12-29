@@ -220,7 +220,7 @@ public async listByUserId(uid: string, options?: { page?: number }): Promise<MyP
 - [ ] `retweeted_status` / `user` 可能为 `null`
 - [ ] `geo` 可能是空字符串、对象或 `null`
 - [ ] `pic_infos.width/height` 可能是 `number | string`
-- [ ] 非 JSON 响应（登录页 / 风控页）要归为 `API_BAD_RESPONSE`，不要误报 `API_NOT_OK`
+- [ ] 非 JSON 响应：登录页 HTML / 登录重定向 / `retcode=6102` 归为 `AUTH_SESSION_EXPIRED`；非登录的 HTML / 风控页归为 `API_BAD_RESPONSE`，不要误报 `API_NOT_OK`
 - [ ] `buildComments` 的固定参数是 `is_reload` / `is_show_bulletin` / `is_mix` / `fetch_level`，不要传 `type=feed`。2026-10-20 的抓包显示，带上这个参数时首屏只返回 3 条，`ok`、`total_number` 和 `max_id` 看起来仍然正常；浏览器真实请求不带 `type`，首屏返回 20 条
 - [ ] `buildComments` 的 `count` 被上游忽略（10 / 20 都返回约 20 条）；顶层 `total_number` 含楼中楼 / 不可见评论，不能作为结束条件；`max_id=0` 或空页才是到底
 - [ ] `buildComments` 的 hot 排序可能先返回空页（`data: []`、`max_id` 仍非 0），停止条件必须包含空页；`flow=1` 必须用数字 mid，字母 mblogid 会 400

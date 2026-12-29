@@ -2,7 +2,7 @@ import type { StatusShowResponse } from '~/services/endpoints/tweet'
 import { readFileSync } from 'node:fs'
 import { createFakeAxios, NoopRateLimitService } from 'tests/testkit/fakeAxios'
 import { describe, expect, it, vi } from 'vitest'
-import { WeiboAPINotOkError } from '~/models/errors/BusinessError'
+import { WeiboAPINotOkError, WeiboSessionExpiredError } from '~/models/errors/BusinessError'
 import { UnexpectedAPIResponseError } from '~/models/errors/ProtocolError'
 import { myMblogSpec } from '~/services/endpoints/tweet'
 import { TweetService } from '~/services/public/TweetService'
@@ -764,8 +764,8 @@ describe('tweetService', () => {
     await expect(service.getByMblogId('x')).rejects.toBeInstanceOf(UnexpectedAPIResponseError)
   })
 
-  it('getByMblogId maps non-JSON HTML response to ProtocolError (login page detection, not API_NOT_OK)', async () => {
-    // 端点返回登录页 HTML（如失效/风控）时，应归为协议层错误而非业务失败
+  it('getByMblogId maps a login HTML response to WeiboSessionExpiredError (not API_NOT_OK)', async () => {
+    // 端点返回登录页 HTML（Cookie 失效）时，应归为会话过期而非业务失败
     const { transport } = createFakeAxios(async () => '<!doctype html><title>登录 - 微博</title>')
 
     const service = new TweetService(
@@ -776,7 +776,7 @@ describe('tweetService', () => {
       },
     )
 
-    await expect(service.getByMblogId('x')).rejects.toBeInstanceOf(UnexpectedAPIResponseError)
+    await expect(service.getByMblogId('x')).rejects.toBeInstanceOf(WeiboSessionExpiredError)
     await expect(service.getByMblogId('x')).rejects.not.toBeInstanceOf(WeiboAPINotOkError)
   })
 

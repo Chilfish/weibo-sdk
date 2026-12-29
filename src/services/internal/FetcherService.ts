@@ -95,9 +95,104 @@ function isEmptyRecord(value: unknown): boolean {
   return isRecord(value) && Object.keys(value).length === 0
 }
 
-/** 登录门控文案判定。 */
+/** 登录门控文案判定（okPolicy message / 重定向 URL）。 */
 function looksLikeLoginMessage(message: string | undefined): boolean {
   return /未登录|请登录|登录已过期|登录失效|login|passport|signin/i.test(message ?? '')
+}
+
+/** HTML 登录页 / 登录跳转的宽松文案标记。 */
+function hasLoginMarker(text: string): boolean {
+  return /登录|login|passport|signin/i.test(text)
+}
+
+/** 微博登录失效码（如 302 到 login.php?retcode=6102）。 */
+const LOGIN_RETCODE_PATTERN = /retcode["']?\s*(?:=|%3d|:)\s*["']?6102\b/i
+
+/** 明确的登录域（用于判断最终 URL 是否落在登录页，避免误伤查询参数里的文案）。 */
+const LOGIN_HOSTS = new Set([
+  'login.sina.com.cn',
+  'passport.weibo.com',
+  'passport.weibo.cn',
+  'login.weibo.com',
+  'login.weibo.cn',
+])
+
+/** URL 本身是否指向登录页（登录域 / 登录路径 / retcode=6102）。 */
+function isLoginUrl(value: string): boolean {
+  if (value === '')
+    return false
+  if (LOGIN_RETCODE_PATTERN.test(value))
+    return true
+  let url: URL
+  try {
+    url = new URL(value, 'https://weibo.com')
+  }
+  catch {
+    return false
+  }
+  if (LOGIN_HOSTS.has(url.hostname.toLowerCase()))
+    return true
+  return /\/(?:sso\/(?:login|signin)|login(?:\.php)?)$/i.test(url.pathname)
+}
+
+/** 3xx Location 是否指向登录页（保留既有 guest 的文案判定）。 */
+function isLoginRedirectLocation(value: string): boolean {
+  return isLoginUrl(value) || looksLikeLoginMessage(value)
+}
+
+/** 非 JSON 字符串是否是 HTML 文档。 */
+function looksLikeHtmlDocument(text: string): boolean {
+  return /<!doctype\s+html|<html[\s>]/i.test(text)
+}
+
+/** 非 JSON 响应是否是 HTML 登录页（普通 404 / 风控页不算）。 */
+function looksLikeLoginPage(raw: unknown): boolean {
+  return typeof raw === 'string'
+    && looksLikeHtmlDocument(raw)
+    && hasLoginMarker(raw)
+}
+
+/** 响应体字符串含 retcode=6102，或对象字段（可嵌套）的 retcode 为 6102。 */
+function containsLoginRetcode(raw: unknown, depth = 0): boolean {
+  if (depth > 4)
+    return false
+  if (typeof raw === 'string')
+    return LOGIN_RETCODE_PATTERN.test(raw)
+  if (Array.isArray(raw))
+    return raw.some(item => containsLoginRetcode(item, depth + 1))
+  if (isRecord(raw)) {
+    for (const [key, value] of Object.entries(raw)) {
+      if (/^retcode$/i.test(key) && (value === 6102 || value === '6102'))
+        return true
+      if ((isRecord(value) || Array.isArray(value)) && containsLoginRetcode(value, depth + 1))
+        return true
+    }
+  }
+  return false
+}
+
+/** AUTH_SESSION_EXPIRED 的 hint / next（cookie 需要重新登录，guest 会自动刷新一次）。 */
+function authFailureGuidance(
+  mode: EffectiveAuthMode,
+  cause: 'redirect' | 'html' | 'retcode',
+): { hint: string, next: string } {
+  if (mode === 'guest') {
+    return {
+      hint: cause === 'html'
+        ? '响应是 HTML 登录页，而不是 JSON；访客 token 可能已失效或该端点要求登录'
+        : '访客身份被判定为登录失效；SDK 会自动刷新一次访客 token',
+      next: 'SDK 会自动刷新一次访客 token；持续失败时稍后重试或改用登录 Cookie',
+    }
+  }
+  const hint = cause === 'html'
+    ? '响应是 HTML 登录页，而不是 JSON；Cookie 可能已过期或未登录'
+    : cause === 'retcode'
+      ? '响应包含微博登录失效特征（retcode=6102）；Cookie 可能已过期或未登录'
+      : '请求被重定向到登录页，Cookie 可能已过期或未登录'
+  return {
+    hint,
+    next: '在浏览器打开 weibo.com 确认已登录，重新导出 Cookie 后更新 .env 的 WEIBO_COOKIE（或传 --cookie）',
+  }
 }
 
 /**
@@ -257,6 +352,8 @@ export class FetcherService {
       credential?: Credential
       /** guest token 已刷新次数（进 telemetry）。 */
       guestRefreshCount?: number
+      /** 捕获最终一次尝试的原始响应元信息（status / url / location），供错误 context 使用。 */
+      responseCapture?: { response?: TransportResponse }
     },
   ): Promise<T> {
     const traceId = options?.traceId ?? createTraceId()
@@ -324,6 +421,7 @@ export class FetcherService {
           options?.resourceType,
           credential,
           lastContext,
+          options?.responseCapture,
         )
       }
       catch (rawError) {
@@ -418,6 +516,7 @@ export class FetcherService {
     resourceType: IResourceType | undefined,
     credential: Credential,
     lastContext: { current?: PluginRequestInfo },
+    responseCapture?: { response?: TransportResponse },
   ): Promise<T> {
     const startAt = Date.now()
     await this.rateLimitService.acquire({ trace_id: traceId })
@@ -464,10 +563,9 @@ export class FetcherService {
       query: requestContext.query,
       body: requestContext.body,
       timeoutMs: this.config.timeout || 30000,
-      // guest 模式自己处理重定向，才能区分「登录页 / visitor 入口」与普通跳转
-      redirect: this.auth.mode === 'guest'
-        ? 'manual'
-        : 'follow',
+      // 所有鉴权模式都关闭自动重定向：由 SDK 统一检查 3xx Location 与最终 URL，
+      // 不依赖调用方 fetch 是否跟随跨域重定向，也能区分登录重定向与普通跳转
+      redirect: 'manual',
       ...(proxy === undefined
         ? {}
         : { proxy }),
@@ -481,7 +579,11 @@ export class FetcherService {
       },
     }
 
+    if (responseCapture)
+      responseCapture.response = undefined
     const response = await this.transport.send(transportRequest)
+    if (responseCapture)
+      responseCapture.response = response
 
     await this.pipeline.afterResponse({
       ...requestContext,
@@ -497,29 +599,81 @@ export class FetcherService {
         throw new WeiboSessionExpiredError('Guest token is missing or invalid (visitor entry redirect).', {
           auth_mode: 'guest',
           authFailureReason: 'visitor_entry' satisfies AuthFailureReason,
+          detectedBy: 'redirect_location',
           status: response.status,
           location,
           endpoint,
           credential_id: credential.id,
         })
       }
-      if (location.includes('passport.weibo.com') || looksLikeLoginMessage(location)) {
-        throw new WeiboSessionExpiredError('Guest identity was rejected (redirected to login).', {
-          auth_mode: 'guest',
-          authFailureReason: 'redirect_to_login' satisfies AuthFailureReason,
-          status: response.status,
-          location,
-          endpoint,
-          credential_id: credential.id,
-        })
+    }
+
+    const responseUrl = typeof response.url === 'string' && response.url !== ''
+      ? response.url
+      : undefined
+    const headerLocation = String(getHeaderValue(response.headers, 'location') ?? '')
+
+    if (response.status >= 300 && response.status < 400) {
+      const location = headerLocation
+      if (isLoginRedirectLocation(location) || (responseUrl !== undefined && isLoginUrl(responseUrl))) {
+        const detectedBy = isLoginRedirectLocation(location)
+          ? 'redirect_location'
+          : 'response_url'
+        throw new WeiboSessionExpiredError(
+          this.auth.mode === 'guest'
+            ? 'Guest identity was rejected (redirected to login).'
+            : 'Weibo session is missing or expired (redirected to login).',
+          {
+            auth_mode: this.auth.mode,
+            authFailureReason: 'redirect_to_login' satisfies AuthFailureReason,
+            detectedBy,
+            status: response.status,
+            location: location !== ''
+              ? location
+              : responseUrl!,
+            ...(responseUrl === undefined
+              ? {}
+              : { url: responseUrl }),
+            endpoint,
+            credential_id: credential.id,
+            ...authFailureGuidance(this.auth.mode, 'redirect'),
+          },
+        )
       }
       throw new UnexpectedAPIResponseError(`Unexpected redirect (HTTP ${response.status}) from ${endpoint ?? resource.url}.`, {
-        auth_mode: 'guest',
+        auth_mode: this.auth.mode,
         status: response.status,
         location,
+        ...(responseUrl === undefined
+          ? {}
+          : { url: responseUrl }),
         endpoint,
         credential_id: credential.id,
+        hint: '上游返回了未预期的重定向（非登录页）',
+        next: '检查 endpoint 是否正确，或确认微博是否调整了接口地址',
       })
+    }
+
+    // 某些自定义 transport 会跟随重定向：最终 URL 落在登录域也说明登录态失效
+    if (responseUrl !== undefined && isLoginUrl(responseUrl)) {
+      throw new WeiboSessionExpiredError(
+        this.auth.mode === 'guest'
+          ? 'Guest identity was rejected (final response URL is a login page).'
+          : 'Weibo session is missing or expired (final response URL is a login page).',
+        {
+          auth_mode: this.auth.mode,
+          authFailureReason: 'redirect_to_login' satisfies AuthFailureReason,
+          detectedBy: 'response_url',
+          status: response.status,
+          url: responseUrl,
+          ...(headerLocation === ''
+            ? {}
+            : { location: headerLocation }),
+          endpoint,
+          credential_id: credential.id,
+          ...authFailureGuidance(this.auth.mode, 'redirect'),
+        },
+      )
     }
 
     if (response.status >= 400)
@@ -735,6 +889,7 @@ export class FetcherService {
     const argsRecord = (args ?? undefined) as unknown as Record<string, unknown> | undefined
     const authFields = authTelemetryFields(this.auth.mode, guestRefreshCount, credential.id)
 
+    const responseCapture: { response?: TransportResponse } = {}
     const raw = await this.fetch<unknown>(request, argsRecord, {
       ...options,
       traceId,
@@ -743,7 +898,17 @@ export class FetcherService {
       auth: endpointAuth,
       credential,
       guestRefreshCount,
+      responseCapture,
     })
+    const response = responseCapture.response
+    const responseMeta = {
+      ...(response?.status === undefined
+        ? {}
+        : { status: response.status }),
+      ...(typeof response?.url === 'string' && response.url !== ''
+        ? { url: response.url }
+        : {}),
+    }
 
     // P1-9：raw 必须在 okPolicy / Zod 校验前交付，保证失败响应也能被下游保存。
     await this.emitRaw(raw, {
@@ -765,6 +930,43 @@ export class FetcherService {
         credential_id: credential.id,
         hint: '访客身份被上游静默拒绝',
         next: '稍后重试；若持续失败，检查该端点是否已要求登录',
+      })
+      error = await this.emitError(error, {
+        phase: 'response',
+        endpoint: spec.endpoint,
+        request,
+        args: argsRecord,
+        trace_id: traceId,
+        timestamp: Date.now(),
+      })
+      await this.emitRequestError({
+        traceId,
+        phase: 'response',
+        method: request.method,
+        url: request.url,
+        endpoint: spec.endpoint,
+        resourceType: spec.resourceType,
+        durationMs: Date.now() - startAt,
+        authFields,
+        error,
+      })
+      throw error
+    }
+
+    // 响应体含 retcode=6102 等登录失效特征（字符串或对象字段）同样归为会话过期
+    if (containsLoginRetcode(raw)) {
+      let error: unknown = new WeiboSessionExpiredError('Weibo session is missing or expired (login retcode 6102).', {
+        endpoint: spec.endpoint,
+        args: argsRecord,
+        raw: typeof raw === 'string'
+          ? raw.slice(0, 200)
+          : raw,
+        auth_mode: this.auth.mode,
+        authFailureReason: 'login_retcode' satisfies AuthFailureReason,
+        detectedBy: 'login_retcode',
+        ...responseMeta,
+        credential_id: credential.id,
+        ...authFailureGuidance(this.auth.mode, 'retcode'),
       })
       error = await this.emitError(error, {
         phase: 'response',
@@ -874,41 +1076,51 @@ export class FetcherService {
       const rawText = typeof raw === 'string'
         ? raw
         : ''
-      const looksLikeLoginPage = isNonJson
-        && /<html/i.test(rawText)
-        && /登录|login|passport/i.test(rawText)
-      let error: unknown = new UnexpectedAPIResponseError(
-        isNonJson
-          ? `Weibo API response is not a JSON object (${spec.endpoint}). Likely login/challenge page or endpoint removed; raw was ${typeof raw}.`
-          : `Weibo API response failed schema validation (${spec.endpoint}).`,
-        {
-          endpoint: spec.endpoint,
-          args: argsRecord,
-          raw: isNonJson && typeof raw === 'string'
-            ? raw.slice(0, 200)
-            : raw,
-          zodIssues: isNonJson
-            ? []
-            : parsed.error.issues,
-          auth_mode: this.auth.mode,
-          credential_id: credential.id,
-          ...(isNonJson && looksLikeLoginPage
-            ? { authFailureReason: 'html' satisfies AuthFailureReason }
-            : {}),
-          ...(isNonJson
-            ? {
-                hint: looksLikeLoginPage
-                  ? '响应是 HTML 登录 / 风控页，而不是 JSON'
-                  : '响应不是 JSON，端点可能已下线或需要登录态',
-                next: this.auth.mode === 'guest'
-                  ? 'SDK 会自动刷新一次访客 token；持续失败时稍后重试或改用登录 Cookie'
-                  : looksLikeLoginPage
-                    ? '在浏览器打开 weibo.com 确认已登录，重新导出 Cookie 后重试'
-                    : '检查该端点是否仍存在；如为登录态问题，请更新 Cookie',
-              }
-            : {}),
-        },
-      )
+      const isLoginHtml = looksLikeLoginPage(raw)
+      let error: unknown
+      if (isLoginHtml) {
+        error = new WeiboSessionExpiredError(
+          `Weibo API returned an HTML login page instead of JSON (${spec.endpoint}).`,
+          {
+            endpoint: spec.endpoint,
+            args: argsRecord,
+            raw: rawText.slice(0, 200),
+            zodIssues: [],
+            auth_mode: this.auth.mode,
+            credential_id: credential.id,
+            authFailureReason: 'html' satisfies AuthFailureReason,
+            detectedBy: 'login_html',
+            ...responseMeta,
+            ...authFailureGuidance(this.auth.mode, 'html'),
+          },
+        )
+      }
+      else {
+        error = new UnexpectedAPIResponseError(
+          isNonJson
+            ? `Weibo API response is not a JSON object (${spec.endpoint}). Likely challenge page or endpoint removed; raw was ${typeof raw}.`
+            : `Weibo API response failed schema validation (${spec.endpoint}).`,
+          {
+            endpoint: spec.endpoint,
+            args: argsRecord,
+            raw: isNonJson && typeof raw === 'string'
+              ? raw.slice(0, 200)
+              : raw,
+            zodIssues: isNonJson
+              ? []
+              : parsed.error.issues,
+            auth_mode: this.auth.mode,
+            credential_id: credential.id,
+            ...responseMeta,
+            ...(isNonJson
+              ? {
+                  hint: '响应不是 JSON，端点可能已下线或返回风控页',
+                  next: '检查该端点是否仍存在；如为登录态问题，请更新 Cookie',
+                }
+              : {}),
+          },
+        )
+      }
 
       error = await this.emitError(error, {
         phase: 'parse',

@@ -77,7 +77,7 @@ export type TelemetryEvent
     guest_refresh_count?: number
     credential_id?: string
     /** 鉴权失败原因（guest 刷新决策） */
-    auth_failure_reason?: 'redirect_to_login' | 'visitor_entry' | 'ok_minus_100' | 'forbidden' | 'empty_object' | 'html'
+    auth_failure_reason?: 'redirect_to_login' | 'visitor_entry' | 'ok_minus_100' | 'forbidden' | 'empty_object' | 'html' | 'login_retcode'
   })
   | (TelemetryEventBase & {
     /** 请求失败但按重试策略进行退避重试（终态失败发 `request_error`，不重复发本事件） */

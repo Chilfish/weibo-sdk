@@ -211,6 +211,38 @@ describe('fetcherService guest auth', () => {
     expect(getRefreshCalls()).toBe(1)
   })
 
+  it('refreshes once for an HTML login page, then succeeds', async () => {
+    let calls = 0
+    const { fetcher, getRefreshCalls } = setup({}, () => {
+      calls += 1
+      return {
+        data: calls === 1
+          ? '<html><body>请登录 passport.weibo.com</body></html>'
+          : USER_OK,
+      }
+    }, guestAuth({ refresh: true }))
+
+    await expect(fetcher.callUser('1')).resolves.toEqual(USER_OK)
+    expect(calls).toBe(2)
+    expect(getRefreshCalls()).toBe(1)
+  })
+
+  it('refreshes once for a retcode=6102 response body, then succeeds', async () => {
+    let calls = 0
+    const { fetcher, getRefreshCalls } = setup({}, () => {
+      calls += 1
+      return {
+        data: calls === 1
+          ? { retcode: 6102 }
+          : USER_OK,
+      }
+    }, guestAuth({ refresh: true }))
+
+    await expect(fetcher.callUser('1')).resolves.toEqual(USER_OK)
+    expect(calls).toBe(2)
+    expect(getRefreshCalls()).toBe(1)
+  })
+
   it('refreshes once for ok=-100 and stops after a second failure', async () => {
     let calls = 0
     const { fetcher, getRefreshCalls } = setup({}, () => {

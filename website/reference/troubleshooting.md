@@ -14,9 +14,9 @@ SDK 抛出的错误都带 `code`，排查时判断 `error.code`，再看 `error.
 |------|----|-------|--------|------|
 | `CONFIG_INVALID` | `InvalidConfigError` | business | 否 | Cookie 为空或 Cookie 文件不可用 |
 | `RESUME_MISMATCH` | `ResumeMismatchError` | business | 否 | 范围归档的续跑配置与 journal 不一致 |
-| `AUTH_SESSION_EXPIRED` | `WeiboSessionExpiredError` | business | 否 | Cookie 过期或无效 |
+| `AUTH_SESSION_EXPIRED` | `WeiboSessionExpiredError` | business | 否 | Cookie 过期或无效（含登录重定向、HTML 登录页、`retcode=6102`） |
 | `API_NOT_OK` | `WeiboAPINotOkError` | business | 否 | 微博接口返回 `ok !== 1` |
-| `API_BAD_RESPONSE` | `UnexpectedAPIResponseError` | protocol | 否 | Zod 校验失败，或响应不是 JSON（登录页、风控页、接口下线） |
+| `API_BAD_RESPONSE` | `UnexpectedAPIResponseError` | protocol | 否 | Zod 校验失败、非登录 HTML / 风控页、非登录 3xx 或接口下线 |
 | `NET_TIMEOUT` | `ConnectionTimeoutError` | transport | 是 | 请求超时 |
 | `UPSTREAM_REJECTED` | `UpstreamRejectedError` | transport | 否 | 上游用 HTTP 4xx 明确拒绝（限流与访客登录门控除外） |
 | `NET_REQUEST_FAILED` | `NetworkRequestError` | transport | 是 | 5xx 响应，或没有 HTTP 响应的传输失败 |
@@ -76,25 +76,36 @@ catch (error) {
 
 ## AUTH_SESSION_EXPIRED
 
-含义：Cookie 已过期或无效。SDK 在调用 `myDetails()` 时检测到 `ok ≠ 1`。
+含义：Cookie 已过期或无效，或访客身份/该能力需要登录。判定条件（`context.detectedBy`）：
+
+- `myDetails()`（自检）返回 `ok ≠ 1`（含 `ok: -100` 或登录文案）；
+- `redirect_location`：3xx 的 `Location` 指向登录域 / 登录路径 / `retcode=6102`（`authFailureReason: 'redirect_to_login'`，带 `status` / `location`）；
+- `response_url`：transport 已跟随重定向，最终 `response.url` 落在登录域（`authFailureReason: 'redirect_to_login'`，带 `status` / `url`）；
+- `login_html`：响应是 HTML 登录页（`authFailureReason: 'html'`，带截断 `raw`、`zodIssues: []`、`status`）；
+- `login_retcode`：响应体字符串或对象含 `retcode=6102`（`authFailureReason: 'login_retcode'`，带 `status`）；
+- guest 下 cookie-only 端点（`context.requiredAuth === 'cookie'`）、访客 token 发放失败、guest 端点返回静默 `{}`。
+
+重定向策略：SDK 对所有鉴权模式都向 transport 传 `redirect: 'manual'`（`AxiosTransport` 为 `maxRedirects: 0`），3xx 原样返回后由 SDK 检查 `Location`，不依赖调用方 fetch 是否跟随跨域重定向。登录类错误额外带 `hint` / `next` / `endpoint` / `credential_id`。
 
 触发场景：
 
 - `new WeiboSDK({ cookie })` 后的首次请求（lazy 模式）或构造时（eager 模式）
 - 手动调用 `sdk.selfCheck()`
+- Cookie 在使用过程中过期：微博返回 302 到 `login.sina.com.cn` / `passport.weibo.com`，或返回 HTML 登录页、`retcode=6102`
 
 诊断步骤：
 
-1. 检查 hooks.onError 事件：
+1. 检查 `context.detectedBy` 与 `context.status` / `location` / `url` / `raw`，确认是登录重定向、HTML 登录页还是 retcode
+2. 检查 hooks.onError 事件：
    ```
    event_name: 'request_error'
    phase: 'response'
    ok: 0
    message: 'need login'
    ```
-2. 确认 Cookie 中的 `SUB=` 值是否仍然有效（在浏览器中打开 weibo.com 验证）
-3. 重新获取有效的 Cookie 并替换 `.env` 中的值
-4. CLI 读取 `.env`（默认 `<pwd>/.env`，`--env-file` 可指定）。`whoami` 报错时会打印实际读取路径，先确认路径正确
+3. 确认 Cookie 中的 `SUB=` 值是否仍然有效（在浏览器中打开 weibo.com 验证）
+4. 重新获取有效的 Cookie 并替换 `.env` 中的值
+5. CLI 读取 `.env`（默认 `<pwd>/.env`，`--env-file` 可指定）。`whoami` 报错时会打印实际读取路径，先确认路径正确
 
 访客模式下同类错误的几类表现见下文「访客模式排障」。
 
@@ -136,22 +147,23 @@ void new WeiboSDK({
 
 与 `AUTH_SESSION_EXPIRED` 的区分：
 
-- `AUTH_SESSION_EXPIRED` 只在 `myDetails()`（无参数自检）时触发
+- `AUTH_SESSION_EXPIRED` 覆盖 `myDetails()`（无参数自检）`ok ≠ 1`、`ok: -100` / 登录文案、登录重定向、HTML 登录页和 `retcode=6102`
 - `API_NOT_OK` 覆盖其他所有 `ok ≠ 1` 的场景
 
 ## API_BAD_RESPONSE
 
-含义：微博 API 返回了数据，但结构不符合 Zod schema 定义；或响应本身不是 JSON（HTML 登录页、风控页）。
+含义：微博 API 返回了数据，但结构不符合 Zod schema 定义；或响应是非登录的 HTML / 风控页，或非登录的 3xx 重定向。登录页 HTML、重定向到登录域、`retcode=6102` 归为 `AUTH_SESSION_EXPIRED`。
 
 触发场景：
 
 - 微博 API 字段变更（新增、删除或类型变更）
 - `retweeted_status` 嵌套结构异常，例如 user 为 null、ok 缺失
-- 响应是 HTML。例如 m.weibo.cn 的搜索接口返回登录页 HTML，微博已移除公开的 JSON 搜索 API。此时 `context.raw` 是截断的 HTML（前 200 字符），`zodIssues` 为空
+- 响应不是 JSON 且不是登录页，例如普通 404 HTML、风控 / 挑战页；或 3xx 重定向到非登录地址。此时 `context.raw` 是截断的 HTML（前 200 字符），`zodIssues` 为空；3xx 还会带 `status` / `location`
+- m.weibo.cn 公开搜索接口返回登录页 HTML，因此现在抛 `AUTH_SESSION_EXPIRED`（`detectedBy: 'login_html'`），不再是 `API_BAD_RESPONSE`
 
 诊断步骤：
 
-1. 先看 `context.raw`。出现 `<!doctype html>`、`<title>登录</title>` 之类片段时，端点返回了登录页或挑战页，常见原因是 Cookie 失效、接口被风控，或微博移除了该接口，按对应路径继续排查。
+1. 先看 `context.raw` / `context.status` / `context.location`。出现登录页特征应走上面的 `AUTH_SESSION_EXPIRED` 排查；其余 HTML 或重定向说明端点被风控 / 下线或地址变化。
 2. `context.raw` 是 JSON 时，查看 `error.context.zodIssues`（Zod 校验失败详情），例如：
    ```json
    [
@@ -298,9 +310,11 @@ void new WeiboSDK({
 
 处理方式与 Cookie 模式相同：降低并发（`burst: 1`）、拉长 `delay`，或停一段时间。
 
-### guest 端点返回空对象 `{}`
+### guest 端点返回空对象 `{}` / HTML 登录页 / `retcode=6102`
 
 部分端点被匿名请求时返回 `200` 和空对象 `{}`，实际是登录门控。SDK 对 guest 端点单独判定：`{}` 抛 `AUTH_SESSION_EXPIRED`，`context.authFailureReason = 'empty_object'`，随后自动刷新一次 token 重试；仍然失败才把错误抛给调用方。
+
+登录重定向（`redirect_to_login`）、HTML 登录页（`html`）和响应体 `retcode=6102`（`login_retcode`）同样会触发一次 guest token 自动刷新；刷新后仍失败则把 `AUTH_SESSION_EXPIRED` 抛给调用方。
 
 持续失败说明该端点已收紧为必须登录。把它的 `auth` 从 `guest` 改回 `cookie`，并在 `capabilities.ts` 更新 `guestNote`。
 
@@ -356,6 +370,8 @@ if (errors.length > 0) {
 ├─ error.code === 'AUTH_SESSION_EXPIRED'
 │  ├─ context.requiredAuth === 'cookie' → 该能力只读登录账号，访客不可用，换 Cookie
 │  ├─ context.reason === 'guest_token_issue' → 访客 token 发放失败，稍后重试或预置 guest.token
+│  ├─ context.detectedBy === 'redirect_location' / 'response_url' → 登录重定向，更换 Cookie
+│  ├─ context.detectedBy === 'login_html' / 'login_retcode' → 登录页 / retcode=6102，更换 Cookie
 │  └─ 其他情况 → 更换 Cookie（浏览器重新获取）
 ├─ error.code === 'API_NOT_OK'
 │  ├─ ok === 0 && message 含 'not found'
@@ -363,6 +379,7 @@ if (errors.length > 0) {
 │  └─ ok === 0 && message 含 'login'
 │     └─ 更换 Cookie
 ├─ error.code === 'API_BAD_RESPONSE'
+│  ├─ 若为 3xx / HTML → 确认不是登录页（登录页应为 AUTH_SESSION_EXPIRED），排查风控或端点下线
 │  ├─ 查看 zodIssues 定位字段
 │  ├─ 保留原始响应样本
 │  └─ 反馈给维护者更新 schema 与快照

@@ -92,7 +92,8 @@ function parseBody(text: string): unknown {
 /**
  * 原生 fetch 传输实现（Worker / Edge / Deno / Bun / 浏览器 / 测试替身）。
  *
- * 与 `AxiosTransport` 的契约一致：所有 HTTP 状态码正常返回，只有网络 / 超时抛 `TransportFailure`。
+ * 与 `AxiosTransport` 的契约一致：所有 HTTP 状态码正常返回，`redirect: 'manual'` 原样返回 3xx
+ * （登录重定向判定依赖它）；只有网络 / 超时抛 `TransportFailure`。
  * `proxy` 由宿主 fetch 实现决定，本实现忽略（Node 的 fetch 代理需通过 dispatcher 注入）。
  */
 export function fetchTransport(options: FetchTransportOptions = {}): WeiboTransport {

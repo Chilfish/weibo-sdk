@@ -215,13 +215,13 @@ const sdk = new WeiboSDK({
 
 | `code` | 含义 | 处理 |
 |---|---|---|
-| `AUTH_SESSION_EXPIRED` | Cookie 缺失或过期，或该能力要求 Cookie | 看 `context.requiredAuth`；为 `cookie` 就换 Cookie 或改用访客可读的能力，重试无意义 |
+| `AUTH_SESSION_EXPIRED` | Cookie 缺失或过期（含登录重定向、HTML 登录页、`retcode=6102`），或该能力要求 Cookie | 看 `context.requiredAuth` / `context.detectedBy`；为 `cookie` 就换 Cookie 或改用访客可读的能力，重试无意义 |
 | `CONFIG_INVALID` | 参数或配置非法（Cookie 路径不存在、访客访问不可用能力、访客请求第 2 页、未知 flag） | 修参数，不要重试 |
 | `RESUME_MISMATCH` | 续跑配置与 journal 不一致 | 用原参数，或 `--resume merge`，或 `--fresh` |
 | `RATE_LIMITED` | HTTP 432 / 429 风控 | 停并发、退避；SDK 已自动重试，不要绕过 |
 | `UPSTREAM_REJECTED` | 上游 4xx 拒绝 | 不可重试，看 `context` 里的状态码与端点 |
 | `API_NOT_OK` | 上游 `ok != 1`（微博不存在、权限不足等） | 看 `context.message` / `error_code` |
-| `API_BAD_RESPONSE` | schema 校验失败（字段变了或拿到登录页） | 抓新响应放宽 schema，别用 `.strict()` 锁死 |
+| `API_BAD_RESPONSE` | schema 校验失败，或非登录的 HTML / 风控页、非登录重定向 | 抓新响应放宽 schema，别用 `.strict()` 锁死；登录页应归为 `AUTH_SESSION_EXPIRED` |
 | `NET_TIMEOUT` / `NET_REQUEST_FAILED` | 网络层 | 可重试；沙箱里注意 DNS |
 
 ## 访客能力边界

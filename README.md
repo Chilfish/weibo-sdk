@@ -349,12 +349,12 @@ weibo-cli schema diff before-digest.json after-digest.json
 
 错误对象带有 `code`、`level`、`retryable`、`context`，部分错误还有 `hint` 和 `next`。先判断 `code`；`message` 会随上游文案变化：
 
-- `AUTH_SESSION_EXPIRED`：Cookie 无效或过期；访客模式下表示该能力需要登录（`context.requiredAuth === 'cookie'`）
+- `AUTH_SESSION_EXPIRED`：Cookie 无效或过期（含重定向到登录域、HTML 登录页、`retcode=6102`）；访客模式下表示该能力需要登录（`context.requiredAuth === 'cookie'`）
 - `RATE_LIMITED`：HTTP 432 / 429，SDK 会自动退避
 - `UPSTREAM_REJECTED`：上游 4xx 拒绝，按 `context.status` 排查参数、登录态或 id
 - `NET_TIMEOUT` / `NET_REQUEST_FAILED`：网络问题，可重试
 - `API_NOT_OK`：微博接口返回 `ok !== 1`
-- `API_BAD_RESPONSE`：返回 HTML 等非 JSON 内容，或字段结构与预期不符
+- `API_BAD_RESPONSE`：返回非登录的 HTML / 风控页、非登录重定向，或字段结构与预期不符
 - `CONFIG_INVALID`：Cookie、代理或参数配置有误（例如 `auth: 'cookie'` 却没有 Cookie、访客请求第 2 页、访客调用归档）
 
 完整的错误码和处理方式见 [错误排障手册](https://weibo-sdk.chilfish.top/reference/troubleshooting)。

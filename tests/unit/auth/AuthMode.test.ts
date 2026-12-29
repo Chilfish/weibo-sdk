@@ -177,7 +177,7 @@ describe('createAuthContext: guest mode', () => {
 })
 
 describe('isAuthFailureReason', () => {
-  it('accepts all six structured reasons', () => {
+  it('accepts all seven structured reasons', () => {
     const reasons = [
       'redirect_to_login',
       'visitor_entry',
@@ -185,6 +185,7 @@ describe('isAuthFailureReason', () => {
       'forbidden',
       'empty_object',
       'html',
+      'login_retcode',
     ] as const
 
     for (const reason of reasons)

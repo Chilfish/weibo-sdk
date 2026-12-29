@@ -3,7 +3,7 @@ import { createFakeAxios, NoopRateLimitService } from 'tests/testkit/fakeAxios'
 import { TelemetryCollector } from 'tests/testkit/telemetryCollector'
 import { describe, expect, it } from 'vitest'
 import { normalizeComment } from '~/models/data/Tweet'
-import { WeiboAPINotOkError } from '~/models/errors/BusinessError'
+import { WeiboAPINotOkError, WeiboSessionExpiredError } from '~/models/errors/BusinessError'
 import { UnexpectedAPIResponseError } from '~/models/errors/ProtocolError'
 import { myCommentsSpec } from '~/services/endpoints/commentHistory'
 import { CommentHistoryService } from '~/services/public/CommentHistoryService'
@@ -400,9 +400,11 @@ describe('commentHistoryService.listMine', () => {
       data: { comments: 'nope' },
     }))
     await expect(service.listMine()).rejects.toBeInstanceOf(UnexpectedAPIResponseError)
+  })
 
+  it('throws WeiboSessionExpiredError on an HTML login page', async () => {
     const html = createService(() => '<html>login</html>')
-    await expect(html.service.listMine()).rejects.toBeInstanceOf(UnexpectedAPIResponseError)
+    await expect(html.service.listMine()).rejects.toBeInstanceOf(WeiboSessionExpiredError)
   })
 })
 

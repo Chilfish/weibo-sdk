@@ -322,11 +322,11 @@ weibo-cli user timeline <uid> --guest          # 只有第一页
 
 优先判断 `code`，不要匹配错误文案。
 
-- `AUTH_SESSION_EXPIRED`：Cookie 缺失或过期，重新登录并导出。访客模式下如果 `context.requiredAuth === 'cookie'`，说明这个能力只能读登录账号，换 Cookie 而不是重试。
+- `AUTH_SESSION_EXPIRED`：Cookie 缺失或过期（含重定向到登录域、HTML 登录页、`retcode=6102`），重新登录并导出。访客模式下如果 `context.requiredAuth === 'cookie'`，说明这个能力只能读登录账号，换 Cookie 而不是重试。
 - `RATE_LIMITED`：HTTP 432 / 429，让 SDK 退避，不要绕过。
 - `NET_TIMEOUT` / `NET_REQUEST_FAILED`：传输失败，可以重试。
 - `API_NOT_OK`：微博接口返回业务失败。
-- `API_BAD_RESPONSE`：返回的不是 JSON（登录页、风控页），或 schema 不匹配。
+- `API_BAD_RESPONSE`：返回非登录的 HTML / 风控页、非登录重定向，或 schema 不匹配。
 - `CONFIG_INVALID`：Cookie、代理或参数不合法。
 - `MEDIA_DOWNLOAD_FAILED` / `MEDIA_BAD_RESPONSE` / `MEDIA_STORAGE_FAILED`：媒体下载失败。
 

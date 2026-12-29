@@ -2,7 +2,7 @@
 
 **版本**: 2.3.0
 **状态**: 与实现对齐（docs-as-truth）
-**最后更新**: 2026-10-22
+**最后更新**: 2026-12-30
 **规范级别**: 类 RFC 2119
 
 > 本文档描述 **当前实现** 的架构与契约（以代码为准）。标注「目标 / 未实现」的条目为演进方向，不代表现状。
@@ -52,19 +52,24 @@ request(spec, args)
  ├─ emit request_start（telemetry + hooks，带 auth_mode / guest_refresh_count）
  ├─ rateLimitService.acquire()  ← 令牌桶，等待时 emit rate_limit_wait（含 432 后的全局暂停）
  ├─ 注入请求头：referer / host / user-agent / Auth（cookie+xsrf 或 guest token）
- ├─ axios 请求（guest 模式关闭自动重定向，自行识别 302 登录页 / visitor 入口）
+ ├─ transport 请求：所有鉴权模式都传 `redirect: 'manual'`，由 SDK 自行检查 3xx Location 与 response.url
+ │   ├─ 3xx → 登录域 / 登录路径 / retcode=6102 → AUTH_SESSION_EXPIRED（detectedBy = 'redirect_location'）
+ │   ├─ 3xx → 非登录重定向 → API_BAD_RESPONSE（保留 status / location）
+ │   ├─ 最终 response.url 落在登录域 → AUTH_SESSION_EXPIRED（detectedBy = 'response_url'）
  │   └─ 失败 → mapError：429/432 → RATE_LIMITED；ECONNABORTED/ETIMEDOUT → NET_TIMEOUT；其余 → NET_REQUEST_FAILED
  ├─ 重试循环（config.retry，默认 2 次）：可重试错误 → 指数退避 + jitter（Retry-After 优先）→ emit request_retry → 重新 acquire
  │   └─ 432/429 命中即 `rateLimitService.pause(delay)`，暂停全局令牌桶
  ├─ guest 静默门控：guest 端点返回 `{}` → AUTH_SESSION_EXPIRED（context.authFailureReason = 'empty_object'）
+ ├─ 响应体含 retcode=6102（字符串或对象）→ AUTH_SESSION_EXPIRED（authFailureReason = 'login_retcode'，detectedBy = 'login_retcode'）
  ├─ okPolicy 校验（require_ok_1）（不重试）
  │   └─ ok !== 1 → API_NOT_OK（或 myDetails 的 AUTH_SESSION_EXPIRED）
  ├─ Zod safeParse（不重试）
- │   └─ 失败 → API_BAD_RESPONSE（context.zodIssues）
+ │   ├─ HTML 登录页 → AUTH_SESSION_EXPIRED（authFailureReason = 'html'，detectedBy = 'login_html'）
+ │   └─ 其他非 JSON / schema 失败 → API_BAD_RESPONSE（context.zodIssues）
  └─ emit request_success（raw 已在 okPolicy / Zod 前通过 hooks.onRaw 交付）
 ```
 
-`request()` 外面还包了一层 guest 刷新循环：本次逻辑请求已捕获可归因于鉴权的失败（`redirect_to_login` / `visitor_entry` / `ok_minus_100` / `forbidden` / `empty_object` / `html`），且 `auth: 'guest'`、端点不是 `auth: 'none'`、`config.guest.autoRefresh !== false` 时，刷新一次访客 token 后重跑整个请求。**每个逻辑请求最多刷新一次**（`guest_refresh_count` 取 0/1），刷新失败保留旧 token 并抛出原始错误；432/429 不参与刷新判定。
+`request()` 外面还包了一层 guest 刷新循环：本次逻辑请求已捕获可归因于鉴权的失败（`redirect_to_login` / `visitor_entry` / `ok_minus_100` / `forbidden` / `empty_object` / `html` / `login_retcode`），且 `auth: 'guest'`、端点不是 `auth: 'none'`、`config.guest.autoRefresh !== false` 时，刷新一次访客 token 后重跑整个请求。**每个逻辑请求最多刷新一次**（`guest_refresh_count` 取 0/1），刷新失败保留旧 token 并抛出原始错误；432/429 不参与刷新判定。
 
 > **实施中（2026-10-21）**：图中的 `axios 请求` 改为 `WeiboTransport.send()` 端口（AxiosTransport / FetchTransport / 自定义）；HTTP 状态语义（432 / 429 / 403 / 3xx / 登录页）仍留在 `FetcherService`，transport 只抛网络 / 超时错误。`AuthProvider` 提升为 `CredentialResolver`，默认单凭证，不做 token 池。插件管线只在构造期组装，retry / rate-limit / auth-refresh 顺序不插件化。详见 [todo-plugin-architecture.md](../planning/todo-plugin-architecture.md)。
 
@@ -279,7 +284,7 @@ interface IWeiboConfig {
 - 来源：移动端 `visitor.passport.weibo.cn` 的 `genvisitor` → `visitor?a=incarnate` 拿到 `SUB` / `SUBP`，再拼成 `Cookie` 头（附 `WEIBOCN_FROM=1110003030`）。`issuer: 'desktop'` 改走 `passport.weibo.com/visitor/genvisitor2`（scope 仅 `pc`），`issuer: 'auto'` 先移动端后桌面端。
 - 解析：响应体是 JSONP（`window.cb && cb({...})`），优先从 `Set-Cookie` 读 `SUB` / `SUBP`，缺失时退回 JSONP 的 `data.sub` / `data.subp`；两者都没有则抛 `AUTH_SESSION_EXPIRED`（`context.reason = 'guest_token_issue'`，带 `step`）。
 - 缓存：token 按 SDK 实例缓存，并发请求共享同一次发放（single-flight）；刷新同样共享同一个 Promise。
-- 刷新：**每个逻辑请求最多刷新一次**。可归因于鉴权的失败（302 到登录页 / visitor 入口、`ok: -100`、403 登录文案、guest 端点的静默 `{}`、HTML 登录页）触发刷新后重试一次；432/429 属于限流，直接抛 `RATE_LIMITED`，不刷新。刷新失败保留旧 token 并抛出原始错误。
+- 刷新：**每个逻辑请求最多刷新一次**。可归因于鉴权的失败（302 到登录页 / visitor 入口、`ok: -100`、403 登录文案、guest 端点的静默 `{}`、HTML 登录页、响应体 `retcode=6102`）触发刷新后重试一次；432/429 属于限流，直接抛 `RATE_LIMITED`，不刷新。刷新失败保留旧 token 并抛出原始错误。
 - 配置：`guest.token` 预置时完全不触发放接口（但必须含 `SUB=`，否则 `CONFIG_INVALID`）；`guest.autoRefresh: false` 关闭自动刷新。
 - 不写磁盘，也不进日志：telemetry 只记录 `source` / `scope` / `issuedAt` / `duration_ms` 等元信息，**永远不记录 token 明文**。
 
@@ -401,7 +406,7 @@ interface IWeiboConfig {
 **TopicService**（`sdk.topics`）：`cates()`（超话分类）/ `list({ sortId?, keyword?, page? })`（`count` 为总页数）/ `stream({ sortId?, keyword?, page?, maxPages?, onProgress? })`。
 
 **TrendsService**（`sdk.trends`）：`hotBand(type?='hot')`（`'hot' | 'topic' | 'entertainment'`）→ `TrendItem[]`；raw 入口 `fetchRawBand`。
-**SearchService**（`sdk.search`）：`searchUsers(query, page?)` / `searchTweets(query, page?)` → `SearchUserPageResult` / `SearchTweetPageResult`；raw 入口 `fetchRawSearchUsers` / `fetchRawSearchTweets`。⚠️ **known-issue + 产品暂缓（2026-08 / 2026-10-19）**：m.weibo.cn 公开关键词搜索接口已失效（返回登录页 HTML，weibo.com cookie 不适用），且官方搜索体验差、逆向收益低；调用会抛 `UnexpectedAPIResponseError`（`API_BAD_RESPONSE`）。**不要与个人主页内按日期搜索混淆**：`searchProfile`（`searchByDate`）仍可用，属于归档能力。
+**SearchService**（`sdk.search`）：`searchUsers(query, page?)` / `searchTweets(query, page?)` → `SearchUserPageResult` / `SearchTweetPageResult`；raw 入口 `fetchRawSearchUsers` / `fetchRawSearchTweets`。⚠️ **known-issue + 产品暂缓（2026-08 / 2026-10-19）**：m.weibo.cn 公开关键词搜索接口已失效（返回登录页 HTML，weibo.com cookie 不适用），且官方搜索体验差、逆向收益低；调用会抛 `WeiboSessionExpiredError`（`AUTH_SESSION_EXPIRED`，`detectedBy: 'login_html'`）。**不要与个人主页内按日期搜索混淆**：`searchProfile`（`searchByDate`）仍可用，属于归档能力。
 
 **ArchiveService**（`sdk.archive`）：单账号归档编排层（不直接发请求，注入子 Service）
 
@@ -517,7 +522,7 @@ interface EndpointSpec<TResource, TArgsSchema> {
 - `archive_item_error`（P1-4）：`uid / phase / stage / source? / mblogId? / parentMblogId? / page? / action / error_*`
 - `guest_token_issue` / `guest_token_error`（由 `GuestTokenService` 发出）：`source / scope / duration_ms / refreshed`，失败时带 `issuer / error_*`，**不含 token 明文**
 
-所有请求级事件（`request_start` / `request_success` / `request_error` / `request_retry`）都带 `auth_mode`（`cookie` / `guest`）与 `guest_refresh_count`（0/1）；`request_error` 还带 `auth_failure_reason`，取值为 `redirect_to_login` / `visitor_entry` / `ok_minus_100` / `forbidden` / `empty_object` / `html` 之一，可直接用于判断「是鉴权问题还是接口问题」。
+所有请求级事件（`request_start` / `request_success` / `request_error` / `request_retry`）都带 `auth_mode`（`cookie` / `guest`）与 `guest_refresh_count`（0/1）；`request_error` 还带 `auth_failure_reason`，取值为 `redirect_to_login` / `visitor_entry` / `ok_minus_100` / `forbidden` / `empty_object` / `html` / `login_retcode` 之一，可直接用于判断「是鉴权问题还是接口问题」。
 
 `telemetry.emit()` 的任何异常 MUST NOT 影响 SDK 正常功能（外层 try/catch）。
 
@@ -559,9 +564,9 @@ WeiboSDKError (abstract: code / level / retryable / context)
 | code | 类 | level | 可重试 | 触发条件 |
 |------|----|-------|--------|----------|
 | `CONFIG_INVALID` | `InvalidConfigError` | business | ❌ | 构造时 Cookie 为空（显式 `auth: 'cookie'`）、Cookie 文件不可用、guest 预置 token 缺 `SUB=`、guest 下请求第 2 页、guest 下调用归档 |
-| `AUTH_SESSION_EXPIRED` | `WeiboSessionExpiredError` | business | ❌ | `myDetails()`（自检）返回 ok≠1；guest 下 cookie-only 端点（`context.requiredAuth = 'cookie'`）、访客 token 发放失败、guest 端点返回静默 `{}` |
+| `AUTH_SESSION_EXPIRED` | `WeiboSessionExpiredError` | business | ❌ | `myDetails()`（自检）返回 ok≠1；重定向 / 最终 URL 到登录域、HTML 登录页、响应含 `retcode=6102`；guest 下 cookie-only 端点（`context.requiredAuth = 'cookie'`）、访客 token 发放失败、guest 端点返回静默 `{}` |
 | `API_NOT_OK` | `WeiboAPINotOkError` | business | ❌ | 其他端点 ok≠1 |
-| `API_BAD_RESPONSE` | `UnexpectedAPIResponseError` | protocol | ❌ | Zod 校验失败（`context.zodIssues`） |
+| `API_BAD_RESPONSE` | `UnexpectedAPIResponseError` | protocol | ❌ | Zod 校验失败（`context.zodIssues`）、非登录的 HTML / 风控页、非登录 3xx 重定向 |
 | `NET_TIMEOUT` | `ConnectionTimeoutError` | transport | ✅ | 超时（`ECONNABORTED`/`ETIMEDOUT`） |
 | `NET_REQUEST_FAILED` | `NetworkRequestError` | transport | ✅ | 其他网络错误（含 4xx/5xx，`context.status`） |
 | `RATE_LIMITED` | `RateLimitError` | transport | ✅ | HTTP 432（微博风控）/ 429；`context` = `status` / `retryAfterMs?` / `attempt` / `message?` |
@@ -571,11 +576,21 @@ WeiboSDKError (abstract: code / level / retryable / context)
 
 错误映射链：axios error → `mapError` → TransportError（429/432 优先映射为 `RATE_LIMITED`）；`ok≠1` → BusinessError；Zod fail → ProtocolError。可重试错误由 `FetcherService` 的重试循环消费（见 §5）。错误分类详情与诊断流程见 [故障排查](../../website/reference/troubleshooting.md)。
 
-Guest 模式额外写入的 `context` 字段（便于区分「该换 Cookie」还是「访客读不到」）：
+**重定向与登录失效判定（2026-12-30，issue #25）**：
 
-- `auth_mode: 'guest'`：所有 guest 路径的鉴权错误都会带；
+- SDK 对所有鉴权模式都向 transport 传 `redirect: 'manual'`（`AxiosTransport` 映射为 `maxRedirects: 0`），3xx 原样返回后再由 `FetcherService` 检查 `Location`；不依赖调用方 fetch 是否跟随跨域重定向。
+- 3xx 的 `Location` 命中登录域（`login.sina.com.cn` / `passport.weibo.com` / `passport.weibo.cn` / `login.weibo.*`）、登录路径（`/sso/login`、`/sso/signin`、`/login`、`/login.php`）、`retcode=6102`（含 URL 编码），或包含既有 guest 登录文案 → `AUTH_SESSION_EXPIRED`（`context.authFailureReason = 'redirect_to_login'`、`detectedBy = 'redirect_location'`、带 `status` / `location`）。
+- transport 若已自行跟随重定向，最终 `TransportResponse.url` 命中登录域 / retcode → `AUTH_SESSION_EXPIRED`（`detectedBy = 'response_url'`、带 `status` / `url`）。
+- 响应体为 HTML 登录页（`doctype html` / `<html>` 且含登录文案）→ `AUTH_SESSION_EXPIRED`（`authFailureReason = 'html'`、`detectedBy = 'login_html'`、带截断 `raw` 与 `zodIssues: []`）；响应体字符串或对象含 `retcode=6102` → `AUTH_SESSION_EXPIRED`（`authFailureReason = 'login_retcode'`、`detectedBy = 'login_retcode'`）。
+- 非登录重定向 / 普通 HTML（404、挑战页）、接口 schema 校验失败仍为 `API_BAD_RESPONSE`。
+- 判定顺序：3xx Location → 最终 response.url → guest `{}` → 响应体 `retcode=6102` → okPolicy → schema 校验（其中 HTML 登录页在 schema 失败分支判定）。
+
+Guest 模式 / 鉴权错误额外写入的 `context` 字段（便于区分「该换 Cookie」还是「访客读不到」）：
+
+- `auth_mode: 'guest'`：任一端点鉴权错误都会带（cookie 模式的登录失效也会带 `'cookie'`）；
 - `requiredAuth: 'cookie'`：cookie-only 端点在 guest 模式下被拒（`field` 可能同时给出 `endpoint`）；
-- `authFailureReason`：`redirect_to_login` / `visitor_entry` / `ok_minus_100` / `forbidden` / `empty_object` / `html`，决定是否触发刷新；
+- `authFailureReason`：`redirect_to_login` / `visitor_entry` / `ok_minus_100` / `forbidden` / `empty_object` / `html` / `login_retcode`，决定是否触发刷新；
+- `detectedBy`：登录失效的判定来源（`redirect_location` / `response_url` / `login_html` / `login_retcode`），登录类 `AUTH_SESSION_EXPIRED` 同时带 `hint` / `next`；
 - `reason: 'guest_token_issue'`（带 `step` / `status`）或 `reason: 'fetch_unavailable'`：访客 token 发放失败；
 - `guestPagination: 'first_page'`：guest 下请求了第 2 页（`field: 'page'`）；
 - `field: 'archive'`：guest 下调用了归档。
