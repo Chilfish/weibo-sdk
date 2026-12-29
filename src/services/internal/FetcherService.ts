@@ -95,13 +95,18 @@ function isEmptyRecord(value: unknown): boolean {
   return isRecord(value) && Object.keys(value).length === 0
 }
 
-/** 登录门控文案判定。 */
+/** 登录门控文案判定（okPolicy message / 重定向 URL）。 */
 function looksLikeLoginMessage(message: string | undefined): boolean {
-  return /登录|login|passport|signin/i.test(message ?? '')
+  return /未登录|请登录|登录已过期|登录失效|login|passport|signin/i.test(message ?? '')
+}
+
+/** HTML 登录页 / 登录跳转的宽松文案标记。 */
+function hasLoginMarker(text: string): boolean {
+  return /登录|login|passport|signin/i.test(text)
 }
 
 /** 微博登录失效码（如 302 到 login.php?retcode=6102）。 */
-const LOGIN_RETCODE_PATTERN = /retcode\s*(?:=|%3d|:)\s*["']?6102\b/i
+const LOGIN_RETCODE_PATTERN = /retcode["']?\s*(?:=|%3d|:)\s*["']?6102\b/i
 
 /** 明确的登录域（用于判断最终 URL 是否落在登录页，避免误伤查询参数里的文案）。 */
 const LOGIN_HOSTS = new Set([
@@ -144,7 +149,7 @@ function looksLikeHtmlDocument(text: string): boolean {
 function looksLikeLoginPage(raw: unknown): boolean {
   return typeof raw === 'string'
     && looksLikeHtmlDocument(raw)
-    && looksLikeLoginMessage(raw)
+    && hasLoginMarker(raw)
 }
 
 /** 响应体字符串含 retcode=6102，或对象字段（可嵌套）的 retcode 为 6102。 */
