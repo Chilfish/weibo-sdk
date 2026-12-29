@@ -24,13 +24,13 @@ class WeiboSDKError extends Error {
 
 | code | level | 可重试 | 含义 |
 |---|---|---|---|
-| `AUTH_SESSION_EXPIRED` | business | 否 | Cookie 缺失或过期；访客下表示该能力需要登录 |
+| `AUTH_SESSION_EXPIRED` | business | 否 | Cookie 缺失或过期（含登录重定向、HTML 登录页、`retcode=6102`）；访客下表示该能力需要登录 |
 | `RATE_LIMITED` | transport | 是 | HTTP 432 / 429 |
 | `UPSTREAM_REJECTED` | transport | 否 | 上游用 4xx 明确拒绝：参数、权限或 id 有问题 |
 | `NET_TIMEOUT` | transport | 是 | 请求超时 |
 | `NET_REQUEST_FAILED` | transport | 是 | DNS、连接失败，或 5xx 响应 |
 | `API_NOT_OK` | business | 否 | 微博返回 `ok !== 1` |
-| `API_BAD_RESPONSE` | protocol | 否 | 非 JSON（登录页 / 风控页）或 schema 不匹配 |
+| `API_BAD_RESPONSE` | protocol | 否 | 非登录的 HTML / 风控页、非登录 3xx 或 schema 不匹配 |
 | `CONFIG_INVALID` | business | 否 | Cookie、代理或参数不合法 |
 | `RESUME_MISMATCH` | business | 否 | 续跑配置与 journal 不一致；修正参数或改用 `resume: 'merge'` |
 | `MEDIA_*` | transport / protocol / storage | 视情况 | 媒体下载失败 |
@@ -68,7 +68,7 @@ catch (error) {
 
   switch (error.code) {
     case 'AUTH_SESSION_EXPIRED':
-      // 重新导出 Cookie；访客模式下检查 context.requiredAuth
+      // 重新导出 Cookie；访客模式下检查 context.requiredAuth / context.detectedBy
       break
     case 'RATE_LIMITED':
       // 交给 SDK 退避
@@ -81,7 +81,7 @@ catch (error) {
       // 可以重试
       break
     case 'API_BAD_RESPONSE':
-      // 上游结构漂移：记录 context.endpoint / context.zodIssues
+      // 上游结构漂移或非登录 HTML / 风控页：记录 context.endpoint / context.zodIssues / context.raw
       break
     default:
       break

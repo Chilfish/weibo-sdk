@@ -82,7 +82,7 @@ function canPaginateAsGuest(cap: WeiboCapability) {
 | 状态 | 能力 | 说明 |
 |---|---|---|
 | `degraded` | `tweets.likers` | 网页端 `likeShow` 返回空数组，改用 m 站；入参需数字 mid |
-| `unavailable` | `search.users`、`search.tweets` | 上游接口失效，调用返回 `API_BAD_RESPONSE` |
+| `unavailable` | `search.users`、`search.tweets` | 上游接口失效，调用返回 `AUTH_SESSION_EXPIRED`（登录页 HTML）或 `API_BAD_RESPONSE`（其他非登录 HTML / 结构不符） |
 
 ## CLI
 

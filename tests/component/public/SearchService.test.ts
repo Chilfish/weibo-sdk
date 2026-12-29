@@ -1,11 +1,11 @@
 import { createFakeAxios, NoopRateLimitService } from 'tests/testkit/fakeAxios'
 import { describe, expect, it } from 'vitest'
-import { WeiboAPINotOkError } from '~/models/errors/BusinessError'
+import { WeiboAPINotOkError, WeiboSessionExpiredError } from '~/models/errors/BusinessError'
 import { UnexpectedAPIResponseError } from '~/models/errors/ProtocolError'
 import { SearchService } from '~/services/public/SearchService'
 
 describe('searchService', () => {
-  it('searchUsers maps m.weibo.cn HTML login page to ProtocolError (endpoint removed)', async () => {
+  it('searchUsers maps m.weibo.cn HTML login page to WeiboSessionExpiredError', async () => {
     // 实测：m.weibo.cn 搜索接口已失效，返回登录页 HTML（weibo.com cookie 不适用 + 微博移除 JSON 搜索 API）
     const { transport, getLastConfig } = createFakeAxios(async () => '<!doctype html><title>登录 - 微博</title>')
     const service = new SearchService(
@@ -16,7 +16,7 @@ describe('searchService', () => {
       },
     )
 
-    await expect(service.searchUsers('前端开发', 1)).rejects.toBeInstanceOf(UnexpectedAPIResponseError)
+    await expect(service.searchUsers('前端开发', 1)).rejects.toBeInstanceOf(WeiboSessionExpiredError)
     // 非 JSON 响应不归为业务失败（此前误报 WeiboAPINotOkError + context 塞满 HTML）
     await expect(service.searchUsers('前端开发', 1)).rejects.not.toBeInstanceOf(WeiboAPINotOkError)
     // host 头从 URL 推导（m.weibo.cn 请求不应带 weibo.com Host，Commit 1 修复）

@@ -136,7 +136,7 @@ SDK 核心不碰文件系统，CLI 提供基于 per-slice JSONL 的文件实现�
 | 类 | `code` |
 |---|---|
 | `WeiboAPINotOkError` | `API_NOT_OK` |
-| `WeiboSessionExpiredError` | `AUTH_SESSION_EXPIRED`（`context.requiredAuth`） |
+| `WeiboSessionExpiredError` | `AUTH_SESSION_EXPIRED`（`context.requiredAuth` / `context.detectedBy`） |
 | `InvalidConfigError` | `CONFIG_INVALID` |
 | `ResumeMismatchError` | `RESUME_MISMATCH`（继承 `InvalidConfigError`） |
 | `UnexpectedAPIResponseError` | `API_BAD_RESPONSE` |

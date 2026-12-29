@@ -4,7 +4,6 @@ import { createFakeAxios } from 'tests/testkit'
 import { describe, expect, it, vi } from 'vitest'
 import { WeiboSessionExpiredError } from '~/models/errors/BusinessError'
 import { InvalidConfigError } from '~/models/errors/ConfigError'
-import { UnexpectedAPIResponseError } from '~/models/errors/ProtocolError'
 import { userInfoSpec } from '~/services/endpoints/user'
 import { FetcherService } from '~/services/internal/FetcherService'
 
@@ -112,16 +111,18 @@ describe('fetcherService auth diagnostics', () => {
     await expect(fetcher.callUser('111')).rejects.toBeInstanceOf(WeiboSessionExpiredError)
   })
 
-  it('maps a login HTML page to a protocol error with next steps', async () => {
+  it('maps a login HTML page to AUTH_SESSION_EXPIRED with next steps', async () => {
     const { fetcher } = setup({}, async () => '<html><body>请登录 passport.weibo.com</body></html>')
 
     await expect(fetcher.callUser('111')).rejects.toMatchObject({
-      code: 'API_BAD_RESPONSE',
+      code: 'AUTH_SESSION_EXPIRED',
       context: {
+        authFailureReason: 'html',
+        detectedBy: 'login_html',
         hint: expect.stringContaining('HTML'),
         next: expect.stringContaining('weibo.com'),
       },
     })
-    await expect(fetcher.callUser('111')).rejects.toBeInstanceOf(UnexpectedAPIResponseError)
+    await expect(fetcher.callUser('111')).rejects.toBeInstanceOf(WeiboSessionExpiredError)
   })
 })

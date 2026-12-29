@@ -15,8 +15,8 @@ export class WeiboAPINotOkError extends WeiboSDKError {
 /**
  * Cookie 失效/未登录导致的会话不可用。
  *
- * 由端点自定义的 `okPolicy.notOkError` 在识别到登录态缺失时抛出；
- * 需要更新 Cookie 才能恢复，因此 `retryable: false`。
+ * 覆盖 `okPolicy.notOkError` 的登录态缺失、重定向到登录域、HTML 登录页、
+ * `retcode=6102` 等登录失效特征；需要更新 Cookie 才能恢复，因此 `retryable: false`。
  */
 export class WeiboSessionExpiredError extends WeiboSDKError {
   readonly code = 'AUTH_SESSION_EXPIRED'

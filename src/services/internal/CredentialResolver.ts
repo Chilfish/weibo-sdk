@@ -13,6 +13,7 @@ export type AuthFailureReason
     | 'forbidden'
     | 'empty_object'
     | 'html'
+    | 'login_retcode'
 
 /** 当前请求应使用的实际鉴权身份。 */
 export type EffectiveAuthMode = 'cookie' | 'guest'
@@ -191,6 +192,7 @@ export function isAuthFailureReason(value: unknown): value is AuthFailureReason 
     || value === 'forbidden'
     || value === 'empty_object'
     || value === 'html'
+    || value === 'login_retcode'
 }
 
 /** 把鉴权状态扁平化成 telemetry 字段。 */

@@ -35,7 +35,7 @@ SDK 读取公开数据和归档，覆盖用户资料、微博、评论、转发�
 
 | 能力 | 状态 | 说明 |
 |---|---|---|
-| `search.searchUsers` / `search.searchTweets` | 不可用 | 公开关键词搜索接口已失效，调用返回 `API_BAD_RESPONSE` |
+| `search.searchUsers` / `search.searchTweets` | 不可用 | 公开关键词搜索接口已失效，上游返回登录页 HTML，调用返回 `AUTH_SESSION_EXPIRED`（`context.detectedBy = 'login_html'`） |
 | `tweets.likers` | 受限 | 网页端 `likeShow` 返回空数组，SDK 改用 `m.weibo.cn/api/attitudes/show`，入参需要数字 mid（传 mblogId / URL 时自动解析） |
 | 首页 Feed 的 `total_number` | — | 约 2000 的上限值，不代表剩余条数 |
 | 评论顶层 `total_number` | — | 包含楼中楼和不可见评论，按游标判断结束 |
