@@ -6,6 +6,7 @@
 
 | 日期 | 主题 |
 |---|---|
+| [2026-12-30](2026-12-30.md) | 修复 #25：登录重定向 / HTML 登录页 / `retcode=6102` 归类为 `AUTH_SESSION_EXPIRED`（PR #27）；修复 #24：`userArchive` 正常推进时保存切片 checkpoint（PR #26） |
 | [2026-12-27](2026-12-27.md) | 本机浏览器调试选型调研（opencli 2.2.0 已接入已登录会话；agent-browser / 原生 CDP 现状与启用方式）补充到 `opencli-browser-bridge.md` §10；新增 `weibo-browser-debug` 技能（skill-creator 规范，含 `check.ts` 自检） |
 | [2026-11-24](2026-11-24.md) | Agent Skill 按规范重构：SKILL.md 瘦身到 280 行 + `references/troubleshooting.md`；`scripts/weibo.sh` 改为 TS 启动器（`weibo.ts` + `lib/`）；references 对齐当前命令树、SDK 方法与错误码 |
 | [2026-11-09](2026-11-09.md) | proot 下的 bun 缓存与安装文档（#23）；Skill 默认使用已安装的 `weibo-cli`；`scripts/weibo.sh` 增加全局 bin 回退与缓存自检 |
