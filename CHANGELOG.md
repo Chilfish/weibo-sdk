@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## 0.8.1 (2026-12-30)
+
 本版修复 [#24](https://github.com/Chilfish/weibo-sdk/issues/24)（用户归档续跑进度持久化）与 [#25](https://github.com/Chilfish/weibo-sdk/issues/25)（登录态失效分类），并更新文档站与 Agent 技能。
 
 ### 新增
