@@ -114,6 +114,16 @@ interface UserArchiveStore {
 
 内置 `createMemoryUserArchiveStore()`，适合测试与小范围运行。
 
+### 什么时候调用 `saveCheckpoint`
+
+SDK 负责决定时机并调用 `store.saveCheckpoint(slice, checkpoint)`，调用方只需持久化传入的值：
+
+- 每条新记录成功 `appendRecord` 后立即保存该条目的 `checkpoint`（先写记录，再推进 checkpoint）。
+- 枚举到已归档过或超出时间范围而被跳过的条目时，也会保存该条目的 `checkpoint`。
+- 主动中止或枚举出错时，补全窗口中已经发起的条目会先收尾提交，再保存各自的 `checkpoint`。
+
+恢复时 SDK 会把保存的 checkpoint 传给底层 `streamArchive` 从该位置继续。续跑是 at-least-once：崩溃恢复可能重跑最后少量条目，按 `mblogId` 去重即可，不会漏记录。
+
 ## 续跑语义
 
 - journal 记录每个切片的完成状态与 checkpoint；重跑同一命令即可接着跑。

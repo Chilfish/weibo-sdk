@@ -257,7 +257,7 @@ export class UserArchiveService {
       }
     }
 
-    const commit = async (pending: PendingRecord): Promise<UserArchiveRecord> => {
+    const commit = async (slice: UserArchiveSlice, pending: PendingRecord): Promise<UserArchiveRecord> => {
       const { tweet, issues } = await pending.task
       const entry: UserArchiveRecord = {
         slice: pending.slice,
@@ -269,6 +269,9 @@ export class UserArchiveService {
           : { checkpoint: pending.checkpoint }),
       }
       await store.appendRecord(entry)
+      // 先落记录再推进 checkpoint：中途崩溃时恢复只会重跑这一条，不会漏掉记录。
+      if (pending.checkpoint !== undefined)
+        await store.saveCheckpoint(slice, pending.checkpoint)
       recordIndex.add(entry)
       processed += 1
       try {
@@ -409,7 +412,7 @@ export class UserArchiveService {
 
           // 窗口满了就先落盘最早发起的一条，保证 journal / checkpoint 顺序与串行时一致。
           if (pending.length >= concurrency) {
-            const entry = await commit(pending.shift()!)
+            const entry = await commit(slice, pending.shift()!)
             yield { type: 'record', entry }
           }
         }
@@ -423,7 +426,7 @@ export class UserArchiveService {
         // 枚举中止 / 提前退出时，窗口内已发出的补全仍要收尾落盘。
         while (pending.length > 0) {
           try {
-            const entry = await commit(pending.shift()!)
+            const entry = await commit(slice, pending.shift()!)
             yield { type: 'record', entry }
           }
           catch (error) {

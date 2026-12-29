@@ -135,6 +135,17 @@ const store = {
 
 默认实现是 `createMemoryUserArchiveStore()`，只在一次运行内有效。下游可以按自己的存储实现 IndexedDB、SQLite、对象存储，实现上述接口即可。journal 格式属于 CLI 文件实现的内部细节。
 
+#### checkpoint 保存时机
+
+调用方只需实现 `UserArchiveStore.saveCheckpoint(slice, checkpoint)`，SDK 会在以下时机写入当前切片的进度：
+
+- **每条新记录成功 `appendRecord` 之后**：立即用该条目的 `checkpoint` 调用 `saveCheckpoint`。顺序固定为「先落记录，再推进 checkpoint」，避免崩溃时丢掉已记录条目的进度。
+- **跳过已归档条目时**：`mblogId` 已在 store 中完成、无需重复补全的条目，直接保存它携带的 `checkpoint`。
+- **跳过范围外条目时**：创建时间不在本次范围内、被枚举但未归档的条目，也会推进 `checkpoint`。
+- 切片全部完成且没有致命错误时调用 `markSliceDone`。
+
+因此下游不需要自行保存 `ArchiveItem.checkpoint` 或在 `onRecord` 里额外持久化游标。续跑是 **at-least-once**：如果进程在「记录已追加、checkpoint 尚未保存」之间崩溃，下次会从这里重跑少量已落盘条目，并按 `mblogId` 去重（不会漏条目）。主动中止或枚举异常时，补全窗口中已发起的条目会先收尾提交，再保存各自的 `checkpoint`。
+
 ```ts
 import { createMemoryUserArchiveStore } from '@chilfish/weibo-sdk' // 仅作示例；也可自行实现
 

@@ -1,4 +1,4 @@
-import type { ArchiveStreamOptions } from '~/services/public/ArchiveService'
+import type { ArchiveCheckpoint, ArchiveStreamOptions } from '~/services/public/ArchiveService'
 import type { UserArchiveServiceDeps } from '~/services/public/UserArchiveService'
 import type { UserArchiveProgress, UserArchiveStore, UserArchiveSummary } from '~/types/archive/IUserArchive'
 import type { ITweet, ITweetComment } from '~/types/domain/ITweet'
@@ -101,6 +101,45 @@ function createFakeDeps(overrides: FakeOptions = {}) {
   }
 
   return { deps, calls }
+}
+
+/** 模拟 streamArchive 按 `lastTimelineMblogId` 续跑，用于检查 checkpoint 持久化与恢复。 */
+function createCheckpointedDeps(ids: string[]) {
+  const calls = {
+    stream: [] as ArchiveStreamOptions[],
+    enrich: [] as string[],
+  }
+  const checkpointFor = (id: string): ArchiveCheckpoint => makeArchiveCheckpoint(UID, {
+    slicePage: 1,
+    sliceWindow: 100,
+    lastTimelineMblogId: id,
+  })
+  const deps: UserArchiveServiceDeps = {
+    async* streamArchive(_uid, options) {
+      calls.stream.push(options)
+      const resumeAt = options.checkpoint?.lastTimelineMblogId
+      const start = resumeAt === undefined
+        ? 0
+        : ids.indexOf(resumeAt) + 1
+      for (const id of ids.slice(start))
+        yield makeArchiveItem(makeArchiveTweet(id), checkpointFor(id))
+    },
+    async enrich(mblogId) {
+      calls.enrich.push(mblogId)
+      return {
+        tweet: makeArchiveTweet(mblogId) as never,
+        raw: {} as never,
+      }
+    },
+    async* streamComments() {},
+    async* streamReplies() {},
+    async* streamReposts() {},
+    async getUser() {
+      return makeArchiveUser(UID)
+    },
+    authMode: 'cookie',
+  }
+  return { deps, calls, checkpointFor }
 }
 
 describe('userArchiveService', () => {
@@ -468,5 +507,163 @@ describe('userArchiveService', () => {
     ])
     expect(slices).toHaveLength(1)
     expect(slices[0]).toMatch(/^s000-/)
+  })
+
+  it('stream_savesCheckpointOnProgressAndResumesFromIt', async () => {
+    const ids = ['A1', 'A2', 'A3']
+    const base = createMemoryUserArchiveStore()
+    const checkpoints: Array<{ slice: string, checkpoint: ArchiveCheckpoint }> = []
+    const store: UserArchiveStore = {
+      ...base,
+      async saveCheckpoint(slice, checkpoint) {
+        checkpoints.push({ slice: slice.key, checkpoint })
+        await base.saveCheckpoint(slice, checkpoint)
+      },
+    }
+    const options = {
+      ...OPTIONS,
+      concurrency: 1,
+      includeComments: false,
+      includeReplies: false,
+      store,
+    }
+
+    const first = createCheckpointedDeps(ids)
+    const emittedFirst: string[] = []
+    for await (const event of new UserArchiveService(first.deps).stream(UID, options)) {
+      if (event.type === 'record') {
+        emittedFirst.push(event.entry.mblogId)
+        if (emittedFirst.length >= 1)
+          break
+      }
+    }
+
+    expect(emittedFirst).toEqual(['A1'])
+    expect(checkpoints).toHaveLength(1)
+    expect(checkpoints[0]!.slice).toMatch(/^s000-/)
+    expect(checkpoints[0]!.checkpoint).toMatchObject({
+      uid: UID,
+      slicePage: 1,
+      lastTimelineMblogId: 'A1',
+    })
+
+    const second = createCheckpointedDeps(ids)
+    const emittedSecond: string[] = []
+    let sliceStartResumed: boolean | undefined
+    for await (const event of new UserArchiveService(second.deps).stream(UID, options)) {
+      if (event.type === 'slice-start')
+        sliceStartResumed = event.resumed
+      if (event.type === 'record')
+        emittedSecond.push(event.entry.mblogId)
+    }
+
+    expect(sliceStartResumed).toBe(true)
+    expect(second.calls.stream).toHaveLength(1)
+    expect(second.calls.stream[0]!.checkpoint).toMatchObject({ lastTimelineMblogId: 'A1' })
+    expect(second.calls.enrich).toEqual(['A2', 'A3'])
+    expect(emittedSecond).toEqual(['A2', 'A3'])
+    expect((await base.loadRecords()).map(entry => entry.mblogId)).toEqual(['A1', 'A2', 'A3'])
+  })
+
+  it('stream_savesCheckpointForEachCommittedRecordInOrder', async () => {
+    const base = createMemoryUserArchiveStore()
+    const events: string[] = []
+    const store: UserArchiveStore = {
+      ...base,
+      async appendRecord(entry) {
+        await base.appendRecord(entry)
+        events.push(`record:${entry.mblogId}`)
+      },
+      async saveCheckpoint(slice, checkpoint) {
+        await base.saveCheckpoint(slice, checkpoint)
+        events.push(`checkpoint:${checkpoint.lastTimelineMblogId}`)
+      },
+    }
+    const { deps } = createCheckpointedDeps(['A1', 'A2', 'A3', 'A4'])
+
+    const result = await new UserArchiveService(deps).run(UID, {
+      ...OPTIONS,
+      concurrency: 3,
+      includeComments: false,
+      includeReplies: false,
+      store,
+    })
+
+    expect(result.complete).toBe(true)
+    // FIFO 提交顺序：记录先落盘，再推进对应 checkpoint。
+    expect(events).toEqual([
+      'record:A1',
+      'checkpoint:A1',
+      'record:A2',
+      'checkpoint:A2',
+      'record:A3',
+      'checkpoint:A3',
+      'record:A4',
+      'checkpoint:A4',
+    ])
+    const states = await base.loadSlices()
+    expect(states).toHaveLength(1)
+    expect(states[0]!.checkpoint).toMatchObject({ lastTimelineMblogId: 'A4' })
+  })
+
+  it('stream_savesCheckpointForPendingRecordsFlushedOnAbort', async () => {
+    const base = createMemoryUserArchiveStore()
+    const saved: string[] = []
+    const store: UserArchiveStore = {
+      ...base,
+      async saveCheckpoint(slice, checkpoint) {
+        saved.push(checkpoint.lastTimelineMblogId ?? '')
+        await base.saveCheckpoint(slice, checkpoint)
+      },
+    }
+    const controller = new AbortController()
+    const { deps, calls } = createCheckpointedDeps(['A1', 'A2', 'A3', 'A4'])
+    const emitted: string[] = []
+
+    for await (const event of new UserArchiveService(deps).stream(UID, {
+      ...OPTIONS,
+      concurrency: 3,
+      includeComments: false,
+      includeReplies: false,
+      store,
+      signal: controller.signal,
+      onRecord: (entry) => {
+        if (entry.mblogId === 'A1')
+          controller.abort()
+      },
+    })) {
+      if (event.type === 'record')
+        emitted.push(event.entry.mblogId)
+    }
+
+    expect(emitted).toEqual(['A1', 'A2', 'A3'])
+    expect(saved).toEqual(['A1', 'A2', 'A3'])
+    expect(calls.enrich).toEqual(['A1', 'A2', 'A3'])
+    expect((await base.loadRecords()).map(entry => entry.mblogId)).toEqual(['A1', 'A2', 'A3'])
+  })
+
+  it('stream_doesNotSaveCheckpointWhenAppendRecordFails', async () => {
+    let saved = 0
+    const store: UserArchiveStore = {
+      ...createMemoryUserArchiveStore(),
+      async appendRecord() {
+        throw new Error('disk full')
+      },
+      async saveCheckpoint() {
+        saved += 1
+      },
+    }
+    const { deps } = createCheckpointedDeps(['A1'])
+
+    const result = await new UserArchiveService(deps).run(UID, {
+      ...OPTIONS,
+      concurrency: 1,
+      includeComments: false,
+      includeReplies: false,
+      store,
+    })
+
+    expect(saved).toBe(0)
+    expect(result.complete).toBe(false)
   })
 })
