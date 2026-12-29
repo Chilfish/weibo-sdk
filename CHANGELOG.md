@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+本版修复 [#24](https://github.com/Chilfish/weibo-sdk/issues/24)（用户归档续跑进度持久化）与 [#25](https://github.com/Chilfish/weibo-sdk/issues/25)（登录态失效分类），并更新文档站与 Agent 技能。
+
 ### 新增
 
 - 文档站发布 `llms.txt`、`llms-full.txt` 与每页 markdown，Agent 读一份索引就能找到对应文档。
@@ -12,6 +14,8 @@
 
 ### 修复
 
+- 用户归档在切片正常推进时保存 checkpoint，中断后从上次保存的位置继续。
+- 过期 Cookie 遇到登录重定向、HTML 登录页或 `retcode=6102` 响应时返回 `AUTH_SESSION_EXPIRED`，`context` 带 `status`、`location` / `url` 与判定来源；非登录重定向、风控页与 schema 校验失败仍返回 `API_BAD_RESPONSE`。
 - 安装文档补充 bun / `bunx` 的调用写法，以及 Termux、proot 下的 bun 缓存修复步骤。`scripts/weibo.sh` 找不到仓库时回退到全局 `weibo-cli`。
 - Agent 技能按 Agent Skills 规范重构：正文收敛为操作步骤，命令与字段清单移入 `references/`。启动器由 shell 改为 TypeScript，源码模式改跑真正的 bin 入口。
 
